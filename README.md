@@ -99,8 +99,37 @@ para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base
 
 ## Benchmark (instancias sintéticas)
 
-Ver [`docs/benchmark.md`](docs/benchmark.md) (generado con `maratox bench`).
-Todas las métricas las calcula el verificador, igual para todos los métodos.
+Generado con `maratox bench --sizes 10,30 --seeds 0,1,2 --time-limit 20 --workers 4`
+(4 núcleos). Mediana de 3 semillas; todas las métricas las calcula el verificador.
+Detalle completo en [`docs/benchmark.md`](docs/benchmark.md).
+
+| 30 participantes | Greedy (primer hueco) | CP-SAT (20 s) |
+|---|---|---|
+| % pruebas planificadas | 100 | 100 |
+| Viajes en total (cota inferior: 68) | 111 | 72 |
+| Viajes por participante | 3,7 | 2,4 |
+| Días hasta completar el circuito | 7,2 | 5,0 |
+| Reglas blandas incumplidas | 23 | 12 |
+| Tiempo en el hospital por viaje (min) | 146 | 218 |
+| Violaciones de reglas obligatorias | 0 | 0 |
+
+| Avería de la RM (30 participantes) | Citas cambiadas | Participantes a llamar |
+|---|---|---|
+| Replanificación estable | 12 | 8 |
+| Replanificar desde cero | 189 | 30 |
+
+Lectura honesta:
+
+- Menos viajes implica más tiempo por viaje (218 frente a 146 min): es el
+  intercambio que fijan los pesos (`trip=120`); hay que validarlo con clínicos.
+- Con 4 hilos y 20 s, CP-SAT no es determinista: en una de las 3 semillas de 30
+  participantes se quedó en 105 viajes (la misma instancia da 72–75 en otras
+  ejecuciones). Probado sin éxito: arranque secuencial por participante, LNS
+  puro y un LNS propio por participante (baja el objetivo pero no los viajes;
+  queda como opción experimental `lns_fraction`). Pendiente: más núcleos/tiempo
+  en el evento, multiarranque y vecindarios por recurso-día saturado.
+- La "cota inferior" suma el mínimo de viajes de cada participante si estuviera
+  solo: sirve de referencia de lo cerca que está el plan del ideal.
 
 ## Avisos importantes
 

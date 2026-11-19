@@ -21,11 +21,15 @@ Objetivo lexicográfico en dos etapas
 2. Fijado ese óptimo, minimizar en minutos-equivalentes: viajes, tiempo en el
    hospital, días hasta completar, reglas blandas incumplidas, equidad y, al
    replanificar, coste de los cambios. La etapa 2 arranca con la solución de la
-   etapa 1 como pista completa.
+   etapa 1 como pista completa. Opcionalmente (``lns_fraction`` > 0, experimental)
+   se reserva parte del tiempo para un LNS propio por participante; medido en
+   instancias sintéticas baja el objetivo pero no los viajes, así que está
+   desactivado por defecto.
 """
 from __future__ import annotations
 
 import os
+import random
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -52,6 +56,9 @@ class SolveOptions:
     log: bool = False
     stage1_fraction: float = 0.4
     warm_start_fraction: float = 0.25  # parte del tiempo para el arranque secuencial
+    lns_fraction: float = 0.0          # experimental: parte de la etapa 2 para el LNS por participante (ver README)
+    lns_participants: int = 3          # participantes liberados en cada iteración
+    lns_step_s: float = 0.3            # tiempo por iteración del LNS
 
 
 @dataclass
@@ -196,7 +203,8 @@ class _Builder:
         remaining = max(floor, self.opt.time_limit_s - (time.perf_counter() - t0))
         if self.budget_lit is not None:
             m.add_assumptions([self.budget_lit])
-        s2 = self._solver(remaining)
+        lns_time = remaining * self.opt.lns_fraction if len(self.inst.participants) > 1 else 0.0
+        s2 = self._solver(remaining - lns_time)
         st2 = s2.solve(m)
         if st2 not in _OK and self.budget_lit is not None:
             meta["warnings"].append(
@@ -209,8 +217,48 @@ class _Builder:
         final = s2 if st2 in _OK else s1
         if st2 in _OK:
             meta["stage2"].update(objective=round(s2.objective_value), bound=round(s2.best_objective_bound))
+            if lns_time > 0:
+                final, lns = self._participant_lns(s2, time.perf_counter() + lns_time)
+                meta["lns"] = lns
+                meta["stage2"]["objective"] = round(final.objective_value)
         meta["time_s"] = round(time.perf_counter() - t0, 3)
         return self._extract(final, meta)
+
+    def _participant_lns(self, best: cp_model.CpSolver, deadline: float) -> tuple[cp_model.CpSolver, dict]:
+        """LNS por participante: libera todas las citas de k participantes, fija el
+        resto y resuelve el submodelo. Acepta solo mejoras (monótono)."""
+        rng = random.Random(self.opt.seed)
+        n_vars = len(self.m.proto.variables)
+        get = self.m.get_int_var_from_proto_index
+        values = [best.value(get(i)) for i in range(n_vars)]
+        best_obj = best.objective_value
+        movable = [p.id for p in self.inst.participants
+                   if any(t.possible and not t.fixed for t in self.by_participant[p.id])]
+        stats = {"iterations": 0, "improvements": 0, "start_objective": round(best_obj)}
+        if len(movable) < 2:
+            return best, stats
+        k = max(1, min(self.opt.lns_participants, len(movable) - 1))
+        while (left := deadline - time.perf_counter()) > 0.05:
+            stats["iterations"] += 1
+            trips = {pid: 1 + sum(values[v.index] for (q, _), v in self.visits.items() if q == pid) for pid in movable}
+            chosen: set[str] = set()
+            while len(chosen) < k:
+                chosen.add(rng.choices(movable, weights=[trips[q] for q in movable])[0])
+            sub = self.m.clone()
+            sub.clear_hints()
+            for task in self.tasks:
+                if task.possible and task.p.id not in chosen:
+                    for var in (task.present, task.start):
+                        sub.add(sub.get_int_var_from_proto_index(var.index) == values[var.index])
+            for i in range(n_vars):
+                sub.add_hint(sub.get_int_var_from_proto_index(i), values[i])
+            solver = self._solver(min(self.opt.lns_step_s, left))
+            if solver.solve(sub) in _OK and solver.objective_value < best_obj - 0.5:
+                best, best_obj = solver, solver.objective_value
+                values = [solver.value(get(i)) for i in range(n_vars)]
+                stats["improvements"] += 1
+        stats["end_objective"] = round(best_obj)
+        return best, stats
 
     def _solver(self, limit: float) -> cp_model.CpSolver:
         s = cp_model.CpSolver()

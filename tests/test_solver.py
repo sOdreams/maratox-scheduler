@@ -55,3 +55,10 @@ def test_cpsat_reduces_trips_vs_greedy():
     s, g = verify(inst, solve(inst, SolveOptions(time_limit_s=15, workers=4))), verify(inst, greedy(inst))
     assert s.metrics["scheduled"] >= g.metrics["scheduled"]
     assert s.metrics["trips_mean"] < g.metrics["trips_mean"]
+
+
+def test_experimental_lns_keeps_plan_valid():
+    inst = generate(6, seed=5)
+    s = solve(inst, SolveOptions(time_limit_s=6, workers=4, lns_fraction=0.5, lns_step_s=0.2))
+    assert verify(inst, s).ok
+    assert s.meta["lns"]["end_objective"] <= s.meta["lns"]["start_objective"]
