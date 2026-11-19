@@ -1,0 +1,124 @@
+# maratox-scheduler
+
+Planificador de itinerarios para participantes de estudios de investigación en
+Alzheimer y otras enfermedades neurodegenerativas. Proyecto para el reto 3
+(*Plan Better, Research Better*, Hospital de Sant Pau) de **bitsxLaMarató 2026**.
+
+Dado un conjunto de participantes, pruebas, recursos y reglas de protocolo,
+genera un plan que minimiza viajes y tiempo en el hospital, respeta todas las
+reglas obligatorias y, cuando hay imprevistos, **replanifica cambiando lo mínimo**
+y genera la lista de llamadas.
+
+> Estado: núcleo funcional sin el dataset oficial. Todo funciona con un esquema
+> interno propio; el día del evento solo hace falta un adaptador del dataset.
+
+## Uso rápido
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+```
+
+```bash
+pip install -e ".[dev]"
+```
+
+```bash
+maratox generate -n 30 --seed 1 -o out/inst.json
+```
+
+```bash
+maratox solve out/inst.json -o out/plan.json --time-limit 20
+```
+
+```bash
+maratox show out/inst.json out/plan.json --participant P001
+```
+
+```bash
+maratox replan out/inst.json out/plan.json examples/events.yaml -o out/plan2.json
+```
+
+```bash
+maratox bench --sizes 10,30 --seeds 0,1,2 --time-limit 20 -o docs/benchmark.md
+```
+
+```bash
+pytest -q
+```
+
+Otras órdenes: `maratox check <instancia>` (validación con mensajes legibles),
+`maratox verify <instancia> <plan>` (verificador independiente, sirve también
+para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base).
+
+## Qué hay
+
+| Módulo | Qué hace |
+|---|---|
+| `schema.py` | Esquema interno (pydantic): calendarios con excepciones, recursos, pruebas, reglas, protocolos, participantes, acompañantes, pesos, plan. |
+| `instance.py` | Índices, conversiones de tiempo, validación con mensajes en castellano (referencias rotas, ciclos de precedencias...), lectura/escritura JSON/YAML. |
+| `windows.py` | Huecos de inicio posibles por (participante, prueba) y, si no hay ninguno, **el motivo** ("la disponibilidad de P07 y la de su acompañante no coinciden..."). |
+| `cpsat.py` | Modelo CP-SAT en dos etapas lexicográficas y replanificación estable. |
+| `verifier.py` | Verificador independiente del modelo + métricas (juez único para todos los métodos). |
+| `greedy.py` | Línea base "coordinador con agenda": primer hueco libre. |
+| `replan.py` | Imprevistos (participante/acompañante no disponible, recurso caído, no presentado), diff y lista de llamadas. |
+| `warmstart.py` | Planificación secuencial por participante y cota inferior de viajes ("si cada uno estuviera solo"). |
+| `generator.py` | Instancias sintéticas inspiradas en una unidad de memoria (parámetros **supuestos**, ver abajo). |
+| `bench.py`, `report.py`, `cli.py` | Benchmark reproducible, agendas en texto, línea de comandos. |
+
+## Decisiones de modelado
+
+- **Tiempo en días naturales.** `inicio = día_natural · slots_por_día + reloj`.
+  Los desfases de protocolo ("PET como mucho 21 días después de la RM") son
+  restricciones lineales; los festivos y fines de semana no están en el dominio.
+- **Disponibilidad como dominio, no como restricciones.** Antes del solver se
+  intersectan participante, acompañante, calendario de cada recurso, franja
+  obligatoria y ventana del participante. Si el resultado es vacío, la prueba
+  se marca como no planificable con un motivo legible sin llamar al solver.
+- **Las restricciones intradía usan `reloj`** (dominio de un día) y no `inicio`
+  (dominio de todo el horizonte). Con `inicio`, las restricciones condicionales
+  tenían una big-M de ~10 000 slots y la relajación LP era inútil: un solo
+  participante no se demostraba óptimo en 10 s. Con `reloj` y la cota
+  redundante "tiempo en el hospital ≥ suma de lo ocupado", se demuestra en 1–8 s.
+- **Ocupación separada de recursos y participante.** La captación del PET o la
+  observación tras la punción ocupan al participante pero no al equipo
+  (`busy_before_min` / `busy_after_min`).
+- **Objetivo lexicográfico.** Etapa 1: máximo de pruebas planificadas
+  (ponderadas por prioridad). Etapa 2, sin perder cobertura: viajes + tiempo en
+  el hospital + días hasta completar + reglas blandas incumplidas (+ equidad
+  opcional), todo en **minutos-equivalentes** para que los pesos se lean como
+  tipos de cambio ("1 viaje evitado = 120 min de espera").
+- **Reglas duras y blandas con procedencia.** Cada regla lleva `source`
+  (`dataset` / `mentor` / `hypothesis`). Las hipótesis nuestras van como
+  blandas: nunca vuelven infactible un plan.
+- **Replanificación estable.** Las citas pasadas se fijan; nada se mueve antes
+  de "ahora"; cada cambio cuesta (otra hora < otro día), avisar a un participante
+  cuesta más, y las citas de las próximas 48 h casi no se tocan. Presupuesto
+  opcional de participantes a llamar. Los pesos de cambio dominan a las mejoras
+  de calidad a propósito: si no, un imprevisto se aprovecha para "mejorar" el
+  plan de otros y cada cambio es una llamada (lo detectó un test).
+
+## Benchmark (instancias sintéticas)
+
+Ver [`docs/benchmark.md`](docs/benchmark.md) (generado con `maratox bench`).
+Todas las métricas las calcula el verificador, igual para todos los métodos.
+
+## Avisos importantes
+
+- **Los parámetros clínico-logísticos del generador son suposiciones** para
+  probar el software (duraciones, franjas de RM/PET, reglas entre pruebas,
+  multiplicadores por perfil, patrones de disponibilidad). No son datos
+  clínicos; deben sustituirse por el dataset oficial y validarse con Sant Pau.
+- Sin datos personales: los identificadores son seudónimos y el planificador
+  solo necesita disponibilidad y requisitos logísticos, no diagnósticos.
+
+## Próximos pasos
+
+1. Adaptador del dataset oficial al esquema (viernes noche del evento).
+2. Explicación de infactibilidad con núcleo mínimo (asunciones de CP-SAT) y
+   sugerencia de qué relajar; "¿por qué esta cita aquí?" a partir del verificador.
+3. Interfaz Streamlit: Gantt por recurso y por participante, KPIs frente a la
+   línea base, panel de imprevistos con diff y lista de llamadas.
+4. Itinerario del participante (lectura fácil, .ics) y validez de prerrequisitos
+   con repetición automática.
+5. Línea base de replanificación "parche manual" (mover solo lo afectado al
+   siguiente hueco) para completar la comparación.

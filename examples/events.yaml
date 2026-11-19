@@ -1,0 +1,16 @@
+# Escenario de imprevistos para la instancia de ejemplo:
+#   maratox generate -n 30 --seed 1 -o out/inst.json
+#
+# Martes 12/01/2027, 16:00. Llegan dos llamadas:
+#   1) Medicina Nuclear: el jueves 14/01 no llega la dosis del PET.
+#   2) La hija de P011 (acompañante C011) no puede venir el jueves 14/01.
+now: 2027-01-12T16:00:00
+frozen_hours: 48        # lo de las próximas 48 h solo se mueve si es imprescindible
+max_affected: null      # presupuesto de participantes a llamar (null = sin límite)
+events:
+  - type: resource_down
+    resource: pet
+    dates: [2027-01-14]
+  - type: companion_unavailable
+    companion: C011
+    dates: [2027-01-14]

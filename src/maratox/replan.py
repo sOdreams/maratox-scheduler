@@ -1,0 +1,170 @@
+"""Imprevistos y replanificación estable.
+
+Flujo: plan anterior + "ahora" + lista de eventos -> instancia actualizada ->
+CP-SAT con coste por cambio (las citas ya realizadas se fijan) -> nuevo plan,
+lista de cambios y lista de llamadas.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Annotated, Literal, Union
+
+from pydantic import Field
+
+from .cpsat import ReplanContext, SolveOptions, solve
+from .instance import Idx
+from .schema import DatedWindow, Instance, Schedule, _Model
+
+DAY_ABBR = ("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
+
+
+class ParticipantUnavailable(_Model):
+    type: Literal["participant_unavailable"] = "participant_unavailable"
+    participant: str
+    dates: list[date]
+    window: str | None = None  # None = todo el día
+
+
+class CompanionUnavailable(_Model):
+    type: Literal["companion_unavailable"] = "companion_unavailable"
+    companion: str
+    dates: list[date]
+    window: str | None = None
+
+
+class ResourceDown(_Model):
+    type: Literal["resource_down"] = "resource_down"
+    resource: str
+    dates: list[date]
+    window: str | None = None
+
+
+class NoShow(_Model):
+    """El participante no se presentó ese día: sus citas de ese día hay que rehacerlas."""
+
+    type: Literal["no_show"] = "no_show"
+    participant: str
+    day: date
+
+
+Event = Annotated[Union[ParticipantUnavailable, CompanionUnavailable, ResourceDown, NoShow],
+                  Field(discriminator="type")]
+
+
+class ReplanRequest(_Model):
+    now: datetime
+    events: list[Event] = Field(default_factory=list)
+    frozen_hours: float = 48.0
+    max_affected: int | None = None
+
+
+@dataclass
+class Change:
+    participant: str
+    test: str
+    kind: Literal["moved_time", "moved_day", "new", "dropped"]
+    old_start: datetime | None
+    new_start: datetime | None
+
+
+@dataclass
+class ReplanResult:
+    instance: Instance
+    schedule: Schedule
+    changes: list[Change]
+
+
+def apply_events(inst: Instance, events: list) -> Instance:
+    """Devuelve una copia de la instancia con los imprevistos aplicados a los calendarios."""
+    new = inst.model_copy(deep=True)
+    parts = {p.id: p for p in new.participants}
+    comps = {c.id: c for c in new.companions}
+    res = {r.id: r for r in new.resources}
+
+    def target(kind: str, key: str, table: dict):
+        if key not in table:
+            raise ValueError(f"Evento {kind}: «{key}» no existe.")
+        return table[key]
+
+    for ev in events:
+        if isinstance(ev, ParticipantUnavailable):
+            cal = target(ev.type, ev.participant, parts).calendar
+        elif isinstance(ev, CompanionUnavailable):
+            cal = target(ev.type, ev.companion, comps).calendar
+        elif isinstance(ev, ResourceDown):
+            cal = target(ev.type, ev.resource, res).calendar
+        elif isinstance(ev, NoShow):
+            target(ev.type, ev.participant, parts).calendar.blocked.append(DatedWindow(day=ev.day))
+            continue
+        else:  # pragma: no cover
+            raise TypeError(ev)
+        cal.blocked.extend(DatedWindow(day=d, window=ev.window) for d in ev.dates)
+    return new
+
+
+def replan(inst: Instance, previous: Schedule, request: ReplanRequest,
+           options: SolveOptions | None = None, stable: bool = True) -> ReplanResult:
+    """``stable=False`` replanifica desde cero (sin coste por cambio); sirve de comparación."""
+    new_inst = apply_events(inst, request.events)
+    idx = Idx(new_inst)
+    now_min = idx.to_min(request.now)
+    no_show = {(ev.participant, ev.day) for ev in request.events if isinstance(ev, NoShow)}
+    done = {(a.participant, a.test) for a in previous.appointments
+            if idx.to_min(a.start) < now_min and (a.participant, a.start.date()) not in no_show}
+    ctx = ReplanContext(previous=previous, now=request.now, done=done,
+                        frozen_hours=request.frozen_hours, max_affected=request.max_affected, stable=stable)
+    sched = solve(new_inst, options, replan=ctx)
+    sched.method = "replan"
+    sched.meta["method"] = "replan"
+    sched.meta["events"] = [ev.model_dump(mode="json") for ev in request.events]
+    sched.meta["now"] = request.now.isoformat()
+    return ReplanResult(new_inst, sched, diff_schedules(previous, sched, done))
+
+
+def diff_schedules(prev: Schedule, new: Schedule, done: set[tuple[str, str]] | frozenset = frozenset()) -> list[Change]:
+    old = {(a.participant, a.test): a for a in prev.appointments}
+    cur = {(a.participant, a.test): a for a in new.appointments}
+    changes: list[Change] = []
+    for key in sorted(set(old) | set(cur)):
+        if key in done:
+            continue
+        o, c = old.get(key), cur.get(key)
+        if o and c:
+            if o.start == c.start:
+                continue
+            kind = "moved_time" if o.start.date() == c.start.date() else "moved_day"
+        elif c:
+            kind = "new"
+        else:
+            kind = "dropped"
+        changes.append(Change(key[0], key[1], kind, o.start if o else None, c.start if c else None))
+    return changes
+
+
+def fmt_dt(dt: datetime | None) -> str:
+    return "—" if dt is None else f"{DAY_ABBR[dt.weekday()]} {dt:%d/%m %H:%M}"
+
+
+def call_list(inst: Instance, changes: list[Change]) -> list[str]:
+    """Una entrada por participante afectado, lista para llamar."""
+    idx = Idx(inst)
+    by_p: dict[str, list[Change]] = defaultdict(list)
+    for ch in changes:
+        by_p[ch.participant].append(ch)
+    lines = []
+    for pid in sorted(by_p):
+        p = idx.participants[pid]
+        who = f"{pid}" + (f" (acompañante {p.companion})" if p.companion else "")
+        items = []
+        for ch in sorted(by_p[pid], key=lambda c: c.new_start or c.old_start or datetime.min):
+            name = idx.tests[ch.test].label
+            if ch.kind == "dropped":
+                items.append(f"    - {name}: se anula la cita del {fmt_dt(ch.old_start)} (no hay hueco; ver motivo)")
+            elif ch.kind == "new":
+                items.append(f"    - {name}: nueva cita {fmt_dt(ch.new_start)}")
+            else:
+                items.append(f"    - {name}: {fmt_dt(ch.old_start)} -> {fmt_dt(ch.new_start)}")
+        lines.append(f"{who}\n" + "\n".join(items))
+    return lines

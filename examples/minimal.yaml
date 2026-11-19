@@ -1,0 +1,92 @@
+# Instancia mínima escrita a mano: documenta el esquema interno.
+# El dataset oficial se traducirá a este formato con un adaptador.
+#   maratox check examples/minimal.yaml
+#   maratox solve examples/minimal.yaml -o out/minimal-plan.json --time-limit 5
+#   maratox show examples/minimal.yaml out/minimal-plan.json
+name: minimo
+start_date: 2027-01-11        # lunes
+horizon_days: 14              # días naturales
+slot_min: 15
+closed_dates: []              # festivos globales
+
+resources:
+  - id: neuropsico
+    name: Neuropsicología
+    kind: staff
+    capacity: 1
+    calendar:
+      weekly: {mon: ["08:00-15:00"], tue: ["08:00-15:00"], wed: ["08:00-15:00"], thu: ["08:00-15:00"], fri: ["08:00-15:00"]}
+  - id: rm
+    name: RM 3T
+    kind: equipment
+    calendar:
+      weekly: {mon: ["08:00-14:00"], wed: ["08:00-14:00"]}
+      blocked: [{day: 2027-01-13, window: "08:00-11:00"}]   # mantenimiento
+
+tests:
+  - id: consentimiento
+    name: Consentimiento informado
+    duration_min: 45
+    resources: [neuropsico]
+    requires_companion: true
+  - id: neuro
+    name: Evaluación neuropsicológica
+    duration_min: 120
+    resources: [neuropsico]
+    cognitive: true
+    scales_with_profile: true             # dura más según el perfil
+    preferred_start_window: "08:00-12:00" # blanda
+  - id: rm
+    name: Resonancia magnética
+    duration_min: 45
+    resources: [rm]
+  - id: analitica
+    name: Analítica en ayunas
+    duration_min: 15
+    fasting: true
+    start_window: "08:00-09:30"           # dura: ayuno
+
+protocols:
+  - id: basal
+    name: Visita basal
+    tests: [consentimiento, neuro, rm, analitica]
+    max_daily_minutes: 240
+    max_visit_span_min: 360
+    buffer_min: 10
+    relations:
+      - {kind: precedence, a: consentimiento, b: neuro}
+      - {kind: precedence, a: consentimiento, b: rm}
+      - {kind: precedence, a: consentimiento, b: analitica}
+      - {kind: precedence, a: analitica, b: rm, max_days: 10, note: "analítica vigente"}
+      - {kind: different_day, a: neuro, b: rm, hard: false, weight: 60, source: hypothesis,
+         note: "evitar RM el mismo día que la evaluación larga"}
+
+profiles:
+  - {id: dcl, duration_multiplier: 1.25, description: "Deterioro cognitivo leve (hipótesis)"}
+
+companions:
+  - id: C1
+    name: Hija de P1
+    calendar:
+      weekly: {tue: ["08:00-15:00"], thu: ["08:00-15:00"]}
+
+participants:
+  - id: P1
+    protocol: basal
+    profile: dcl
+    companion: C1
+    release: 2027-01-11
+    deadline: 2027-01-22
+    calendar:
+      weekly: {mon: ["08:00-13:00"], tue: ["08:00-13:00"], wed: ["08:00-13:00"], thu: ["08:00-13:00"]}
+      blocked: [{day: 2027-01-12}]       # no puede el martes 12
+  - id: P2
+    protocol: basal
+    release: 2027-01-11
+    calendar:
+      weekly: {mon: ["08:00-15:00"], wed: ["08:00-15:00"]}
+    tests: [neuro, rm, analitica]       # ya firmó el consentimiento en otra visita
+
+weights:
+  trip: 120               # 1 viaje evitado = 120 min de espera aceptados
+  completion_per_day: 30
