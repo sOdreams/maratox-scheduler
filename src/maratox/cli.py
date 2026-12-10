@@ -143,7 +143,8 @@ def _cmd_replan(a: argparse.Namespace) -> int:
     opts = SolveOptions(time_limit_s=a.time_limit, **({"workers": a.workers} if a.workers else {}))
     res = patch_replan(inst, prev, req) if a.method == "patch" else replan(inst, prev, req, opts)
     if res.schedule.meta.get("failed"):
-        print("ERROR: no se pudo replanificar en el tiempo dado; no se ha guardado nada. Prueba con más --time-limit.")
+        why_failed = " ".join(res.schedule.meta.get("warnings", [])) or "Prueba con más --time-limit."
+        print(f"ERROR: no se pudo replanificar; no se ha guardado nada. {why_failed}")
         return 2
     save(res.schedule, a.output)
     if a.save_instance:

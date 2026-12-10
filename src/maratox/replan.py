@@ -140,27 +140,52 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
                if (a.participant, a.start.date()) in no_show and (a.participant, a.test) not in done}
     broken -= done
     # Si se mueve una prueba, las que dependen de ella (precedencias obligatorias) se recolocan también.
-    moved = set(broken)
-    grew = True
-    while grew:
-        grew = False
-        for p in new_inst.participants:
-            for r in idx.relations_of(p):
-                if r.hard and r.kind == "precedence" and (p.id, r.a) in moved and (p.id, r.b) not in moved \
-                        and (p.id, r.b) not in done:
-                    moved.add((p.id, r.b))
-                    grew = True
-    # Lo que ya pasó queda fijado como hecho (igual que en la replanificación estable).
-    keep = [a.model_copy(update={"status": "done"}) if (a.participant, a.test) in done else a
-            for a in previous.appointments if (a.participant, a.test) not in moved]
-    # Solo se recoloca lo que el imprevisto rompe: lo que ya estaba sin planificar sigue igual
-    # (si no, el parche daría citas nuevas a gente no afectada y habría llamadas de más).
-    sched = greedy(new_inst, keep=keep, not_before_min=now_min, only=moved)
-    sched.unscheduled += [u for u in previous.unscheduled if (u.participant, u.test) not in moved]
+    def closure(seed: set, with_same_day: bool) -> set:
+        moved = set(seed)
+        grew = True
+        while grew:
+            grew = False
+            for p in new_inst.participants:
+                for r in idx.relations_of(p):
+                    if not r.hard:
+                        continue
+                    pairs = [(r.a, r.b)] if r.kind == "precedence" else \
+                        [(r.a, r.b), (r.b, r.a)] if (r.kind == "same_day" and with_same_day) else []
+                    for x, y in pairs:
+                        if (p.id, x) in moved and (p.id, y) not in moved and (p.id, y) not in done:
+                            moved.add((p.id, y))
+                            grew = True
+        return moved
+
+    def attempt(moved: set) -> Schedule:
+        # Lo que ya pasó queda fijado como hecho (igual que en la replanificación estable).
+        keep = [a.model_copy(update={"status": "done"}) if (a.participant, a.test) in done else a
+                for a in previous.appointments if (a.participant, a.test) not in moved]
+        # Solo se recoloca lo que el imprevisto rompe: lo que ya estaba sin planificar sigue igual
+        # (si no, el parche daría citas nuevas a gente no afectada y habría llamadas de más).
+        out = greedy(new_inst, keep=keep, not_before_min=now_min, only=moved)
+        out.unscheduled += [u for u in previous.unscheduled if (u.participant, u.test) not in moved]
+        return out
+
+    # Primero se intenta dejar quietas las pruebas «el mismo día» que no están afectadas; si así se
+    # pierde alguna cita, se prueba a moverlas juntas a otro día y se queda la opción que planifica más.
+    sched = attempt(closure(broken, with_same_day=False))
+    if sched.unscheduled:
+        together = attempt(closure(broken, with_same_day=True))
+        if len(together.appointments) > len(sched.appointments):
+            sched = together
     sched.method = "patch"
     sched.meta["method"] = "patch"
     sched.meta["now"] = request.now.isoformat()
     sched.meta["replan"] = {"done_fixed": len(done)}
+    # El parche no repara conflictos con citas ya realizadas (p. ej. falta una prueba previa a otra ya
+    # hecha). Si el resultado no pasa el verificador, se marca como fallido y no se publica.
+    rep = verify(new_inst, sched)
+    if not rep.ok:
+        sched.meta["failed"] = True
+        sched.meta.setdefault("warnings", []).append(
+            "El parche no puede resolver este imprevisto sin incumplir reglas obligatorias "
+            f"({rep.violations[0]}). Hace falta resolverlo a mano o con la replanificación completa.")
     return ReplanResult(new_inst, sched, diff_schedules(previous, sched, done))
 
 

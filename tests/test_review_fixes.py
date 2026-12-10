@@ -158,3 +158,88 @@ def test_why_ignores_done_appointments_and_past_slots(tiny):
 # P3: la página recibe el tiempo límite del servidor
 def test_state_carries_server_time_limit(tiny):
     assert web.App(tiny, time_limit=37).state()["time_limit"] == 37
+
+
+# ---- Segunda revisión de Codex -----------------------------------------------------------------
+
+def test_server_refuses_to_listen_on_the_network(tiny):
+    import pytest
+    with pytest.raises(ValueError):
+        web.make_server(web.App(tiny), host="0.0.0.0", port=0)
+
+
+def test_fresh_solve_after_replan_needs_confirmation(tiny):
+    plan = greedy(tiny)
+    plan.appointments[0].status = "done"
+    app = web.App(tiny, plan)
+    status, err = _post(app, "/api/solve", {"method": "greedy"})
+    assert status == 409 and err["confirm"] and app.plan is plan
+    assert _post(app, "/api/solve", {"method": "greedy", "confirm_reset": True})[0] == 200
+
+
+def test_replan_requires_an_explicit_now(tiny):
+    app = web.App(tiny, greedy(tiny))
+    status, err = _post(app, "/api/replan", {"events": [{"type": "resource_down", "resource": "R", "dates": ["2027-01-12"]}]})
+    assert status == 400 and "Ahora" in err["error"]
+
+
+def test_patch_fails_instead_of_publishing_an_invalid_agenda(tiny):
+    from maratox.replan import NoShow
+    plan = greedy(tiny)
+    a = next(x for x in plan.appointments if (x.participant, x.test) == ("P1", "A"))
+    b = next(x for x in plan.appointments if (x.participant, x.test) == ("P1", "B"))
+    # A no se hizo (no se presentó), pero B, que exige A antes, ya se hizo: no hay arreglo válido.
+    res = patch_replan(tiny, plan, ReplanRequest(now=b.end + timedelta(minutes=1), events=[NoShow(participant="P1", day=a.start.date())]))
+    assert res.schedule.meta.get("failed") and "a mano" in res.schedule.meta["warnings"][-1]
+    app = web.App(tiny, plan)
+    status, err = _post(app, "/api/replan", {"now": (b.end + timedelta(minutes=1)).isoformat(), "method": "patch",
+                                             "events": [{"type": "no_show", "participant": "P1", "day": a.start.date().isoformat()}]})
+    assert status == 400 and app.plan is plan
+
+
+def test_patch_moves_same_day_partners_together_when_needed():
+    week = {d: ["09:00-13:00"] for d in ("mon", "tue", "wed", "thu", "fri")}
+    inst = tiny_instance(
+        resources=[Resource(id="R", name="Sala R", capacity=1, calendar=Calendar(weekly=week)),
+                   Resource(id="S", name="Sala S", capacity=1, calendar=Calendar(weekly=week))],
+        tests=[TestType(id="A", name="Prueba A", duration_min=60, resources=["R"]),
+               TestType(id="B", name="Prueba B", duration_min=60, resources=["S"])],
+        protocols=[Protocol(id="X", tests=["A", "B"], relations=[Relation(kind="same_day", a="A", b="B")])],
+        participants=[tiny_instance().participants[0]],
+    )
+    plan = greedy(inst)
+    day = plan.appointments[0].start.date()
+    res = patch_replan(inst, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[ResourceDown(resource="R", dates=[day])]))
+    assert not res.schedule.unscheduled and verify(res.instance, res.schedule).ok
+    days = {a.start.date() for a in res.schedule.appointments}
+    assert len(days) == 1 and day not in days
+
+
+def test_relaxation_reports_an_incomplete_search():
+    from maratox.relax import _first_slot
+    inst = tiny_instance()
+    plan = greedy(inst)  # P1-B ocupa la sala el martes a las 9:00, el primer hueco posible de P2-A
+    assert any((a.participant, a.test, a.start.hour) == ("P1", "B", 9) for a in plan.appointments)
+    cut = _first_slot(inst, "P2", "A", plan, max_tries=1)
+    assert cut.free is None and cut.complete is False and "resource_capacity" in cut.blockers
+    full = _first_slot(inst, "P2", "A", plan)
+    assert full.free is not None and full.complete
+
+
+def test_calendar_uid_is_stable_and_carriage_returns_are_escaped():
+    inst = tiny_instance()
+    inst.tests[0].instructions = "Línea 1\r\nLínea 2\rLínea 3"
+    plan = greedy(inst)
+    ics1 = to_ics(inst, plan, "P1")
+    for a in plan.appointments:
+        a.start += timedelta(days=1); a.end += timedelta(days=1)
+    ics2 = to_ics(inst, plan, "P1")
+    uids = lambda t: sorted(x for x in t.split("\r\n") if x.startswith("UID:"))  # noqa: E731
+    assert uids(ics1) == uids(ics2)
+    assert "\r" not in ics1.replace("\r\n", "")
+
+
+def test_state_carries_arrival_and_instructions(tiny):
+    tiny.tests[0].busy_before_min, tiny.tests[0].instructions = 30, "Venga en ayunas."
+    info = web.App(tiny).state()["testinfo"]["A"]
+    assert info == {"before": 30, "after": 0, "instructions": "Venga en ayunas."}

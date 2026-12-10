@@ -129,7 +129,7 @@ let S = null, day = null, who = null, evs = [], whyToken = 0;
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
   const data = await r.json().catch(() => ({error:'Respuesta no válida del servidor.'}));
-  if (!r.ok) throw new Error(data.error || r.statusText);
+  if (!r.ok) { const err = new Error(data.error || r.statusText); err.confirm = !!data.confirm; throw err; }
   return data;
 }
 
@@ -192,8 +192,21 @@ function drawItin() {
   const ch = changedKeys();
   const apps = S.plan.appointments.filter(a => a.p === who).sort((a,b) => a.s < b.s ? -1 : 1);
   const byDay = {}; for (const a of apps) (byDay[dayOf(a.s)] ??= []).push(a);
-  let html = Object.entries(byDay).map(([d, list], i) => `<div class="visit"><h3>Visita ${i+1}: ${fmtDay(d)}</h3>` + list.map(a =>
-    `<div class="row"><time>${hm(a.s)}–${hm(a.e)}</time><span>${esc(S.tests[a.t])}${a.done?' (hecha)':''}${ch.has(a.p+'|'+a.t)?' <span class="warn">(cambiada)</span>':''}</span><button data-t="${esc(a.t)}">¿Por qué aquí?</button></div>`).join('') + '</div>').join('');
+  const shift = (iso, m) => { const x = mins(iso) + m; return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`; };
+  let html = Object.entries(byDay).map(([d, list], i) => {
+    const arrive = Math.min(...list.map(a => mins(a.s) - S.testinfo[a.t].before));
+    const leave = Math.max(...list.map(a => mins(a.e) + S.testinfo[a.t].after));
+    const clock = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+    return `<div class="visit"><h3>Visita ${i+1}: ${fmtDay(d)}</h3><p class="sub">Llegada ${clock(arrive)} · salida hacia las ${clock(leave)}</p>` + list.map(a => {
+      const info = S.testinfo[a.t], notes = [];
+      if (info.before) notes.push(`llegar a las ${shift(a.s, -info.before)}`);
+      if (info.after) notes.push(`observación hasta las ${shift(a.e, info.after)}`);
+      if (info.instructions) notes.push(info.instructions);
+      return `<div class="row"><time>${hm(a.s)}–${hm(a.e)}</time><span>${esc(S.tests[a.t])}${a.done?' (hecha)':''}${ch.has(a.p+'|'+a.t)?' <span class="warn">(cambiada)</span>':''}` +
+        (notes.length ? `<br><span class="sub">${esc(notes.join(' · '))}</span>` : '') + `</span>` +
+        (a.done ? '<span></span>' : `<button data-t="${esc(a.t)}">¿Por qué aquí?</button>`) + `</div>`;
+    }).join('') + '</div>';
+  }).join('');
   for (const u of S.plan.unscheduled.filter(u => u.p === who))
     html += `<div class="visit"><h3 class="warn">Sin planificar: ${esc(S.tests[u.t])}</h3><div class="row"><span class="sub">${esc(u.reason)}</span><span></span><button data-t="${esc(u.t)}">¿Qué relajar?</button></div></div>`;
   const comp = S.participants.find(p => p.id === who)?.companion;
@@ -238,11 +251,19 @@ async function run(btn, msgEl, label, fn) {
   finally { btn.disabled = false; }
 }
 
-$('solve').addEventListener('click', () => run($('solve'), $('smsg'), 'Planificando…',
-  () => api('/api/solve', {method:$('method').value, time_limit:+$('limit').value || 10})));
+$('solve').addEventListener('click', () => run($('solve'), $('smsg'), 'Planificando…', async () => {
+  const body = {method:$('method').value, time_limit:+$('limit').value || 10};
+  try { return await api('/api/solve', body); }
+  catch (e) {
+    // El servidor pide confirmación si hay citas ya realizadas que se perderían.
+    if (e.confirm && confirm(e.message)) return api('/api/solve', {...body, confirm_reset:true});
+    throw e;
+  }
+}));
 $('replan').addEventListener('click', () => {
   const events = evs.map(e => e.type === 'no_show' ? {type:e.type, participant:e.target, day:e.date}
     : {type:e.type, [e.type === 'resource_down' ? 'resource' : e.type === 'companion_unavailable' ? 'companion' : 'participant']:e.target, dates:[e.date]});
+  if (!$('now').value) { $('rmsg').textContent = 'Indica «Ahora»: la fecha y hora en que se recibe el imprevisto.'; $('rmsg').classList.add('warn'); $('now').focus(); return; }
   run($('replan'), $('rmsg'), 'Replanificando…', async () => {
     const st = await api('/api/replan', {now:$('now').value, events, method:$('rmethod').value, time_limit:+$('limit').value || 10});
     evs = []; const c = st.changes.find(x => x.new || x.old); if (c) { who = c.p; day = dayOf(c.new || c.old); }
@@ -275,8 +296,6 @@ $('itin').addEventListener('click', async e => {
 api('/api/state').then(st => {
   S = st;
   if (S.time_limit) $('limit').value = S.time_limit;
-  const first = S.plan?.appointments.map(a => a.s).sort()[0];
-  if (first) $('now').value = first.slice(0,10) + 'T08:00';
   all();
 }).catch(e => { $('summary').textContent = 'No se pudo conectar con el servidor: ' + e.message; });
 }

@@ -68,6 +68,7 @@ def easy_read(inst: Instance, sched: Schedule, pid: str) -> str:
 
 
 def _escape(text: str) -> str:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")  # CR sueltos rompen lectores estrictos
     return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
@@ -82,6 +83,12 @@ def _fold(line: str) -> list[str]:
         raw, limit = raw[cut:], 74
     parts.append(raw.decode("utf-8"))
     return [parts[0]] + [" " + p for p in parts[1:]]
+
+
+def _uid(*parts: str) -> str:
+    """Identificador estable de la cita (no depende de la hora): al reprogramarla, el calendario la
+    actualiza en lugar de duplicarla."""
+    return "-".join("".join(c if c.isalnum() else "_" for c in x) for x in parts) + "@maratox"
 
 
 def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = None) -> str:
@@ -102,7 +109,7 @@ def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = Non
         arrive = a.start - timedelta(minutes=t.busy_before_min)
         leave = a.end + timedelta(minutes=t.busy_after_min)
         desc = " ".join([f"Prueba de {a.start:%H:%M} a {a.end:%H:%M}.", *_tips(idx, a)])
-        lines += ["BEGIN:VEVENT", f"UID:{pid}-{a.test}-{a.start:%Y%m%dT%H%M}@maratox", f"DTSTAMP:{stamp}",
+        lines += ["BEGIN:VEVENT", f"UID:{_uid(inst.name, pid, a.test)}", f"DTSTAMP:{stamp}",
                   f"DTSTART:{arrive:%Y%m%dT%H%M%S}", f"DTEND:{leave:%Y%m%dT%H%M%S}",
                   f"SUMMARY:{_escape(t.label)}", f"DESCRIPTION:{_escape(desc)}", "END:VEVENT"]
     lines.append("END:VCALENDAR")

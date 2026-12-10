@@ -6,49 +6,55 @@ causa»: si ninguna relajación aislada basta, lo dice.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from .instance import Idx
 from .replan import fmt_dt
 from .schema import MINUTES_PER_DAY, WEEKDAYS, Appointment, Calendar, Instance, Schedule
-from .verifier import verify
+from .local import OCCUPIED, REASONS, LocalCheck
 from .windows import start_domain
 
 _OPEN = Calendar(weekly={d: ["00:00-24:00"] for d in WEEKDAYS})
 
 
-def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = None,
-                not_before_min: int | None = None, max_tries: int = 300) -> tuple[str | None, bool]:
-    """Primer inicio posible con la relajación aplicada: (hora, ¿encaja también en el plan?).
+@dataclass
+class Slot:
+    first: str | None          # primer inicio posible solo por disponibilidad
+    free: str | None           # primer inicio que además encaja en el plan
+    blockers: set[str]         # por qué no encajan los que se probaron (códigos del verificador)
+    complete: bool             # False si se cortó la búsqueda antes de mirar todos los inicios
 
-    Con plan, cada candidato se añade al plan y se pasa por el verificador (recursos ocupados por otros,
-    solapes, reglas entre pruebas...). Si ninguno encaja, se devuelve el primero por disponibilidad y False.
-    """
+
+def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = None,
+                not_before_min: int | None = None, max_tries: int = 2000) -> Slot:
+    """Primer inicio posible con la relajación aplicada y, si hay plan, el primero que encaja en él."""
     idx = Idx(inst)
     p, t = idx.participants[pid], idx.tests[test]
     dom = start_domain(idx, p, t, not_before_min=not_before_min)
     if dom.empty:
-        return None, False
+        return Slot(None, None, set(), True)
     day = min(dom.per_day)
     first = fmt_dt(idx.to_dt(day * MINUTES_PER_DAY + dom.per_day[day][0][0]))
     if sched is None:
-        return first, True
-    others = [a for a in sched.appointments if not (a.participant == pid and a.test == test)]
+        return Slot(first, first, set(), True)
+    check = LocalCheck(inst, sched, pid, test)
     dur = idx.duration(p, t)
+    blockers: set[str] = set()
     tries = 0
     for d, spans in sorted(dom.per_day.items()):
         for lo, hi in spans:
             for m in range(lo, hi + 1, inst.slot_min):
                 start = idx.to_dt(d * MINUTES_PER_DAY + m)
-                trial = sched.model_copy(update={"appointments": others + [Appointment(
-                    participant=pid, test=test, start=start, end=start + timedelta(minutes=dur),
-                    resources=list(t.resources))]})
-                if verify(inst, trial).ok:
-                    return fmt_dt(start), True
+                pr = check.probe(Appointment(participant=pid, test=test, start=start,
+                                             end=start + timedelta(minutes=dur), resources=list(t.resources)))
+                if not pr.blockers:
+                    return Slot(first, fmt_dt(start), blockers, True)
+                blockers.update(pr.blockers)
                 tries += 1
                 if tries >= max_tries:
-                    return first, False
-    return first, False
+                    return Slot(first, None, blockers, False)
+    return Slot(first, None, blockers, True)
 
 
 def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = None) -> list[str]:
@@ -89,12 +95,20 @@ def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = No
     for text, apply in options:
         copy = inst.model_copy(deep=True)
         apply(copy)
-        slot, fits = _first_slot(copy, pid, test, sched, now_min)
-        if slot and fits:
-            found.append(f"Si {text}, habría hueco libre en el plan (p. ej. {slot}).")
-        elif slot:
-            found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {slot}), pero esos huecos ya están "
-                         "ocupados en el plan: habría que mover otras citas.")
+        sl = _first_slot(copy, pid, test, sched, now_min)
+        if sl.free:
+            found.append(f"Si {text}, habría hueco libre en el plan (p. ej. {sl.free}).")
+        elif sl.first:
+            if not sl.complete:
+                found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {sl.first}); no se han podido "
+                             "revisar todos los huecos en el plan, así que no se sabe si alguno está libre.")
+            elif sl.blockers & OCCUPIED:
+                found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {sl.first}), pero esos huecos ya "
+                             "están ocupados en el plan: habría que mover otras citas.")
+            else:
+                why_not = "; ".join(sorted({REASONS.get(c, c) for c in sl.blockers})) or "otras reglas"
+                found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {sl.first}), pero las reglas del "
+                             f"protocolo no lo permiten ({why_not}).")
     if not found:
         found.append("Ninguna relajación aislada basta: hacen falta varios cambios a la vez "
                      "(por ejemplo, coincidencia de participante, acompañante y equipo).")

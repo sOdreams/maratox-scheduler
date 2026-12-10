@@ -24,6 +24,13 @@ from .replan import Change, ReplanRequest, call_list, patch_replan, replan
 from .schema import Instance, Schedule
 from .verifier import verify
 
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+class Conflict(ValueError):
+    """La acción necesita confirmación explícita (HTTP 409)."""
+
+
 KPIS = ("pct_scheduled", "trips_mean", "span_mean", "days_to_complete_mean", "soft_violations")
 
 
@@ -54,6 +61,8 @@ class App:
             "name": inst.name,
             "resources": [{"id": r.id, "label": r.label} for r in inst.resources],
             "tests": {t.id: t.label for t in inst.tests},
+            "testinfo": {t.id: {"before": t.busy_before_min, "after": t.busy_after_min,
+                                "instructions": t.instructions} for t in inst.tests},
             "participants": [{"id": p.id, "companion": p.companion} for p in inst.participants],
             "companions": [c.id for c in inst.companions],
             "baseline": self.baseline,
@@ -79,6 +88,12 @@ class App:
 
     # ---- acciones -----------------------------------------------------------------------------
     def do_solve(self, body: dict) -> dict:
+        # Planificar desde cero ignora la historia: tras una replanificación hay citas ya realizadas que
+        # se volverían a reservar y citas confirmadas que se moverían sin avisar. Solo con confirmación.
+        if self.plan is not None and any(a.status == "done" for a in self.plan.appointments) \
+                and not body.get("confirm_reset"):
+            raise Conflict("El plan actual tiene citas ya realizadas. Planificar desde cero las ignoraría y "
+                           "movería citas confirmadas sin generar llamadas. Confirma para empezar de nuevo.")
         method = body.get("method", "cpsat")
         if method == "greedy":
             self.plan = greedy(self.inst)
@@ -98,6 +113,8 @@ class App:
     def do_replan(self, body: dict) -> dict:
         if self.plan is None:
             raise ValueError("Primero hay que planificar.")
+        if not body.get("now"):
+            raise ValueError("Indica la fecha y hora actuales («Ahora»): lo anterior se da por realizado.")
         req = ReplanRequest.model_validate({"now": body.get("now"), "events": body.get("events", [])})
         if not req.events:
             raise ValueError("Añade al menos un imprevisto.")
@@ -107,8 +124,8 @@ class App:
             res = replan(self.inst, self.plan, req, SolveOptions(time_limit_s=self._limit(body)))
         if res.schedule.meta.get("failed"):
             # Nunca se sustituye la agenda por un plan vacío: generaría llamadas de anulación falsas.
-            raise ValueError("No se pudo replanificar en el tiempo dado; la agenda y las citas siguen como estaban. "
-                             "Prueba con más tiempo o con el parche manual.")
+            detail = " ".join(res.schedule.meta.get("warnings", [])) or "Prueba con más tiempo o con el parche manual."
+            raise ValueError(f"No se pudo replanificar; la agenda y las citas siguen como estaban. {detail}")
         self.inst, self.plan = res.instance, res.schedule
         self.warnings = list(res.schedule.meta.get("warnings", []))
         self.changes = res.changes
@@ -149,6 +166,8 @@ class App:
             return self._json({"error": "No encontrado."}, 404)
         except ValidationError as exc:
             return self._json({"error": "Datos no válidos: " + "; ".join(e["msg"] for e in exc.errors()[:3])}, 400)
+        except Conflict as exc:
+            return self._json({"error": str(exc), "confirm": True}, 409)
         except (ValueError, KeyError, json.JSONDecodeError) as exc:
             return self._json({"error": str(exc)}, 400)
 
@@ -184,6 +203,11 @@ def request_rejection(method: str, headers, server_port: int, bind_host: str = "
 
 
 def make_server(app: App, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+    # El servidor no tiene usuarios ni contraseñas: abrirlo a la red expondría agendas y permitiría
+    # cambiarlas a cualquiera de la red. Solo se permite escuchar en la propia máquina.
+    if host.lower() not in LOOPBACK:
+        raise ValueError(f"Por seguridad, el servidor solo escucha en esta máquina (127.0.0.1), no en «{host}»: "
+                         "no tiene autenticación.")
     class Handler(BaseHTTPRequestHandler):
         def _send(self, method: str) -> None:
             size = int(self.headers.get("Content-Length") or 0)

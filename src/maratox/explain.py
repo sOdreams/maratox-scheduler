@@ -6,27 +6,12 @@ from datetime import datetime
 
 from .instance import Idx
 from .replan import fmt_dt
+from .local import REASONS, LocalCheck
 from .relax import suggestions
 from .schema import MINUTES_PER_DAY, Instance, Schedule
-from .verifier import verify
 from .windows import start_domain
 
 
-REASONS = {
-    "relation": "rompe una regla entre pruebas (orden o plazo respecto a otra prueba)",
-    "resource_capacity": "el equipo ya está ocupado por otro participante",
-    "participant_overlap": "se solapa con otra prueba del mismo participante",
-    "companion_overlap": "el acompañante ya está en otra prueba",
-    "daily_load": "supera la carga máxima de minutos del día",
-    "daily_invasive": "supera el máximo de pruebas invasivas del día",
-    "visit_span": "alarga demasiado el tiempo en el hospital ese día",
-    "participant_availability": "el participante no está disponible",
-    "companion_availability": "el acompañante no está disponible",
-    "resource_calendar": "el equipo no está abierto",
-    "closed_date": "el hospital está cerrado",
-    "start_window": "queda fuera de la franja obligatoria de inicio",
-    "window": "queda fuera de la ventana del participante",
-}
 
 
 @dataclass
@@ -35,10 +20,6 @@ class Alternative:
     blockers: list[str]      # reglas obligatorias que se romperían (vacío = también sería válido)
     extra_trips: int         # viajes de más (+) o de menos (-) para este participante
     soft_delta: int          # reglas blandas incumplidas de más (+) o de menos (-)
-
-
-def _trips(sched: Schedule, pid: str) -> int:
-    return len({a.start.date() for a in sched.appointments if a.participant == pid})
 
 
 def alternatives(inst: Instance, sched: Schedule, pid: str, test: str, *, per_day_limit: int | None = None) -> list[Alternative]:
@@ -54,14 +35,14 @@ def alternatives(inst: Instance, sched: Schedule, pid: str, test: str, *, per_da
     cur = next((a for a in sched.appointments if a.participant == pid and a.test == test), None)
     if cur is None:
         raise ValueError(f"«{pid}» no tiene «{test}» planificada.")
-    base = verify(inst, sched)
-    base_soft, base_trips = len(base.soft), _trips(sched, pid)
     if cur.status == "done":
         return []  # ya realizada: es historia, no se mueve
     # Tras una replanificación nada puede empezar antes de «ahora».
     now = sched.meta.get("now")
     dom = start_domain(idx, p, t, not_before_min=idx.to_min(datetime.fromisoformat(now)) if now else None)
     dur = (cur.end - cur.start)
+    check = LocalCheck(inst, sched, pid, test)  # solo las citas que el cambio puede afectar
+    here = check.probe(cur)
     out: list[Alternative] = []
     for day, spans in sorted(dom.per_day.items()):
         taken = 0
@@ -70,12 +51,9 @@ def alternatives(inst: Instance, sched: Schedule, pid: str, test: str, *, per_da
                 start = idx.to_dt(day * MINUTES_PER_DAY + m)
                 if start == cur.start:
                     continue
-                trial = sched.model_copy(deep=True)
-                a = next(x for x in trial.appointments if x.participant == pid and x.test == test)
-                a.start, a.end = start, start + dur
-                rep = verify(inst, trial)
-                out.append(Alternative(day * MINUTES_PER_DAY + m, sorted({v.code for v in rep.violations}),
-                                       _trips(trial, pid) - base_trips, len(rep.soft) - base_soft))
+                pr = check.probe(cur.model_copy(update={"start": start, "end": start + dur}))
+                out.append(Alternative(day * MINUTES_PER_DAY + m, pr.blockers,
+                                       pr.trips - here.trips, pr.soft - here.soft))
                 taken += 1
                 if per_day_limit and taken >= per_day_limit:
                     break
