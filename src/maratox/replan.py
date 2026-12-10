@@ -123,6 +123,41 @@ def replan(inst: Instance, previous: Schedule, request: ReplanRequest,
     return ReplanResult(new_inst, sched, diff_schedules(previous, sched, done))
 
 
+def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> ReplanResult:
+    """Línea base «parche manual»: lo que hace un coordinador. Solo se mueven las citas que el
+    imprevisto invalida (y las que dependen de ellas), cada una al primer hueco libre."""
+    from .greedy import greedy
+    from .verifier import verify
+
+    new_inst = apply_events(inst, request.events)
+    idx = Idx(new_inst)
+    now_min = idx.to_min(request.now)
+    no_show = {(ev.participant, ev.day) for ev in request.events if isinstance(ev, NoShow)}
+    done = {(a.participant, a.test) for a in previous.appointments
+            if idx.to_min(a.start) < now_min and (a.participant, a.start.date()) not in no_show}
+    broken = {(v.participant, v.test) for v in verify(new_inst, previous).violations if v.test}
+    broken |= {(a.participant, a.test) for a in previous.appointments
+               if (a.participant, a.start.date()) in no_show and (a.participant, a.test) not in done}
+    broken -= done
+    # Si se mueve una prueba, las que dependen de ella (precedencias obligatorias) se recolocan también.
+    moved = set(broken)
+    grew = True
+    while grew:
+        grew = False
+        for p in new_inst.participants:
+            for r in idx.relations_of(p):
+                if r.hard and r.kind == "precedence" and (p.id, r.a) in moved and (p.id, r.b) not in moved \
+                        and (p.id, r.b) not in done:
+                    moved.add((p.id, r.b))
+                    grew = True
+    keep = [a for a in previous.appointments if (a.participant, a.test) not in moved]
+    sched = greedy(new_inst, keep=keep, not_before_min=now_min)
+    sched.method = "patch"
+    sched.meta["method"] = "patch"
+    sched.meta["replan"] = {"done_fixed": len(done)}
+    return ReplanResult(new_inst, sched, diff_schedules(previous, sched, done))
+
+
 def diff_schedules(prev: Schedule, new: Schedule, done: set[tuple[str, str]] | frozenset = frozenset()) -> list[Change]:
     old = {(a.participant, a.test): a for a in prev.appointments}
     cur = {(a.participant, a.test): a for a in new.appointments}

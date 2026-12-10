@@ -154,5 +154,6 @@ Lectura honesta:
    línea base, panel de imprevistos con diff y lista de llamadas.
 4. Validez de prerrequisitos con repetición automática (el itinerario en lectura
    fácil y el `.ics` ya están hechos).
-5. Línea base de replanificación "parche manual" (mover solo lo afectado al
-   siguiente hueco) para completar la comparación.
+5. Comparar el parche manual (`maratox replan --method patch`, ya disponible) con
+   el replanificador estable en más escenarios: en una avería de la RM (30 participantes, semilla 1) empatan en
+   cambios; falta ver cuánto empeora la calidad del plan (viajes, días).

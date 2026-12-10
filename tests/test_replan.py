@@ -56,3 +56,23 @@ def test_done_appointments_are_frozen_and_no_show_rescheduled():
             assert new[(a.participant, a.test)].status == "done"
     moved = new.get((victim.participant, victim.test))
     assert moved is None or moved.start >= now
+
+
+def test_patch_baseline_moves_only_affected_and_stays_valid():
+    from maratox.replan import patch_replan
+
+    inst, plan = _setup()
+    busiest = Counter(a.start.date() for a in plan.appointments if a.test == "mri").most_common(1)[0][0]
+    now = datetime.combine(inst.start_date, time(0, 0))
+    req = ReplanRequest(now=now, events=[ResourceDown(resource="mri", dates=[busiest])])
+    res = patch_replan(inst, plan, req)
+    rep = verify(res.instance, res.schedule)
+    assert rep.ok, rep.violations[:3]
+    assert not [a for a in res.schedule.appointments if a.test == "mri" and a.start.date() == busiest]
+    assert res.schedule.method == "patch"
+    # El parche no pierde pruebas que antes sí estaban planificadas.
+    keys = lambda sched: {(u.participant, u.test) for u in sched.unscheduled}  # noqa: E731
+    assert keys(res.schedule) <= keys(plan)
+    owners = {a.participant for a in plan.appointments if a.test == "mri" and a.start.date() == busiest}
+    assert {c.participant for c in res.changes} <= owners
+    assert res.changes

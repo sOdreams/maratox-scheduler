@@ -105,13 +105,13 @@ def _cmd_itinerary(a: argparse.Namespace) -> int:
 
 def _cmd_replan(a: argparse.Namespace) -> int:
     from .cpsat import SolveOptions
-    from .replan import ReplanRequest, call_list, fmt_dt, replan
+    from .replan import ReplanRequest, call_list, fmt_dt, patch_replan, replan
 
     inst = load_instance(a.instance)
     prev = load_schedule(a.schedule)
     req = ReplanRequest.model_validate(yaml.safe_load(Path(a.events).read_text(encoding="utf-8")))
     opts = SolveOptions(time_limit_s=a.time_limit, **({"workers": a.workers} if a.workers else {}))
-    res = replan(inst, prev, req, opts)
+    res = patch_replan(inst, prev, req) if a.method == "patch" else replan(inst, prev, req, opts)
     save(res.schedule, a.output)
     if a.save_instance:
         save(res.instance, a.save_instance)
@@ -191,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("instance")
     r.add_argument("schedule")
     r.add_argument("events", help="YAML con now, events, frozen_hours, max_affected")
+    r.add_argument("--method", choices=["stable", "patch"], default="stable",
+                   help="stable = CP-SAT con cambios mínimos; patch = línea base manual (primer hueco libre)")
     r.add_argument("-o", "--output", required=True)
     r.add_argument("--save-instance", help="guarda la instancia con los imprevistos aplicados")
     r.add_argument("--time-limit", type=float, default=10.0)

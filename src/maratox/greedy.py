@@ -37,15 +37,25 @@ def _topo(tests: list[str], rels) -> list[str]:
     return out + [t for t in tests if t not in out]
 
 
-def greedy(inst: Instance) -> Schedule:
+def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min: int | None = None) -> Schedule:
+    """Primer hueco libre. ``keep`` son citas que se mantienen tal cual (replanificación por parche)
+    y ``not_before_min`` impide colocar nada antes de «ahora»."""
     t0 = time.perf_counter()
     idx = Idx(inst)
     slot = inst.slot_min
     res_book: dict[str, list[tuple[int, int]]] = defaultdict(list)
     part_book: dict[str, list[tuple[int, int]]] = defaultdict(list)  # incluye traslado al final
     comp_book: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    apps: list[Appointment] = []
+    apps: list[Appointment] = list(keep or [])
     uns: list[Unscheduled] = []
+    kept: dict[str, list[Appointment]] = defaultdict(list)
+    for a in apps:
+        kept[a.participant].append(a)
+        for rid in a.resources:
+            res_book[rid].append((idx.to_min(a.start), idx.to_min(a.end)))
+        p_ = idx.participants[a.participant]
+        if idx.tests[a.test].requires_companion and p_.companion:
+            comp_book[p_.companion].append((idx.to_min(a.start), idx.to_min(a.end)))
 
     for p in sorted(inst.participants, key=lambda x: (x.release or inst.start_date, x.id)):
         proto = idx.protocol_of(p)
@@ -54,15 +64,27 @@ def greedy(inst: Instance) -> Schedule:
         day_load: dict[int, int] = defaultdict(int)
         day_inv: dict[int, int] = defaultdict(int)
         day_span: dict[int, tuple[int, int]] = {}
+        for a in kept.get(p.id, []):
+            kt = idx.tests[a.test]
+            ks, ke = idx.to_min(a.start), idx.to_min(a.end)
+            kday = ks // MINUTES_PER_DAY
+            placed[a.test] = (ks, ke)
+            part_book[p.id].append((ks - kt.busy_before_min, ke + kt.busy_after_min + proto.buffer_min))
+            day_load[kday] += ke - ks
+            day_inv[kday] += int(kt.invasive)
+            f, l = day_span.get(kday, (ks - kt.busy_before_min, ke + kt.busy_after_min))
+            day_span[kday] = (min(f, ks - kt.busy_before_min), max(l, ke + kt.busy_after_min))
 
         for tid in _topo(idx.tests_of(p.id), rels):
+            if tid in placed:
+                continue
             t = idx.tests[tid]
             missing = [r.a for r in rels if r.kind == "precedence" and r.requires and r.b == tid and r.a not in placed]
             if missing:
                 uns.append(Unscheduled(participant=p.id, test=tid,
                                        reason=f"Requiere «{idx.tests[missing[0]].label}», que no se ha podido planificar."))
                 continue
-            dom = start_domain(idx, p, t)
+            dom = start_domain(idx, p, t, not_before_min=not_before_min)
             if dom.empty:
                 uns.append(Unscheduled(participant=p.id, test=tid, reason=dom.reason or "Sin hueco."))
                 continue
