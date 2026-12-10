@@ -91,6 +91,13 @@ def _cmd_show(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_why(a: argparse.Namespace) -> int:
+    from .explain import why
+
+    print(why(load_instance(a.instance), load_schedule(a.schedule), a.participant, a.test))
+    return 0
+
+
 def _cmd_itinerary(a: argparse.Namespace) -> int:
     from .itinerary import easy_read, to_ics
 
@@ -179,6 +186,13 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--participant")
     sh.add_argument("--by-resource", action="store_true")
     sh.set_defaults(func=_cmd_show)
+
+    w = sub.add_parser("why", help="explica por qué una cita está donde está")
+    w.add_argument("instance")
+    w.add_argument("schedule")
+    w.add_argument("--participant", required=True)
+    w.add_argument("--test", required=True)
+    w.set_defaults(func=_cmd_why)
 
     it = sub.add_parser("itinerary", help="itinerario de un participante en lectura fácil (y .ics)")
     it.add_argument("instance")

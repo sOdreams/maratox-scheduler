@@ -47,6 +47,10 @@ maratox itinerary out/inst.json out/plan.json --participant P001 --ics out/P001.
 ```
 
 ```bash
+maratox why out/inst.json out/plan.json --participant P001 --test mri
+```
+
+```bash
 pytest -q
 ```
 
@@ -67,6 +71,7 @@ para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base
 | `replan.py` | Imprevistos (participante/acompañante no disponible, recurso caído, no presentado), diff y lista de llamadas. |
 | `warmstart.py` | Planificación secuencial por participante y cota inferior de viajes ("si cada uno estuviera solo"). |
 | `generator.py` | Instancias sintéticas inspiradas en una unidad de memoria (parámetros **supuestos**, ver abajo). |
+| `explain.py` | «¿Por qué esta cita aquí?»: prueba otras horas de la prueba y, con el verificador, dice cuáles valdrían, cuáles mejorarían el plan y por qué se descartan las demás. |
 | `itinerary.py` | Itinerario del participante en lectura fácil y calendario `.ics` (sin dependencias). |
 | `bench.py`, `report.py`, `cli.py` | Benchmark reproducible, agendas en texto, línea de comandos. |
 
@@ -149,7 +154,7 @@ Lectura honesta:
 
 1. Adaptador del dataset oficial al esquema (viernes noche del evento).
 2. Explicación de infactibilidad con núcleo mínimo (asunciones de CP-SAT) y
-   sugerencia de qué relajar; "¿por qué esta cita aquí?" a partir del verificador.
+   sugerencia de qué relajar ("¿por qué esta cita aquí?" ya está: `maratox why`).
 3. Interfaz Streamlit: Gantt por recurso y por participante, KPIs frente a la
    línea base, panel de imprevistos con diff y lista de llamadas.
 4. Validez de prerrequisitos con repetición automática (el itinerario en lectura
