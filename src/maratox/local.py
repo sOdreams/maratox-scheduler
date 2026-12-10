@@ -53,13 +53,15 @@ class LocalCheck:
                        and (a.participant == pid or a.participant in mates or res & set(a.resources))]
         self.unscheduled = [u for u in sched.unscheduled if not (u.participant == pid and u.test == test)]
         self.instance_name = sched.instance
+        self.idx = idx
         base = self._verify(None)
         self.base = {str(v) for v in base.violations}
 
     def _verify(self, appt: Appointment | None):
         apps = self.others + ([appt] if appt is not None else [])
         uns = self.unscheduled if appt is not None else [*self.unscheduled]
-        return verify(self.inst, Schedule(instance=self.instance_name, method="probe", appointments=apps, unscheduled=uns))
+        return verify(self.inst, Schedule(instance=self.instance_name, method="probe", appointments=apps, unscheduled=uns),
+                      light=True, idx=self.idx)
 
     def probe(self, appt: Appointment) -> Probe:
         rep = self._verify(appt)

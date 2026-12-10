@@ -242,4 +242,116 @@ def test_calendar_uid_is_stable_and_carriage_returns_are_escaped():
 def test_state_carries_arrival_and_instructions(tiny):
     tiny.tests[0].busy_before_min, tiny.tests[0].instructions = 30, "Venga en ayunas."
     info = web.App(tiny).state()["testinfo"]["A"]
-    assert info == {"before": 30, "after": 0, "instructions": "Venga en ayunas."}
+    assert info == {"before": 30, "after": 0, "instructions": "Venga en ayunas.", "fasting": False}
+
+
+# ---- Tercera revisión de Codex -----------------------------------------------------------------
+
+def test_invalid_replan_never_replaces_the_agenda(tiny, monkeypatch):
+    app = web.App(tiny, greedy(tiny))
+    before = app.plan
+    bad = before.model_copy(deep=True)
+    bad.appointments[0].start = bad.appointments[0].start.replace(hour=23, minute=30)  # cruza medianoche / fuera de horario
+    bad.appointments[0].end = bad.appointments[0].start + timedelta(hours=1)
+    monkeypatch.setattr(web, "replan", lambda *a, **k: ReplanResult(tiny, bad, []))
+    status, err = _post(app, "/api/replan", {"now": "2027-01-11T00:00",
+                                             "events": [{"type": "resource_down", "resource": "R", "dates": ["2027-01-15"]}]})
+    assert status == 400 and "incumple" in err["error"] and app.plan is before
+
+
+def test_patch_never_rebooks_a_completed_appointment():
+    week = {d: ["09:00-13:00"] for d in ("mon", "tue", "wed", "thu", "fri")}
+    inst = tiny_instance(
+        resources=[Resource(id="R", name="Sala R", capacity=1, calendar=Calendar(weekly=week)),
+                   Resource(id="S", name="Sala S", capacity=1, calendar=Calendar(weekly=week))],
+        tests=[TestType(id="A", name="Prueba A", duration_min=60, resources=["R"]),
+               TestType(id="B", name="Prueba B", duration_min=60, resources=["S"])],
+        protocols=[Protocol(id="X", tests=["A", "B"], relations=[Relation(kind="same_day", a="A", b="B")])],
+        participants=[tiny_instance().participants[0]],
+    )
+    plan = greedy(inst)
+    a = next(x for x in plan.appointments if x.test == "A")
+    a.status = "done"  # registrada como hecha, aunque «ahora» sea anterior
+    b = next(x for x in plan.appointments if x.test == "B")
+    res = patch_replan(inst, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[ResourceDown(resource="S", dates=[b.start.date()])]))
+    kept = next(x for x in res.schedule.appointments if x.test == "A") if any(x.test == "A" for x in res.schedule.appointments) else None
+    assert kept is not None and kept.start == a.start and kept.status == "done"
+    assert not any(c.test == "A" for c in res.changes)
+
+
+def test_fresh_solve_with_pending_calls_needs_confirmation(tiny):
+    app = web.App(tiny, greedy(tiny))
+    app.calls = ["P1: llamar"]
+    assert _post(app, "/api/solve", {"method": "greedy"})[0] == 409
+    assert _post(app, "/api/solve", {"method": "greedy", "confirm_reset": True})[0] == 200 and app.calls == []
+
+
+def test_cutoff_applies_to_arrival_not_to_the_test():
+    inst = tiny_instance()
+    inst.tests[0].busy_before_min = 30
+    now = datetime(2027, 1, 11, 9, 0)
+    sched = greedy(inst, not_before_min=9 * 60, only={("P1", "A")})
+    a = next(x for x in sched.appointments if (x.participant, x.test) == ("P1", "A"))
+    assert a.start - timedelta(minutes=30) >= now
+
+
+def test_peak_capacity_counts_simultaneous_bookings_only():
+    from maratox.greedy import _peak
+    assert _peak([(600, 630), (630, 660)], 600, 660) == 1
+    assert _peak([(600, 660), (610, 620)], 600, 660) == 2
+
+
+def test_relaxation_first_reports_an_existing_free_slot(tiny):
+    plan = greedy(tiny)
+    plan.appointments = [a for a in plan.appointments if (a.participant, a.test) != ("P2", "B")]
+    plan.unscheduled.append(Unscheduled(participant="P2", test="B", reason="pendiente"))
+    lines = suggestions(tiny, "P2", "B", plan)
+    assert len(lines) == 1 and lines[0].startswith("Ya hay un hueco libre")
+
+
+def test_calendar_uids_do_not_collide_for_similar_ids():
+    from maratox.itinerary import _uid
+    assert _uid("i", "P1", "a.b") != _uid("i", "P1", "a_b")
+
+
+def test_fasting_flag_reaches_the_itinerary():
+    inst = tiny_instance()
+    inst.tests[0].fasting, inst.tests[0].instructions = True, ""
+    plan = greedy(inst)
+    assert "Venga en ayunas." in easy_read(inst, plan, "P1")
+
+
+def test_no_calendar_without_upcoming_appointments(tiny):
+    import pytest
+    plan = greedy(tiny)
+    for a in plan.appointments:
+        a.status = "done"
+    with pytest.raises(ValueError):
+        to_ics(tiny, plan, "P1")
+
+
+def test_ipv6_loopback_is_rejected_clearly(tiny):
+    import pytest
+    with pytest.raises(ValueError):
+        web.make_server(web.App(tiny), host="::1", port=0)
+
+
+def test_patch_finds_a_common_day_for_same_day_tests():
+    week = {d: ["09:00-13:00"] for d in ("mon", "tue", "wed", "thu", "fri")}
+    inst = tiny_instance(
+        resources=[Resource(id="R", name="Sala R", capacity=1, calendar=Calendar(weekly=week)),
+                   Resource(id="S", name="Sala S", capacity=1, calendar=Calendar(weekly=week))],
+        tests=[TestType(id="A", name="Prueba A", duration_min=60, resources=["R"]),
+               TestType(id="B", name="Prueba B", duration_min=60, resources=["S"])],
+        protocols=[Protocol(id="X", tests=["A", "B"], relations=[Relation(kind="same_day", a="A", b="B")])],
+        participants=[tiny_instance().participants[0]],
+    )
+    plan = greedy(inst)
+    mon = plan.appointments[0].start.date()
+    tue = mon + timedelta(days=1)
+    # Lunes: cae la sala R. Martes: la sala S. A solo cabe el martes o después; B, del miércoles en adelante.
+    res = patch_replan(inst, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[
+        ResourceDown(resource="R", dates=[mon]), ResourceDown(resource="S", dates=[mon, tue])]))
+    assert not res.schedule.unscheduled and verify(res.instance, res.schedule).ok
+    days = {a.start.date() for a in res.schedule.appointments}
+    assert days == {mon + timedelta(days=2)}

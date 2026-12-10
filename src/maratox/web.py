@@ -24,7 +24,7 @@ from .replan import Change, ReplanRequest, call_list, patch_replan, replan
 from .schema import Instance, Schedule
 from .verifier import verify
 
-LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+LOOPBACK = {"127.0.0.1", "localhost"}  # IPv4: el servidor estándar de Python no escucha en IPv6
 
 
 class Conflict(ValueError):
@@ -62,7 +62,7 @@ class App:
             "resources": [{"id": r.id, "label": r.label} for r in inst.resources],
             "tests": {t.id: t.label for t in inst.tests},
             "testinfo": {t.id: {"before": t.busy_before_min, "after": t.busy_after_min,
-                                "instructions": t.instructions} for t in inst.tests},
+                                "instructions": t.instructions, "fasting": t.fasting} for t in inst.tests},
             "participants": [{"id": p.id, "companion": p.companion} for p in inst.participants],
             "companions": [c.id for c in inst.companions],
             "baseline": self.baseline,
@@ -90,10 +90,13 @@ class App:
     def do_solve(self, body: dict) -> dict:
         # Planificar desde cero ignora la historia: tras una replanificación hay citas ya realizadas que
         # se volverían a reservar y citas confirmadas que se moverían sin avisar. Solo con confirmación.
-        if self.plan is not None and any(a.status == "done" for a in self.plan.appointments) \
-                and not body.get("confirm_reset"):
-            raise Conflict("El plan actual tiene citas ya realizadas. Planificar desde cero las ignoraría y "
-                           "movería citas confirmadas sin generar llamadas. Confirma para empezar de nuevo.")
+        if not body.get("confirm_reset"):
+            if self.plan is not None and any(a.status == "done" for a in self.plan.appointments):
+                raise Conflict("El plan actual tiene citas ya realizadas. Planificar desde cero las ignoraría y "
+                               "movería citas confirmadas sin generar llamadas. Confirma para empezar de nuevo.")
+            if self.changes or self.calls:
+                raise Conflict("Hay una replanificación con llamadas pendientes. Planificar desde cero las "
+                               "descartaría y cambiaría citas sin avisar. Confirma para empezar de nuevo.")
         method = body.get("method", "cpsat")
         if method == "greedy":
             self.plan = greedy(self.inst)
@@ -102,10 +105,18 @@ class App:
             if plan.meta.get("failed"):
                 raise ValueError("El solver no encontró un plan en el tiempo dado; la agenda no se ha cambiado. "
                                  "Prueba con más tiempo.")
+            self._check(plan)
             self.plan = plan
         self.changes, self.calls, self.events = [], [], []
         self.warnings = list(self.plan.meta.get("warnings", []))
         return self.state()
+
+    def _check(self, plan: Schedule, inst: Instance | None = None) -> None:
+        """Ningún plan sustituye a la agenda si incumple reglas obligatorias (las llamadas serían erróneas)."""
+        rep = verify(inst or self.inst, plan)
+        if not rep.ok:
+            raise ValueError(f"El plan propuesto incumple {len(rep.violations)} regla(s) obligatoria(s) "
+                             f"({rep.violations[0]}); la agenda no se ha cambiado.")
 
     def _limit(self, body: dict) -> float:
         return max(1.0, min(float(body.get("time_limit", self.time_limit)), 120.0))
@@ -126,6 +137,7 @@ class App:
             # Nunca se sustituye la agenda por un plan vacío: generaría llamadas de anulación falsas.
             detail = " ".join(res.schedule.meta.get("warnings", [])) or "Prueba con más tiempo o con el parche manual."
             raise ValueError(f"No se pudo replanificar; la agenda y las citas siguen como estaban. {detail}")
+        self._check(res.schedule, res.instance)
         self.inst, self.plan = res.instance, res.schedule
         self.warnings = list(res.schedule.meta.get("warnings", []))
         self.changes = res.changes

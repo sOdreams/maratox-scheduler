@@ -50,8 +50,10 @@ def _pctl(values: list[float], q: float) -> float:
     return float(s[k])
 
 
-def verify(inst: Instance, sched: Schedule) -> Report:
-    idx = Idx(inst)
+def verify(inst: Instance, sched: Schedule, *, light: bool = False, idx: Idx | None = None) -> Report:
+    """``light`` omite la cobertura y las métricas (para sondear muchos huecos de una cita);
+    ``idx`` permite reutilizar los índices de la instancia entre llamadas."""
+    idx = idx or Idx(inst)
     rep = Report()
     bad = rep.violations.append
     start_date = inst.start_date
@@ -229,6 +231,9 @@ def verify(inst: Instance, sched: Schedule) -> Report:
             if proto.max_visit_span_min is not None and span > proto.max_visit_span_min:
                 bad(Violation("visit_span", f"«{pid}» pasaría {span} min en el hospital el {d:%d/%m} "
                               f"(máximo {proto.max_visit_span_min}).", pid))
+
+    if light:
+        return rep
 
     # --- cobertura ------------------------------------------------------------
     required = {(p.id, t) for p in inst.participants for t in idx.tests_of(p.id)}

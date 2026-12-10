@@ -39,7 +39,8 @@ def alternatives(inst: Instance, sched: Schedule, pid: str, test: str, *, per_da
         return []  # ya realizada: es historia, no se mueve
     # Tras una replanificación nada puede empezar antes de «ahora».
     now = sched.meta.get("now")
-    dom = start_domain(idx, p, t, not_before_min=idx.to_min(datetime.fromisoformat(now)) if now else None)
+    cut = idx.to_min(datetime.fromisoformat(now)) + t.busy_before_min if now else None  # la llegada, no la prueba
+    dom = start_domain(idx, p, t, not_before_min=cut)
     dur = (cur.end - cur.start)
     check = LocalCheck(inst, sched, pid, test)  # solo las citas que el cambio puede afectar
     here = check.probe(cur)

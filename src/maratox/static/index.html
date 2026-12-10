@@ -188,6 +188,8 @@ function drawGantt() {
 function drawItin() {
   $('ics').href = `/api/ics?p=${encodeURIComponent(who)}`;
   $('ics').setAttribute('download', `${who}.ics`);
+  // Sin citas pendientes no hay calendario válido que descargar.
+  $('ics').hidden = !S.plan || !S.plan.appointments.some(a => a.p === who && !a.done);
   if (!S.plan) { $('itin').innerHTML = ''; return; }
   const ch = changedKeys();
   const apps = S.plan.appointments.filter(a => a.p === who).sort((a,b) => a.s < b.s ? -1 : 1);
@@ -201,6 +203,7 @@ function drawItin() {
       const info = S.testinfo[a.t], notes = [];
       if (info.before) notes.push(`llegar a las ${shift(a.s, -info.before)}`);
       if (info.after) notes.push(`observación hasta las ${shift(a.e, info.after)}`);
+      if (info.fasting && !/ayunas/i.test(info.instructions)) notes.push('Venga en ayunas.');
       if (info.instructions) notes.push(info.instructions);
       return `<div class="row"><time>${hm(a.s)}–${hm(a.e)}</time><span>${esc(S.tests[a.t])}${a.done?' (hecha)':''}${ch.has(a.p+'|'+a.t)?' <span class="warn">(cambiada)</span>':''}` +
         (notes.length ? `<br><span class="sub">${esc(notes.join(' · '))}</span>` : '') + `</span>` +

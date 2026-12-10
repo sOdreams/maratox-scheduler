@@ -37,6 +37,17 @@ def _topo(tests: list[str], rels) -> list[str]:
     return out + [t for t in tests if t not in out]
 
 
+def _peak(intervals: list[tuple[int, int]], s: int, e: int) -> int:
+    """Máximo de citas simultáneas dentro de [s, e) (no basta con contar las que se cruzan)."""
+    marks = sorted([(max(a, s), 1) for a, b in intervals] + [(min(b, e), -1) for a, b in intervals],
+                   key=lambda x: (x[0], x[1]))
+    cur = peak = 0
+    for _, d in marks:
+        cur += d
+        peak = max(peak, cur)
+    return peak
+
+
 def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min: int | None = None,
            only: set[tuple[str, str]] | None = None) -> Schedule:
     """Primer hueco libre. ``keep`` son citas que se mantienen tal cual (replanificación por parche)
@@ -86,7 +97,9 @@ def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min
                 uns.append(Unscheduled(participant=p.id, test=tid,
                                        reason=f"Requiere «{idx.tests[missing[0]].label}», que no se ha podido planificar."))
                 continue
-            dom = start_domain(idx, p, t, not_before_min=not_before_min)
+            # «Ahora» limita la llegada del participante, no solo el inicio de la prueba.
+            dom = start_domain(idx, p, t, not_before_min=None if not_before_min is None
+                               else not_before_min + t.busy_before_min)
             if dom.empty:
                 uns.append(Unscheduled(participant=p.id, test=tid, reason=dom.reason or "Sin hueco."))
                 continue
@@ -135,9 +148,9 @@ def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min
                         return oe + before
                 for rid in t.resources:
                     cap = idx.resources[rid].capacity
-                    over = [oe for os_, oe in res_book[rid] if s < oe and os_ < e]
-                    if len(over) >= cap:
-                        return min(over)
+                    over = [(os_, oe) for os_, oe in res_book[rid] if s < oe and os_ < e]
+                    if len(over) >= cap and _peak(over, s, e) >= cap:
+                        return min(oe for _, oe in over)
                 if t.requires_companion and p.companion:
                     for os_, oe in comp_book[p.companion]:
                         if s < oe and os_ < e:

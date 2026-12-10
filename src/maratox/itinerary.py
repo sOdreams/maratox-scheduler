@@ -4,6 +4,8 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+from urllib.parse import quote
+
 from .instance import Idx
 from .schema import Appointment, Instance, Schedule
 
@@ -28,6 +30,8 @@ def _tips(idx: Idx, a: Appointment) -> list[str]:
         tips.append(f"Después se quedará en observación hasta las {leave:%H:%M}.")
     if t.requires_companion:
         tips.append("Esta prueba requiere que venga con su acompañante.")
+    if t.fasting and "ayunas" not in t.instructions.lower():
+        tips.append("Venga en ayunas.")
     if t.instructions:
         tips.append(t.instructions)
     return tips
@@ -88,7 +92,8 @@ def _fold(line: str) -> list[str]:
 def _uid(*parts: str) -> str:
     """Identificador estable de la cita (no depende de la hora): al reprogramarla, el calendario la
     actualiza en lugar de duplicarla."""
-    return "-".join("".join(c if c.isalnum() else "_" for c in x) for x in parts) + "@maratox"
+    # Codificación sin pérdidas: «a.b» y «a_b» deben dar identificadores distintos.
+    return "/".join(quote(x, safe="") for x in parts) + "@maratox"
 
 
 def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = None) -> str:
@@ -103,8 +108,12 @@ def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = Non
     now = now or datetime.now(timezone.utc)
     now = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
     stamp = now.strftime("%Y%m%dT%H%M%SZ")
+    upcoming = _appointments(sched, pid)
+    if not upcoming:
+        # RFC 5545 exige al menos un evento: un calendario vacío lo rechazan algunos programas.
+        raise ValueError(f"«{pid}» no tiene citas pendientes: no hay calendario que descargar.")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//maratox-scheduler//ES", "CALSCALE:GREGORIAN"]
-    for a in _appointments(sched, pid):
+    for a in upcoming:
         t = idx.tests[a.test]
         arrive = a.start - timedelta(minutes=t.busy_before_min)
         leave = a.end + timedelta(minutes=t.busy_after_min)

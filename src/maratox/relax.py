@@ -31,7 +31,8 @@ def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = No
     """Primer inicio posible con la relajación aplicada y, si hay plan, el primero que encaja en él."""
     idx = Idx(inst)
     p, t = idx.participants[pid], idx.tests[test]
-    dom = start_domain(idx, p, t, not_before_min=not_before_min)
+    cut = None if not_before_min is None else not_before_min + t.busy_before_min  # la llegada, no la prueba
+    dom = start_domain(idx, p, t, not_before_min=cut)
     if dom.empty:
         return Slot(None, None, set(), True)
     day = min(dom.per_day)
@@ -91,6 +92,12 @@ def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = No
 
     now = sched.meta.get("now") if sched is not None else None
     now_min = idx.to_min(datetime.fromisoformat(now)) if now else None
+    # Antes de pedir a nadie que cambie su disponibilidad: ¿ya hay hueco libre con el plan tal cual?
+    if sched is not None:
+        now_slot = _first_slot(inst, pid, test, sched, now_min)
+        if now_slot.free:
+            return [f"Ya hay un hueco libre en el plan (p. ej. {now_slot.free}): se le puede dar cita "
+                    "sin cambiar nada."]
     found = []
     for text, apply in options:
         copy = inst.model_copy(deep=True)

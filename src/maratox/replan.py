@@ -8,14 +8,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal, Union
 
 from pydantic import Field
 
 from .cpsat import ReplanContext, SolveOptions, solve
 from .instance import Idx
-from .schema import DatedWindow, Instance, Schedule, _Model
+from .schema import MINUTES_PER_DAY, DatedWindow, Instance, Schedule, _Model
 
 DAY_ABBR = ("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
 
@@ -133,8 +133,11 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
     idx = Idx(new_inst)
     now_min = idx.to_min(request.now)
     no_show = {(ev.participant, ev.day) for ev in request.events if isinstance(ev, NoShow)}
+    # Hecho = ya pasó o ya estaba registrado como hecho (un «ahora» antiguo no borra la historia);
+    # solo un «no se presentó» de ese día lo anula.
     done = {(a.participant, a.test) for a in previous.appointments
-            if idx.to_min(a.start) < now_min and (a.participant, a.start.date()) not in no_show}
+            if (idx.to_min(a.start) < now_min or a.status == "done")
+            and (a.participant, a.start.date()) not in no_show}
     broken = {(v.participant, v.test) for v in verify(new_inst, previous).violations if v.test}
     broken |= {(a.participant, a.test) for a in previous.appointments
                if (a.participant, a.start.date()) in no_show and (a.participant, a.test) not in done}
@@ -171,9 +174,28 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
     # pierde alguna cita, se prueba a moverlas juntas a otro día y se queda la opción que planifica más.
     sched = attempt(closure(broken, with_same_day=False))
     if sched.unscheduled:
-        together = attempt(closure(broken, with_same_day=True))
+        moved = closure(broken, with_same_day=True)
+        together = attempt(moved)
         if len(together.appointments) > len(sched.appointments):
             sched = together
+        # El primer hueco de cada prueba por separado puede separar a dos que deben ir el mismo día:
+        # se prueba cada día para todas las pruebas movidas de ese participante a la vez.
+        for pid in sorted({p for p, _ in moved}):
+            if not any(u.participant == pid and (pid, u.test) in moved for u in sched.unscheduled):
+                continue
+            first_day = max(0, now_min // MINUTES_PER_DAY)
+            for day in range(first_day, new_inst.horizon_days):
+                forced = new_inst.model_copy(deep=True)
+                cal = next(x for x in forced.participants if x.id == pid).calendar
+                cal.closed_dates += [new_inst.start_date + timedelta(days=k)
+                                     for k in range(new_inst.horizon_days) if k != day]
+                keep = [a for a in sched.appointments if not (a.participant == pid and (pid, a.test) in moved)]
+                trial = greedy(forced, keep=keep, not_before_min=now_min, only={k for k in moved if k[0] == pid})
+                trial.unscheduled = [u for u in sched.unscheduled
+                                   if not (u.participant == pid and (pid, u.test) in moved)] + trial.unscheduled
+                if len(trial.appointments) > len(sched.appointments) and verify(new_inst, trial).ok:
+                    sched = trial
+                    break
     sched.method = "patch"
     sched.meta["method"] = "patch"
     sched.meta["now"] = request.now.isoformat()
