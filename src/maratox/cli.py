@@ -91,6 +91,18 @@ def _cmd_show(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_itinerary(a: argparse.Namespace) -> int:
+    from .itinerary import easy_read, to_ics
+
+    inst = load_instance(a.instance)
+    sched = load_schedule(a.schedule)
+    print(easy_read(inst, sched, a.participant))
+    if a.ics:
+        Path(a.ics).write_text(to_ics(inst, sched, a.participant), encoding="utf-8", newline="")
+        print(f"Calendario guardado en {a.ics}")
+    return 0
+
+
 def _cmd_replan(a: argparse.Namespace) -> int:
     from .cpsat import SolveOptions
     from .replan import ReplanRequest, call_list, fmt_dt, replan
@@ -167,6 +179,13 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--participant")
     sh.add_argument("--by-resource", action="store_true")
     sh.set_defaults(func=_cmd_show)
+
+    it = sub.add_parser("itinerary", help="itinerario de un participante en lectura fácil (y .ics)")
+    it.add_argument("instance")
+    it.add_argument("schedule")
+    it.add_argument("--participant", required=True)
+    it.add_argument("--ics", help="guarda además un calendario .ics")
+    it.set_defaults(func=_cmd_itinerary)
 
     r = sub.add_parser("replan", help="aplica imprevistos y replanifica con el mínimo de cambios")
     r.add_argument("instance")

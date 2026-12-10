@@ -43,6 +43,10 @@ maratox bench --sizes 10,30 --seeds 0,1,2 --time-limit 20 -o docs/benchmark.md
 ```
 
 ```bash
+maratox itinerary out/inst.json out/plan.json --participant P001 --ics out/P001.ics
+```
+
+```bash
 pytest -q
 ```
 
@@ -63,6 +67,7 @@ para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base
 | `replan.py` | Imprevistos (participante/acompañante no disponible, recurso caído, no presentado), diff y lista de llamadas. |
 | `warmstart.py` | Planificación secuencial por participante y cota inferior de viajes ("si cada uno estuviera solo"). |
 | `generator.py` | Instancias sintéticas inspiradas en una unidad de memoria (parámetros **supuestos**, ver abajo). |
+| `itinerary.py` | Itinerario del participante en lectura fácil y calendario `.ics` (sin dependencias). |
 | `bench.py`, `report.py`, `cli.py` | Benchmark reproducible, agendas en texto, línea de comandos. |
 
 ## Decisiones de modelado
@@ -147,7 +152,7 @@ Lectura honesta:
    sugerencia de qué relajar; "¿por qué esta cita aquí?" a partir del verificador.
 3. Interfaz Streamlit: Gantt por recurso y por participante, KPIs frente a la
    línea base, panel de imprevistos con diff y lista de llamadas.
-4. Itinerario del participante (lectura fácil, .ics) y validez de prerrequisitos
-   con repetición automática.
+4. Validez de prerrequisitos con repetición automática (el itinerario en lectura
+   fácil y el `.ics` ya están hechos).
 5. Línea base de replanificación "parche manual" (mover solo lo afectado al
    siguiente hueco) para completar la comparación.
