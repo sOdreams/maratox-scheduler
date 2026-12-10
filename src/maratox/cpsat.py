@@ -58,7 +58,7 @@ class SolveOptions:
     warm_start_fraction: float = 0.25  # parte del tiempo para el arranque secuencial
     lns_fraction: float = 0.0          # experimental: parte de la etapa 2 para el LNS por participante (ver README)
     lns_participants: int = 3          # participantes liberados en cada iteración
-    lns_step_s: float = 0.3            # tiempo por iteración del LNS
+    lns_step_s: float = 0.5            # tiempo por iteración del LNS
 
 
 @dataclass
@@ -220,6 +220,32 @@ class _Builder:
         best = round(s1.objective_value)
         meta["stage1"].update(coverage=best, bound=round(s1.best_objective_bound))
 
+        # Con plan de partida que ya cubre lo mismo que la etapa 1, se mejora ese plan por vecindarios
+        # (LNS por participante). En pruebas, con 60 participantes la etapa 2 completa no mejoraba al voraz
+        # en 20 s; el LNS desde el voraz le quita más de un viaje por participante en el mismo tiempo.
+        start = self._hint_solution() if self.hint is not None and len(self.inst.participants) > 1 else None
+        if start is not None and round(start.value(coverage)) >= best:
+            best = round(start.value(coverage))  # nunca planificar menos de lo que ya planifica el plan de partida
+            meta["stage1"]["coverage"] = best
+            m.add(coverage >= best)
+            m.clear_objective()
+            m.minimize(self._stage2_cost())
+            start = self._hint_solution()  # misma solución, ahora con el objetivo de calidad
+        if start is not None and m.has_objective() and round(start.value(coverage)) >= best and self.budget_lit is None:
+            # Primero el solver completo partiendo del plan (va mejor con pocos participantes), luego LNS
+            # sobre la mejor de las dos soluciones (va mejor con muchos).
+            left = t0 + self.opt.time_limit_s - time.perf_counter()
+            self._hint_all(start)
+            full = self._solver(max(0.5, left * 0.4))
+            st = full.solve(m)
+            final = full if st in _OK and full.objective_value <= start.objective_value else start
+            meta["stage2"] = {"status": "HINT+LNS", "full": full.status_name(st)}
+            final, lns = self._participant_lns(final, t0 + self.opt.time_limit_s)
+            meta["lns"] = lns
+            meta["stage2"].update(objective=round(final.objective_value), bound=round(full.best_objective_bound))
+            meta["time_s"] = round(time.perf_counter() - t0, 3)
+            return self._extract(final, meta)
+
         # Etapa 2: calidad del plan sin perder cobertura
         self._hint_all(s1)
         m.add(coverage >= best)
@@ -293,6 +319,25 @@ class _Builder:
         s.parameters.random_seed = self.opt.seed
         s.parameters.log_search_progress = self.opt.log
         return s
+
+    def _hint_solution(self) -> cp_model.CpSolver | None:
+        """Solución completa (con variables auxiliares) que reproduce exactamente el plan de partida."""
+        sub = self.m.clone()
+        sub.clear_hints()
+        var = sub.get_int_var_from_proto_index
+        given = {(a.participant, a.test): a for a in self.hint.appointments}  # type: ignore[union-attr]
+        for task in self.tasks:
+            if not task.possible or task.fixed:
+                continue
+            a = given.get(task.key)
+            s = self.idx.to_min(a.start) // self.slot if a else None
+            if s is None or s // self.DS not in task.b:
+                sub.add(var(task.present.index) == 0)
+            else:
+                sub.add(var(task.present.index) == 1)
+                sub.add(var(task.start.index) == s)
+        solver = self._solver(min(5.0, self.opt.time_limit_s))
+        return solver if solver.solve(sub) in _OK else None
 
     def _hint_all(self, solver: cp_model.CpSolver) -> None:
         self.m.clear_hints()
