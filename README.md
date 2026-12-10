@@ -27,6 +27,11 @@ maratox generate -n 30 --seed 1 -o out/inst.json
 ```
 
 ```bash
+maratox import-template datos/            # plantilla de tablas + mapping.yaml
+maratox import datos/mapping.yaml -o out/inst.json   # CSV o Excel -> esquema interno
+```
+
+```bash
 maratox solve out/inst.json -o out/plan.json --time-limit 20
 ```
 
@@ -78,6 +83,7 @@ para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base
 | `explain.py` | «¿Por qué esta cita aquí?»: prueba otras horas de la prueba y, con el verificador, dice cuáles valdrían, cuáles mejorarían el plan y por qué se descartan las demás. |
 | `relax.py` | Para una prueba sin hueco, dice qué elemento (participante, acompañante, equipo, franja) habría que liberar para que quepa; `maratox why` lo muestra. |
 | `web.py`, `static/index.html` | Interfaz web del coordinador (solo biblioteca estándar): agenda por equipo, itinerario, «¿por qué aquí?», .ics e imprevistos con lista de llamadas. |
+| `importer.py` | Importa tablas CSV/Excel (.xlsx) con un `mapping.yaml` de correspondencias; entiende fechas, días, franjas y duraciones en castellano/catalán y junta todos los errores con fichero, fila y columna. Sin dependencias. |
 | `itinerary.py` | Itinerario del participante en lectura fácil y calendario `.ics` (sin dependencias). |
 | `bench.py`, `report.py`, `cli.py` | Benchmark reproducible, agendas en texto, línea de comandos. |
 
@@ -158,7 +164,8 @@ Lectura honesta:
 
 ## Próximos pasos
 
-1. Adaptador del dataset oficial al esquema (viernes noche del evento).
+1. Dataset oficial: rellenar `mapping.yaml` con sus columnas (`maratox import`); si trae algo
+   que el importador no cubra, ampliarlo ahí.
 2. Explicación de infactibilidad con núcleo mínimo (asunciones de CP-SAT) para
    casos con varias causas a la vez ("¿por qué esta cita aquí?" y "qué relajar"
    con una sola causa ya están: `maratox why`).

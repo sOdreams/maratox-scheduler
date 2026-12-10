@@ -99,6 +99,33 @@ def _cmd_show(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_import(a: argparse.Namespace) -> int:
+    from .importer import ImportProblems, import_instance
+
+    try:
+        inst = import_instance(a.mapping)
+    except ImportProblems as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    issues = check_instance(inst)
+    for i in issues:
+        print(i)
+    save(inst, a.output)
+    print(f"Instancia «{inst.name}» guardada en {a.output}: {len(inst.participants)} participantes, "
+          f"{len(inst.tests)} pruebas, {len(inst.resources)} recursos.")
+    return 1 if any(i.level == "error" for i in issues) else 0
+
+
+def _cmd_import_template(a: argparse.Namespace) -> int:
+    from .importer import write_template
+
+    for path in write_template(a.folder):
+        print(f"Creado {path}")
+    print(f"Edita {a.folder}/mapping.yaml con los nombres de columna reales y ejecuta: "
+          f"maratox import {a.folder}/mapping.yaml -o out/inst.json")
+    return 0
+
+
 def _cmd_serve(a: argparse.Namespace) -> int:
     from .web import App, make_server
 
@@ -214,6 +241,15 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--by-resource", action="store_true")
     sh.set_defaults(func=_cmd_show)
 
+    im = sub.add_parser("import", help="importa tablas CSV/Excel con un fichero de correspondencias")
+    im.add_argument("mapping")
+    im.add_argument("-o", "--output", required=True)
+    im.set_defaults(func=_cmd_import)
+
+    it_ = sub.add_parser("import-template", help="crea una plantilla de tablas y correspondencias")
+    it_.add_argument("folder")
+    it_.set_defaults(func=_cmd_import_template)
+
     sv = sub.add_parser("serve", help="abre la interfaz web del coordinador")
     sv.add_argument("instance")
     sv.add_argument("--plan", help="plan ya calculado (si no, se planifica desde la página)")
@@ -260,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         return args.func(args)
-    except (InstanceError, ValueError) as exc:
+    except (InstanceError, ValueError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1
 
