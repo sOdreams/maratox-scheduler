@@ -99,7 +99,9 @@ class App:
                                "descartaría y cambiaría citas sin avisar. Confirma para empezar de nuevo.")
         method = body.get("method", "cpsat")
         if method == "greedy":
-            self.plan = greedy(self.inst)
+            plan = greedy(self.inst)
+            self._check(plan)
+            self.plan = plan
         else:
             plan = solve(self.inst, SolveOptions(time_limit_s=self._limit(body)))
             if plan.meta.get("failed"):
@@ -140,8 +142,23 @@ class App:
         self._check(res.schedule, res.instance)
         self.inst, self.plan = res.instance, res.schedule
         self.warnings = list(res.schedule.meta.get("warnings", []))
-        self.changes = res.changes
-        self.calls = call_list(res.instance, res.changes)
+        # Las llamadas pendientes se acumulan hasta que el coordinador las marque como hechas: un segundo
+        # imprevisto no debe borrar los avisos del primero. Por cita se guarda la hora que conoce el
+        # participante (la de antes del primer cambio) y la última propuesta.
+        merged = {(c.participant, c.test): c for c in self.changes}
+        for c in res.changes:
+            key = (c.participant, c.test)
+            if key in merged:
+                first = merged[key]
+                c = Change(c.participant, c.test, c.kind, first.old_start, c.new_start)
+                if c.old_start == c.new_start:  # vuelve a la hora que ya conocía: no hay que llamar
+                    del merged[key]
+                    continue
+                if c.old_start and c.new_start:
+                    c.kind = "moved_time" if c.old_start.date() == c.new_start.date() else "moved_day"
+            merged[key] = c
+        self.changes = list(merged.values())
+        self.calls = call_list(res.instance, self.changes)
         self.events = [ev.model_dump(mode="json") for ev in req.events]
         return self.state()
 
@@ -170,6 +187,9 @@ class App:
                     self._need_plan()
                     pid = q.get("p", "")
                     return 200, "text/calendar; charset=utf-8", to_ics(self.inst, self.plan, pid).encode()
+                if method == "POST" and url.path == "/api/calls-done":
+                    self.changes, self.calls = [], []  # el coordinador ya avisó a todos
+                    return self._json(self.state())
                 if method == "POST" and url.path in ("/api/solve", "/api/replan"):
                     data = json.loads(body or b"{}")
                     if not isinstance(data, dict):
@@ -200,7 +220,9 @@ def request_rejection(method: str, headers, server_port: int, bind_host: str = "
     peticiones que cambian la agenda y que lleven JSON (un formulario ajeno no puede enviar JSON sin
     una comprobación previa del navegador que este servidor no autoriza).
     """
-    allowed = {f"{h}:{server_port}" for h in ("127.0.0.1", "localhost", "[::1]", bind_host.lower())}
+    allowed = {f"{h}:{server_port}" for h in ("127.0.0.1", "localhost", bind_host.lower())}
+    if server_port == 80:  # el navegador omite el puerto por defecto en Host
+        allowed |= {"127.0.0.1", "localhost", bind_host.lower()}
     host = (headers.get("Host") or "").lower()
     if host not in allowed:
         return "Host no permitido."

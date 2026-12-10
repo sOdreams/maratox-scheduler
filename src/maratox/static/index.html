@@ -231,7 +231,8 @@ function drawEvents() {
     <button data-del="${i}" aria-label="Quitar">Quitar</button></div>`).join('');
   const c = S.changes || [];
   $('calls').innerHTML = !c.length && !S.events.length ? '' :
-    `<p><b>${c.length} cita(s) cambiadas · ${new Set(c.map(x => x.p)).size} participante(s) a llamar.</b></p>` + S.calls.map(t => `<div class="call">${esc(t)}</div>`).join('');
+    `<p><b>${c.length} cita(s) cambiadas · ${new Set(c.map(x => x.p)).size} participante(s) a llamar.</b></p>` + S.calls.map(t => `<div class="call">${esc(t)}</div>`).join('') +
+    (c.length ? '<button id="callsdone">Ya he avisado a todos</button>' : '');
 }
 
 function all() {
@@ -272,6 +273,9 @@ $('replan').addEventListener('click', () => {
     evs = []; const c = st.changes.find(x => x.new || x.old); if (c) { who = c.p; day = dayOf(c.new || c.old); }
     return st;
   });
+});
+$('calls').addEventListener('click', e => {
+  if (e.target.id === 'callsdone') run(e.target, $('rmsg'), 'Guardando…', () => api('/api/calls-done', {}));
 });
 $('add').addEventListener('click', () => { evs.push({type:'resource_down', target:S.resources[0]?.id, date:day || ''}); drawEvents(); });
 $('evs').addEventListener('change', e => {

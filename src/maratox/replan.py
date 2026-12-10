@@ -104,6 +104,28 @@ def apply_events(inst: Instance, events: list) -> Instance:
     return new
 
 
+def _same_day_groups(idx: Idx, pid: str, tests: set[str]) -> list[set[str]]:
+    """Grupos de pruebas (de ``tests``) unidas por reglas obligatorias «el mismo día»."""
+    p = idx.participants[pid]
+    groups = [{t} for t in sorted(tests)]
+    for r in idx.relations_of(p):
+        if r.hard and r.kind == "same_day" and r.a in tests and r.b in tests:
+            ga = next(g for g in groups if r.a in g)
+            gb = next(g for g in groups if r.b in g)
+            if ga is not gb:
+                ga |= gb
+                groups.remove(gb)
+    return [g for g in groups if len(g) > 1]
+
+
+def _done(previous: Schedule, idx: Idx, now_min: int, no_show: set) -> set[tuple[str, str]]:
+    """Hecho = ya pasó o ya estaba registrado como hecho (un «ahora» antiguo no borra la historia);
+    solo un «no se presentó» de ese día lo anula."""
+    return {(a.participant, a.test) for a in previous.appointments
+            if (idx.to_min(a.start) < now_min or a.status == "done")
+            and (a.participant, a.start.date()) not in no_show}
+
+
 def replan(inst: Instance, previous: Schedule, request: ReplanRequest,
            options: SolveOptions | None = None, stable: bool = True) -> ReplanResult:
     """``stable=False`` replanifica desde cero (sin coste por cambio); sirve de comparación."""
@@ -111,8 +133,7 @@ def replan(inst: Instance, previous: Schedule, request: ReplanRequest,
     idx = Idx(new_inst)
     now_min = idx.to_min(request.now)
     no_show = {(ev.participant, ev.day) for ev in request.events if isinstance(ev, NoShow)}
-    done = {(a.participant, a.test) for a in previous.appointments
-            if idx.to_min(a.start) < now_min and (a.participant, a.start.date()) not in no_show}
+    done = _done(previous, idx, now_min, no_show)
     ctx = ReplanContext(previous=previous, now=request.now, done=done,
                         frozen_hours=request.frozen_hours, max_affected=request.max_affected, stable=stable)
     sched = solve(new_inst, options, replan=ctx)
@@ -133,16 +154,14 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
     idx = Idx(new_inst)
     now_min = idx.to_min(request.now)
     no_show = {(ev.participant, ev.day) for ev in request.events if isinstance(ev, NoShow)}
-    # Hecho = ya pasó o ya estaba registrado como hecho (un «ahora» antiguo no borra la historia);
-    # solo un «no se presentó» de ese día lo anula.
-    done = {(a.participant, a.test) for a in previous.appointments
-            if (idx.to_min(a.start) < now_min or a.status == "done")
-            and (a.participant, a.start.date()) not in no_show}
+    done = _done(previous, idx, now_min, no_show)
     broken = {(v.participant, v.test) for v in verify(new_inst, previous).violations if v.test}
     broken |= {(a.participant, a.test) for a in previous.appointments
                if (a.participant, a.start.date()) in no_show and (a.participant, a.test) not in done}
     broken -= done
     # Si se mueve una prueba, las que dependen de ella (precedencias obligatorias) se recolocan también.
+    booked = {(a.participant, a.test) for a in previous.appointments}  # lo que estaba sin cita sigue así
+
     def closure(seed: set, with_same_day: bool) -> set:
         moved = set(seed)
         grew = True
@@ -155,7 +174,8 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
                     pairs = [(r.a, r.b)] if r.kind == "precedence" else \
                         [(r.a, r.b), (r.b, r.a)] if (r.kind == "same_day" and with_same_day) else []
                     for x, y in pairs:
-                        if (p.id, x) in moved and (p.id, y) not in moved and (p.id, y) not in done:
+                        if (p.id, x) in moved and (p.id, y) not in moved and (p.id, y) not in done \
+                                and (p.id, y) in booked:
                             moved.add((p.id, y))
                             grew = True
         return moved
@@ -179,23 +199,28 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
         if len(together.appointments) > len(sched.appointments):
             sched = together
         # El primer hueco de cada prueba por separado puede separar a dos que deben ir el mismo día:
-        # se prueba cada día para todas las pruebas movidas de ese participante a la vez.
+        # se prueba cada día solo para ese grupo «mismo día»; el resto de pruebas movidas del participante
+        # (p. ej. una que debe ir días después) se coloca luego con su calendario normal.
         for pid in sorted({p for p, _ in moved}):
-            if not any(u.participant == pid and (pid, u.test) in moved for u in sched.unscheduled):
-                continue
-            first_day = max(0, now_min // MINUTES_PER_DAY)
-            for day in range(first_day, new_inst.horizon_days):
-                forced = new_inst.model_copy(deep=True)
-                cal = next(x for x in forced.participants if x.id == pid).calendar
-                cal.closed_dates += [new_inst.start_date + timedelta(days=k)
-                                     for k in range(new_inst.horizon_days) if k != day]
-                keep = [a for a in sched.appointments if not (a.participant == pid and (pid, a.test) in moved)]
-                trial = greedy(forced, keep=keep, not_before_min=now_min, only={k for k in moved if k[0] == pid})
-                trial.unscheduled = [u for u in sched.unscheduled
-                                   if not (u.participant == pid and (pid, u.test) in moved)] + trial.unscheduled
-                if len(trial.appointments) > len(sched.appointments) and verify(new_inst, trial).ok:
-                    sched = trial
-                    break
+            mine = {t for q, t in moved if q == pid}
+            for group in _same_day_groups(idx, pid, mine):
+                if not any(u.participant == pid and u.test in group for u in sched.unscheduled):
+                    continue
+                rest = {(pid, t) for t in mine - group}
+                base_keep = [a for a in sched.appointments if not (a.participant == pid and a.test in mine)]
+                for day in range(max(0, now_min // MINUTES_PER_DAY), new_inst.horizon_days):
+                    forced = new_inst.model_copy(deep=True)
+                    next(x for x in forced.participants if x.id == pid).calendar.closed_dates += [
+                        new_inst.start_date + timedelta(days=k) for k in range(new_inst.horizon_days) if k != day]
+                    first = greedy(forced, keep=base_keep, not_before_min=now_min, only={(pid, t) for t in group})
+                    if any(u.participant == pid for u in first.unscheduled):
+                        continue
+                    trial = greedy(new_inst, keep=first.appointments, not_before_min=now_min, only=rest)
+                    trial.unscheduled = [u for u in sched.unscheduled
+                                         if not (u.participant == pid and u.test in mine)] + trial.unscheduled
+                    if len(trial.appointments) > len(sched.appointments) and verify(new_inst, trial).ok:
+                        sched = trial
+                        break
     sched.method = "patch"
     sched.meta["method"] = "patch"
     sched.meta["now"] = request.now.isoformat()

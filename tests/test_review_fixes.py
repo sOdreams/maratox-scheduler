@@ -355,3 +355,95 @@ def test_patch_finds_a_common_day_for_same_day_tests():
     assert not res.schedule.unscheduled and verify(res.instance, res.schedule).ok
     days = {a.start.date() for a in res.schedule.appointments}
     assert days == {mon + timedelta(days=2)}
+
+
+# ---- Cuarta revisión de Codex ------------------------------------------------------------------
+
+def test_stable_replan_keeps_recorded_done_appointments(tiny):
+    from maratox.cpsat import SolveOptions
+    from maratox.replan import replan
+    plan = greedy(tiny)
+    last = max(plan.appointments, key=lambda a: a.start)
+    last.status = "done"  # registrada como hecha; «ahora» es anterior
+    res = replan(tiny, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[ResourceDown(resource="R", dates=[MON])]),
+                 SolveOptions(time_limit_s=5, workers=2))
+    kept = next(a for a in res.schedule.appointments if (a.participant, a.test) == (last.participant, last.test))
+    assert kept.start == last.start and kept.status == "done"
+    assert not any((c.participant, c.test) == (last.participant, last.test) for c in res.changes)
+
+
+def test_pending_calls_survive_a_second_replan(tiny):
+    app = web.App(tiny, greedy(tiny))
+    first_day = min(a.start for a in app.plan.appointments).date()
+    s1, st1 = _post(app, "/api/replan", {"now": "2027-01-10T00:00", "method": "patch",
+                                         "events": [{"type": "resource_down", "resource": "R", "dates": [first_day.isoformat()]}]})
+    assert s1 == 200 and st1["calls"]
+    pending = {(c["p"], c["t"]) for c in st1["changes"]}
+    s2, st2 = _post(app, "/api/replan", {"now": "2027-01-10T00:00", "method": "patch",
+                                         "events": [{"type": "resource_down", "resource": "R", "dates": ["2027-01-15"]}]})
+    assert s2 == 200 and pending <= {(c["p"], c["t"]) for c in st2["changes"]}
+    s3, st3 = _post(app, "/api/calls-done", {})
+    assert s3 == 200 and st3["calls"] == [] and st3["changes"] == []
+
+
+def test_greedy_solve_is_verified_before_publishing(tiny, monkeypatch):
+    app = web.App(tiny, greedy(tiny))
+    before = app.plan
+    bad = before.model_copy(deep=True)
+    bad.appointments[0].start = bad.appointments[0].start.replace(hour=23, minute=30)
+    bad.appointments[0].end = bad.appointments[0].start + timedelta(hours=1)
+    monkeypatch.setattr(web, "greedy", lambda *a, **k: bad)
+    status, err = _post(app, "/api/solve", {"method": "greedy"})
+    assert status == 400 and app.plan is before
+
+
+def test_patch_does_not_book_tests_that_had_no_appointment(tiny):
+    plan = greedy(tiny)
+    b = next(a for a in plan.appointments if (a.participant, a.test) == ("P1", "B"))
+    plan.appointments.remove(b)
+    plan.unscheduled.append(Unscheduled(participant="P1", test="B", reason="pendiente"))
+    a = next(x for x in plan.appointments if (x.participant, x.test) == ("P1", "A"))
+    res = patch_replan(tiny, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[ResourceDown(resource="R", dates=[a.start.date()])]))
+    assert not any((x.participant, x.test) == ("P1", "B") for x in res.schedule.appointments)
+    assert not any((c.participant, c.test) == ("P1", "B") for c in res.changes)
+
+
+def test_same_day_search_lets_later_successors_use_other_days():
+    week = {d: ["09:00-13:00"] for d in ("mon", "tue", "wed", "thu", "fri")}
+    inst = tiny_instance(
+        resources=[Resource(id=r, name=f"Sala {r}", capacity=1, calendar=Calendar(weekly=week)) for r in "RSU"],
+        tests=[TestType(id="A", name="Prueba A", duration_min=60, resources=["R"]),
+               TestType(id="B", name="Prueba B", duration_min=60, resources=["S"]),
+               TestType(id="C", name="Prueba C", duration_min=60, resources=["U"])],
+        protocols=[Protocol(id="X", tests=["A", "B", "C"], relations=[
+            Relation(kind="same_day", a="A", b="B"), Relation(kind="precedence", a="B", b="C", min_days=1)])],
+        participants=[tiny_instance().participants[0]],
+    )
+    plan = greedy(inst)
+    mon = min(a.start for a in plan.appointments).date()
+    tue = mon + timedelta(days=1)
+    res = patch_replan(inst, plan, ReplanRequest(now=datetime(2027, 1, 10), events=[
+        ResourceDown(resource="R", dates=[mon]), ResourceDown(resource="S", dates=[mon, tue])]))
+    assert not res.schedule.unscheduled and verify(res.instance, res.schedule).ok
+    when = {a.test: a.start.date() for a in res.schedule.appointments}
+    assert when["A"] == when["B"] and when["C"] > when["B"]
+
+
+def test_calendar_uid_includes_the_instance_start():
+    from maratox.itinerary import _uid
+    assert _uid("demo", "2027-01-11", "P1", "A") != _uid("demo", "2027-03-01", "P1", "A")
+
+
+def test_port_80_accepts_a_portless_host():
+    assert web.request_rejection("GET", {"Host": "localhost"}, 80) is None
+    assert web.request_rejection("GET", {"Host": "localhost"}, 8000)
+
+
+def test_solver_never_returns_a_plan_worse_than_its_warm_start(monkeypatch):
+    import maratox.cpsat as cp
+    inst = tiny_instance()
+    poor = Schedule(instance="tiny", method="cpsat", appointments=[], meta={"warnings": []},
+                    unscheduled=[Unscheduled(participant=p.id, test=t, reason="x") for p in inst.participants for t in ("A", "B")])
+    monkeypatch.setattr(cp._Builder, "run", lambda self: poor)
+    plan = cp.solve(inst, cp.SolveOptions(time_limit_s=2, workers=1))
+    assert plan.meta.get("fallback") == "warm_start" and len(plan.appointments) == 4 and verify(inst, plan).ok

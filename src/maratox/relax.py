@@ -24,6 +24,7 @@ class Slot:
     free: str | None           # primer inicio que además encaja en el plan
     blockers: set[str]         # por qué no encajan los que se probaron (códigos del verificador)
     complete: bool             # False si se cortó la búsqueda antes de mirar todos los inicios
+    occupied_only: bool = False  # algún hueco solo falla porque otra cita lo ocupa
 
 
 def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = None,
@@ -42,6 +43,7 @@ def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = No
     check = LocalCheck(inst, sched, pid, test)
     dur = idx.duration(p, t)
     blockers: set[str] = set()
+    occupied_only = False
     tries = 0
     for d, spans in sorted(dom.per_day.items()):
         for lo, hi in spans:
@@ -52,10 +54,11 @@ def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = No
                 if not pr.blockers:
                     return Slot(first, fmt_dt(start), blockers, True)
                 blockers.update(pr.blockers)
+                occupied_only = occupied_only or set(pr.blockers) <= OCCUPIED
                 tries += 1
                 if tries >= max_tries:
-                    return Slot(first, None, blockers, False)
-    return Slot(first, None, blockers, True)
+                    return Slot(first, None, blockers, False, occupied_only)
+    return Slot(first, None, blockers, True, occupied_only)
 
 
 def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = None) -> list[str]:
@@ -109,7 +112,7 @@ def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = No
             if not sl.complete:
                 found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {sl.first}); no se han podido "
                              "revisar todos los huecos en el plan, así que no se sabe si alguno está libre.")
-            elif sl.blockers & OCCUPIED:
+            elif sl.occupied_only:
                 found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {sl.first}), pero esos huecos ya "
                              "están ocupados en el plan: habría que mover otras citas.")
             else:

@@ -128,6 +128,31 @@ def solve(inst: Instance, options: SolveOptions | None = None, replan: ReplanCon
     if warm_meta:
         sched.meta["warm_start"] = warm_meta
         sched.meta["time_s"] = round(sched.meta.get("time_s", 0) + warm_meta["time_s"], 3)
+    if replan is None and hint is not None:
+        sched = _not_worse_than(inst, sched, hint)
+    return sched
+
+
+def _not_worse_than(inst: Instance, sched: Schedule, hint: Schedule) -> Schedule:
+    """Red de seguridad: con poco tiempo y muchos participantes, CP-SAT puede devolver un plan peor que
+    el de partida (en pruebas: 58 % planificadas frente al 100 % del voraz con 60 participantes y 8 s).
+    Se devuelve el mejor de los dos: más pruebas planificadas, luego menos viajes y menos reglas blandas."""
+    from .verifier import verify
+
+    def key(plan: Schedule):
+        rep = verify(inst, plan)
+        m = rep.metrics
+        return (rep.ok, m["pct_scheduled"], -m["trips_mean"], -m["soft_violations"])
+
+    if sched.meta.get("failed") or key(hint) > key(sched):
+        best = hint.model_copy(deep=True)
+        best.method = "cpsat"
+        best.meta = {**sched.meta, "failed": False, "fallback": "warm_start",
+                     "warnings": [*sched.meta.get("warnings", []),
+                                  "CP-SAT no mejoró el plan de partida en el tiempo dado; se usa el plan de partida. "
+                                  "Con más tiempo (--time-limit) suele mejorar."]}
+        best.meta.pop("failed")
+        return best
     return sched
 
 

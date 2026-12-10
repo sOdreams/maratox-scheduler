@@ -118,7 +118,7 @@ def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = Non
         arrive = a.start - timedelta(minutes=t.busy_before_min)
         leave = a.end + timedelta(minutes=t.busy_after_min)
         desc = " ".join([f"Prueba de {a.start:%H:%M} a {a.end:%H:%M}.", *_tips(idx, a)])
-        lines += ["BEGIN:VEVENT", f"UID:{_uid(inst.name, pid, a.test)}", f"DTSTAMP:{stamp}",
+        lines += ["BEGIN:VEVENT", f"UID:{_uid(inst.name, inst.start_date.isoformat(), pid, a.test)}", f"DTSTAMP:{stamp}",
                   f"DTSTART:{arrive:%Y%m%dT%H%M%S}", f"DTEND:{leave:%Y%m%dT%H%M%S}",
                   f"SUMMARY:{_escape(t.label)}", f"DESCRIPTION:{_escape(desc)}", "END:VEVENT"]
     lines.append("END:VCALENDAR")
