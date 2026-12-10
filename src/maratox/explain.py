@@ -95,7 +95,8 @@ def why(inst: Instance, sched: Schedule, pid: str, test: str, *, top: int = 3) -
     valid = [a for a in alts if not a.blockers]
     blocked = [a for a in alts if a.blockers]
     out = [f"{label} de {pid}: {fmt_dt(cur.start)}"]
-    better = [a for a in valid if (a.extra_trips, a.soft_delta) < (0, 0)]
+    # Mejora solo si no empeora nada: menos viajes a costa de más reglas blandas no cuenta.
+    better = [a for a in valid if a.extra_trips <= 0 and a.soft_delta <= 0 and (a.extra_trips, a.soft_delta) != (0, 0)]
     if better:
         out.append("  Ojo: hay una alternativa válida que mejora el plan para este participante:")
         for a in sorted(better, key=lambda a: (a.extra_trips, a.soft_delta))[:top]:

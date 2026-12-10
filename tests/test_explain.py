@@ -36,3 +36,13 @@ def test_why_handles_unscheduled_and_bad_input(tiny):
         why(tiny, sched, "NOPE", "A")
     with pytest.raises(ValueError):
         alternatives(tiny, sched, "P2", "B")
+
+
+def test_fewer_trips_with_more_soft_violations_is_not_called_better(monkeypatch):
+    import maratox.explain as ex
+    from maratox.explain import Alternative
+
+    inst = tiny_instance(protocols=[Protocol(id="X", tests=["A", "B"])])
+    sched = greedy(inst)
+    monkeypatch.setattr(ex, "alternatives", lambda *a, **k: [Alternative(0, [], -1, 5)])
+    assert "Ninguna otra hora válida mejora" in why(inst, sched, "P1", "A")
