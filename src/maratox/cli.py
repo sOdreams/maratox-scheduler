@@ -76,6 +76,10 @@ def _cmd_solve(a: argparse.Namespace) -> int:
 
         opts = SolveOptions(time_limit_s=a.time_limit, log=a.log, **({"workers": a.workers} if a.workers else {}))
         sched = solve(inst, opts, warm_start=a.warm_start if a.warm_start != "none" else False)
+        if sched.meta.get("failed"):
+            print("ERROR: el solver no encontró un plan en el tiempo dado; no se ha guardado nada. "
+                  "Prueba con más --time-limit.")
+            return 2
     save(sched, a.output)
     print(f"Plan ({sched.method}) guardado en {a.output} en {sched.meta.get('time_s')} s.")
     return 0 if _print_report(inst, sched) else 2
@@ -138,6 +142,9 @@ def _cmd_replan(a: argparse.Namespace) -> int:
     req = ReplanRequest.model_validate(yaml.safe_load(Path(a.events).read_text(encoding="utf-8")))
     opts = SolveOptions(time_limit_s=a.time_limit, **({"workers": a.workers} if a.workers else {}))
     res = patch_replan(inst, prev, req) if a.method == "patch" else replan(inst, prev, req, opts)
+    if res.schedule.meta.get("failed"):
+        print("ERROR: no se pudo replanificar en el tiempo dado; no se ha guardado nada. Prueba con más --time-limit.")
+        return 2
     save(res.schedule, a.output)
     if a.save_instance:
         save(res.instance, a.save_instance)

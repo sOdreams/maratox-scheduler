@@ -37,9 +37,11 @@ def _topo(tests: list[str], rels) -> list[str]:
     return out + [t for t in tests if t not in out]
 
 
-def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min: int | None = None) -> Schedule:
+def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min: int | None = None,
+           only: set[tuple[str, str]] | None = None) -> Schedule:
     """Primer hueco libre. ``keep`` son citas que se mantienen tal cual (replanificación por parche)
-    y ``not_before_min`` impide colocar nada antes de «ahora»."""
+    y ``not_before_min`` impide colocar nada antes de «ahora». Con ``only`` se colocan solo esas
+    (participante, prueba); el resto se deja como está."""
     t0 = time.perf_counter()
     idx = Idx(inst)
     slot = inst.slot_min
@@ -76,7 +78,7 @@ def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min
             day_span[kday] = (min(f, ks - kt.busy_before_min), max(l, ke + kt.busy_after_min))
 
         for tid in _topo(idx.tests_of(p.id), rels):
-            if tid in placed:
+            if tid in placed or (only is not None and (p.id, tid) not in only):
                 continue
             t = idx.tests[tid]
             missing = [r.a for r in rels if r.kind == "precedence" and r.requires and r.b == tid and r.a not in placed]
@@ -109,6 +111,15 @@ def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min
                         day_lb = max(day_lb, oday + r.min_days)
                     if r.max_days is not None:
                         day_ub = min(day_ub, oday + r.max_days)
+                elif r.kind == "precedence" and r.a == tid:
+                    # La sucesora ya está fijada (cita conservada en un parche): esta debe ir antes.
+                    ub = min(ub, os_ - (r.min_gap_min or 0) - dur)
+                    if r.max_gap_min is not None:
+                        lb = max(lb, os_ - r.max_gap_min - dur)
+                    if r.min_days is not None:
+                        day_ub = min(day_ub, oday - r.min_days)
+                    if r.max_days is not None:
+                        day_lb = max(day_lb, oday - r.max_days)
                 elif r.kind == "same_day":
                     fixed_days = {oday} if fixed_days is None else fixed_days & {oday}
                 elif r.kind == "different_day":
@@ -139,6 +150,9 @@ def greedy(inst: Instance, keep: list[Appointment] | None = None, not_before_min
                 if proto.max_visit_span_min is not None and day in day_span:
                     f, l = day_span[day]
                     if max(l, be) - min(f, bs) > proto.max_visit_span_min:
+                        if bs < f:
+                            # Demasiado pronto: más tarde puede caber; se salta al primer inicio que entra.
+                            return max(s + slot, l - proto.max_visit_span_min + before)
                         return _SKIP_DAY
                 return None
 

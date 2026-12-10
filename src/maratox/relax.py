@@ -6,24 +6,52 @@ causa»: si ninguna relajación aislada basta, lo dice.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 from .instance import Idx
 from .replan import fmt_dt
-from .schema import WEEKDAYS, Calendar, Instance
+from .schema import MINUTES_PER_DAY, WEEKDAYS, Appointment, Calendar, Instance, Schedule
+from .verifier import verify
 from .windows import start_domain
 
 _OPEN = Calendar(weekly={d: ["00:00-24:00"] for d in WEEKDAYS})
 
 
-def _first_slot(inst: Instance, pid: str, test: str) -> str | None:
+def _first_slot(inst: Instance, pid: str, test: str, sched: Schedule | None = None,
+                not_before_min: int | None = None, max_tries: int = 300) -> tuple[str | None, bool]:
+    """Primer inicio posible con la relajación aplicada: (hora, ¿encaja también en el plan?).
+
+    Con plan, cada candidato se añade al plan y se pasa por el verificador (recursos ocupados por otros,
+    solapes, reglas entre pruebas...). Si ninguno encaja, se devuelve el primero por disponibilidad y False.
+    """
     idx = Idx(inst)
-    dom = start_domain(idx, idx.participants[pid], idx.tests[test])
+    p, t = idx.participants[pid], idx.tests[test]
+    dom = start_domain(idx, p, t, not_before_min=not_before_min)
     if dom.empty:
-        return None
+        return None, False
     day = min(dom.per_day)
-    return fmt_dt(idx.to_dt(day * 1440 + dom.per_day[day][0][0]))
+    first = fmt_dt(idx.to_dt(day * MINUTES_PER_DAY + dom.per_day[day][0][0]))
+    if sched is None:
+        return first, True
+    others = [a for a in sched.appointments if not (a.participant == pid and a.test == test)]
+    dur = idx.duration(p, t)
+    tries = 0
+    for d, spans in sorted(dom.per_day.items()):
+        for lo, hi in spans:
+            for m in range(lo, hi + 1, inst.slot_min):
+                start = idx.to_dt(d * MINUTES_PER_DAY + m)
+                trial = sched.model_copy(update={"appointments": others + [Appointment(
+                    participant=pid, test=test, start=start, end=start + timedelta(minutes=dur),
+                    resources=list(t.resources))]})
+                if verify(inst, trial).ok:
+                    return fmt_dt(start), True
+                tries += 1
+                if tries >= max_tries:
+                    return first, False
+    return first, False
 
 
-def suggestions(inst: Instance, pid: str, test: str) -> list[str]:
+def suggestions(inst: Instance, pid: str, test: str, sched: Schedule | None = None) -> list[str]:
     """Una línea por relajación que, por sí sola, haría posible la prueba (de más a menos barata de pedir)."""
     idx = Idx(inst)
     if pid not in idx.participants or test not in idx.tests:
@@ -55,13 +83,18 @@ def suggestions(inst: Instance, pid: str, test: str) -> list[str]:
             x.release = x.deadline = None
         options.append((f"se ampliara la ventana de fechas de {pid}", free_dates))
 
+    now = sched.meta.get("now") if sched is not None else None
+    now_min = idx.to_min(datetime.fromisoformat(now)) if now else None
     found = []
     for text, apply in options:
         copy = inst.model_copy(deep=True)
         apply(copy)
-        slot = _first_slot(copy, pid, test)
-        if slot:
-            found.append(f"Si {text}, habría hueco (p. ej. {slot}).")
+        slot, fits = _first_slot(copy, pid, test, sched, now_min)
+        if slot and fits:
+            found.append(f"Si {text}, habría hueco libre en el plan (p. ej. {slot}).")
+        elif slot:
+            found.append(f"Si {text}, coincidiría la disponibilidad (p. ej. {slot}), pero esos huecos ya están "
+                         "ocupados en el plan: habría que mover otras citas.")
     if not found:
         found.append("Ninguna relajación aislada basta: hacen falta varios cambios a la vez "
                      "(por ejemplo, coincidencia de participante, acompañante y equipo).")

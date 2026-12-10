@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from .instance import Idx
 from .schema import Appointment, Instance, Schedule
@@ -17,14 +17,19 @@ def _day(dt: datetime) -> str:
 
 
 def _tips(idx: Idx, a: Appointment) -> list[str]:
+    """Avisos prácticos con horas absolutas, más las instrucciones propias de la prueba."""
     t = idx.tests[a.test]
     tips = []
     if t.busy_before_min:
-        tips.append(f"Llegue {t.busy_before_min} minutos antes de la hora.")
+        arrive = a.start - timedelta(minutes=t.busy_before_min)
+        tips.append(f"Llegue a las {arrive:%H:%M} ({t.busy_before_min} minutos antes) para prepararse.")
     if t.busy_after_min:
-        tips.append(f"Después tendrá que esperar unos {t.busy_after_min} minutos en el hospital.")
+        leave = a.end + timedelta(minutes=t.busy_after_min)
+        tips.append(f"Después se quedará en observación hasta las {leave:%H:%M}.")
     if t.requires_companion:
         tips.append("Esta prueba requiere que venga con su acompañante.")
+    if t.instructions:
+        tips.append(t.instructions)
     return tips
 
 
@@ -80,21 +85,25 @@ def _fold(line: str) -> list[str]:
 
 
 def to_ics(inst: Instance, sched: Schedule, pid: str, now: datetime | None = None) -> str:
-    """Calendario con una cita por prueba. Horas «flotantes» (hora local del hospital, sin zona)."""
+    """Calendario con una cita por prueba, de la llegada al final de la observación.
+
+    Las horas de las citas son «flotantes» (hora local del hospital, sin zona); DTSTAMP va en UTC,
+    como exige RFC 5545.
+    """
     idx = Idx(inst)
     if pid not in idx.participants:
         raise ValueError(f"El participante «{pid}» no existe.")
-    stamp = (now or datetime(2027, 1, 1)).strftime("%Y%m%dT%H%M%S")
+    now = now or datetime.now(timezone.utc)
+    now = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    stamp = now.strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//maratox-scheduler//ES", "CALSCALE:GREGORIAN"]
     for a in _appointments(sched, pid):
         t = idx.tests[a.test]
-        start = a.start - timedelta(minutes=t.busy_before_min)
-        desc = " ".join(_tips(idx, a))
+        arrive = a.start - timedelta(minutes=t.busy_before_min)
+        leave = a.end + timedelta(minutes=t.busy_after_min)
+        desc = " ".join([f"Prueba de {a.start:%H:%M} a {a.end:%H:%M}.", *_tips(idx, a)])
         lines += ["BEGIN:VEVENT", f"UID:{pid}-{a.test}-{a.start:%Y%m%dT%H%M}@maratox", f"DTSTAMP:{stamp}",
-                  f"DTSTART:{start:%Y%m%dT%H%M%S}", f"DTEND:{a.end:%Y%m%dT%H%M%S}",
-                  f"SUMMARY:{_escape(t.label)}"]
-        if desc:
-            lines.append(f"DESCRIPTION:{_escape(desc)}")
-        lines.append("END:VEVENT")
+                  f"DTSTART:{arrive:%Y%m%dT%H%M%S}", f"DTEND:{leave:%Y%m%dT%H%M%S}",
+                  f"SUMMARY:{_escape(t.label)}", f"DESCRIPTION:{_escape(desc)}", "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(part for line in lines for part in _fold(line)) + "\r\n"

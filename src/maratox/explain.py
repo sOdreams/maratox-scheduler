@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from .instance import Idx
 from .replan import fmt_dt
-from .schema import MINUTES_PER_DAY, Instance, Schedule
 from .relax import suggestions
+from .schema import MINUTES_PER_DAY, Instance, Schedule
 from .verifier import verify
 from .windows import start_domain
 
@@ -55,7 +56,11 @@ def alternatives(inst: Instance, sched: Schedule, pid: str, test: str, *, per_da
         raise ValueError(f"«{pid}» no tiene «{test}» planificada.")
     base = verify(inst, sched)
     base_soft, base_trips = len(base.soft), _trips(sched, pid)
-    dom = start_domain(idx, p, t)
+    if cur.status == "done":
+        return []  # ya realizada: es historia, no se mueve
+    # Tras una replanificación nada puede empezar antes de «ahora».
+    now = sched.meta.get("now")
+    dom = start_domain(idx, p, t, not_before_min=idx.to_min(datetime.fromisoformat(now)) if now else None)
     dur = (cur.end - cur.start)
     out: list[Alternative] = []
     for day, spans in sorted(dom.per_day.items()):
@@ -89,8 +94,10 @@ def why(inst: Instance, sched: Schedule, pid: str, test: str, *, top: int = 3) -
         miss = next((u for u in sched.unscheduled if u.participant == pid and u.test == test), None)
         text = f"«{label}» de {pid} no está planificada: {miss.reason if miss else 'no forma parte del plan.'}\n"
         if miss and not miss.reason.startswith("Requiere"):
-            text += "".join(f"  - {line}\n" for line in suggestions(inst, pid, test))
+            text += "".join(f"  - {line}\n" for line in suggestions(inst, pid, test, sched))
         return text
+    if cur.status == "done":
+        return f"{label} de {pid}: {fmt_dt(cur.start)} (ya realizada; no se puede mover).\n"
     alts = alternatives(inst, sched, pid, test)
     valid = [a for a in alts if not a.blockers]
     blocked = [a for a in alts if a.blockers]

@@ -40,6 +40,7 @@ class App:
     changes: list[Change] = field(default_factory=list)
     calls: list[str] = field(default_factory=list)
     events: list[dict] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def __post_init__(self) -> None:
@@ -72,6 +73,8 @@ class App:
                            "new": _iso(c.new_start)} for c in self.changes]
         out["calls"] = self.calls
         out["events"] = self.events
+        out["warnings"] = self.warnings
+        out["time_limit"] = self.time_limit
         return out
 
     # ---- acciones -----------------------------------------------------------------------------
@@ -80,10 +83,17 @@ class App:
         if method == "greedy":
             self.plan = greedy(self.inst)
         else:
-            limit = float(body.get("time_limit", self.time_limit))
-            self.plan = solve(self.inst, SolveOptions(time_limit_s=max(1.0, min(limit, 120.0))))
+            plan = solve(self.inst, SolveOptions(time_limit_s=self._limit(body)))
+            if plan.meta.get("failed"):
+                raise ValueError("El solver no encontró un plan en el tiempo dado; la agenda no se ha cambiado. "
+                                 "Prueba con más tiempo.")
+            self.plan = plan
         self.changes, self.calls, self.events = [], [], []
+        self.warnings = list(self.plan.meta.get("warnings", []))
         return self.state()
+
+    def _limit(self, body: dict) -> float:
+        return max(1.0, min(float(body.get("time_limit", self.time_limit)), 120.0))
 
     def do_replan(self, body: dict) -> dict:
         if self.plan is None:
@@ -94,8 +104,13 @@ class App:
         if body.get("method") == "patch":
             res = patch_replan(self.inst, self.plan, req)
         else:
-            res = replan(self.inst, self.plan, req, SolveOptions(time_limit_s=float(body.get("time_limit", self.time_limit))))
+            res = replan(self.inst, self.plan, req, SolveOptions(time_limit_s=self._limit(body)))
+        if res.schedule.meta.get("failed"):
+            # Nunca se sustituye la agenda por un plan vacío: generaría llamadas de anulación falsas.
+            raise ValueError("No se pudo replanificar en el tiempo dado; la agenda y las citas siguen como estaban. "
+                             "Prueba con más tiempo o con el parche manual.")
         self.inst, self.plan = res.instance, res.schedule
+        self.warnings = list(res.schedule.meta.get("warnings", []))
         self.changes = res.changes
         self.calls = call_list(res.instance, res.changes)
         self.events = [ev.model_dump(mode="json") for ev in req.events]
@@ -105,6 +120,7 @@ class App:
     def handle(self, method: str, path: str, body: bytes = b"") -> tuple[int, str, bytes]:
         url = urlparse(path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        snapshot = None
         try:
             with self.lock:
                 if method == "GET" and url.path in ("/", "/index.html"):
@@ -114,7 +130,13 @@ class App:
                     return self._json(self.state())
                 if method == "GET" and url.path == "/api/why":
                     self._need_plan()
-                    return 200, "text/plain; charset=utf-8", why(self.inst, self.plan, q.get("p", ""), q.get("t", "")).encode()
+                    # Instantánea bajo el candado; el análisis (segundos) se hace fuera para no bloquear
+                    # al resto de peticiones. Las acciones sustituyen inst/plan, nunca los modifican.
+                    snapshot = (self.inst, self.plan)
+            if snapshot is not None:
+                text = why(snapshot[0], snapshot[1], q.get("p", ""), q.get("t", ""))
+                return 200, "text/plain; charset=utf-8", text.encode()
+            with self.lock:
                 if method == "GET" and url.path == "/api/ics":
                     self._need_plan()
                     pid = q.get("p", "")
@@ -139,11 +161,36 @@ class App:
         return status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode()
 
 
+def request_rejection(method: str, headers, server_port: int, bind_host: str = "127.0.0.1") -> str | None:
+    """Motivo para rechazar una petición que no viene de la propia página (None = aceptarla).
+
+    Escuchar solo en 127.0.0.1 no basta: cualquier web abierta en el navegador puede enviar peticiones
+    al servidor local. Se comprueba la cabecera Host (contra el «DNS rebinding»), el Origin de las
+    peticiones que cambian la agenda y que lleven JSON (un formulario ajeno no puede enviar JSON sin
+    una comprobación previa del navegador que este servidor no autoriza).
+    """
+    allowed = {f"{h}:{server_port}" for h in ("127.0.0.1", "localhost", "[::1]", bind_host.lower())}
+    host = (headers.get("Host") or "").lower()
+    if host not in allowed:
+        return "Host no permitido."
+    if method != "POST":
+        return None
+    origin = headers.get("Origin")
+    if origin is not None and origin.lower() != f"http://{host}":
+        return "Origen no permitido."
+    if not (headers.get("Content-Type") or "").lower().startswith("application/json"):
+        return "Las peticiones que cambian la agenda deben enviarse como JSON."
+    return None
+
+
 def make_server(app: App, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         def _send(self, method: str) -> None:
             size = int(self.headers.get("Content-Length") or 0)
-            if size > 1_000_000:
+            reason = request_rejection(method, self.headers, self.server.server_port, host)
+            if reason:
+                status, ctype, data = App._json({"error": reason}, 403)
+            elif size > 1_000_000:
                 status, ctype, data = App._json({"error": "Petición demasiado grande."}, 413)
             else:
                 status, ctype, data = app.handle(method, self.path, self.rfile.read(size) if size else b"")

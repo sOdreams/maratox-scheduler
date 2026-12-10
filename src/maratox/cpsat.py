@@ -189,6 +189,7 @@ class _Builder:
         meta["stage1"] = {"status": s1.status_name(st1), "time_s": round(s1.wall_time, 3)}
         if st1 not in _OK:
             meta["warnings"].append("El solver no encontró solución en la etapa 1.")
+            meta["failed"] = True  # el plan devuelto está vacío: quien llame no debe usarlo como agenda
             meta["time_s"] = round(time.perf_counter() - t0, 3)
             return self._extract(None, meta)
         best = round(s1.objective_value)

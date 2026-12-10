@@ -35,10 +35,10 @@ button:disabled{opacity:.5;cursor:wait}
 .gantt{overflow-x:auto}
 .grid{min-width:720px;display:grid;grid-template-columns:170px minmax(0,1fr)}
 .lab{font-size:14px;padding-right:10px;display:flex;align-items:center;border-top:1px solid var(--line);min-height:44px}
-.lane{position:relative;margin-right:24px;border-top:1px solid var(--line);min-height:44px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12))}
+.lane{position:relative;margin-right:24px;border-top:1px solid var(--line);min-height:44px;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px)}
 .hours{position:relative;height:22px;margin-right:24px;font-size:13px;color:var(--mute)}
 .hours span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.blk{position:absolute;top:6px;bottom:6px;border-radius:6px;background:var(--blue2);border:1px solid var(--blue);font-size:13px;padding:0 5px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;cursor:pointer}
+.blk{position:absolute;border-radius:6px;background:var(--blue2);border:1px solid var(--blue);font-size:13px;padding:0 5px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;cursor:pointer}
 .blk.sel{background:var(--blue);color:#fff}
 .blk.chg{background:var(--hot);border-color:var(--hot);color:#fff}
 .blk.done{opacity:.55}
@@ -78,6 +78,7 @@ a{color:var(--blue)}
       <button class="go" id="solve">Planificar</button>
       <span class="msg" id="smsg"></span>
     </div>
+    <p class="msg warn" id="warns"></p>
     <div class="days" id="days" role="group" aria-label="Día"></div>
     <div class="gantt"><div class="grid" id="gantt"></div></div>
     <div class="legend"><span><s style="background:var(--blue2);border:1px solid var(--blue)"></s>Cita</span><span><s style="background:var(--blue)"></s>Participante seleccionado</span><span><s style="background:var(--hot)"></s>Cambiada por el último imprevisto</span></div>
@@ -121,9 +122,9 @@ const WD = ['dom','lun','mar','mié','jue','vie','sáb'];
 const dayOf = iso => iso.slice(0,10), hm = iso => iso.slice(11,16);
 const mins = iso => +iso.slice(11,13)*60 + +iso.slice(14,16);
 const fmtDay = d => { const x = new Date(d+'T12:00'); return `${WD[x.getDay()]} ${x.getDate()}/${x.getMonth()+1}`; };
-const H0 = 8*60, H1 = 20*60;
+let H0 = 8*60, H1 = 20*60;
 const EV_TYPES = {resource_down:'Equipo no disponible', participant_unavailable:'Participante no puede', companion_unavailable:'Acompañante no puede', no_show:'No se presentó'};
-let S = null, day = null, who = null, evs = [];
+let S = null, day = null, who = null, evs = [], whyToken = 0;
 
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
@@ -158,13 +159,27 @@ function drawGantt() {
   if (!S.plan) { $('gantt').innerHTML = '<p class="sub">Todavía no hay plan. Pulsa «Planificar».</p>'; return; }
   const ch = changedKeys();
   const apps = S.plan.appointments.filter(a => dayOf(a.s) === day);
-  const pct = m => Math.max(0, Math.min(100, (m - H0) / (H1 - H0) * 100));
-  let html = '<div></div><div class="hours">' + Array.from({length:13}, (_,i) => `<span style="left:${(i/12*100).toFixed(2)}%">${8+i}:00</span>`).join('') + '</div>';
+  // Eje: de 8 a 20 h, ampliado si ese día hay citas fuera de esa franja.
+  H0 = Math.min(8*60, ...apps.map(a => Math.floor(mins(a.s)/60)*60));
+  H1 = Math.max(20*60, ...apps.map(a => Math.ceil(mins(a.e)/60)*60));
+  const hours = (H1 - H0) / 60;
+  const pct = m => (m - H0) / (H1 - H0) * 100;
+  let html = '<div></div><div class="hours">' + Array.from({length:hours+1}, (_,i) => `<span style="left:${(i/hours*100).toFixed(2)}%">${H0/60+i}:00</span>`).join('') + '</div>';
   for (const r of S.resources) {
-    html += `<div class="lab">${esc(r.label)}</div><div class="lane">` + apps.filter(a => a.r.includes(r.id)).map(a => {
+    // Citas simultáneas (equipos con capacidad > 1) van en carriles distintos para que no se tapen.
+    const mine = apps.filter(a => a.r.includes(r.id)).sort((a,b) => a.s < b.s ? -1 : 1);
+    const ends = [];
+    const placed = mine.map(a => {
+      let k = ends.findIndex(e => e <= mins(a.s));
+      if (k < 0) { k = ends.length; ends.push(0); }
+      ends[k] = mins(a.e);
+      return [a, k];
+    });
+    const n = Math.max(1, ends.length), H = 32;
+    html += `<div class="lab">${esc(r.label)}</div><div class="lane" style="height:${n*H + 12}px;background-size:${(100/hours).toFixed(4)}% 100%">` + placed.map(([a, k]) => {
       const l = pct(mins(a.s)), w = Math.max(.6, pct(mins(a.e)) - l);
       const cls = ['blk', ch.has(a.p+'|'+a.t) ? 'chg' : a.p === who ? 'sel' : '', a.done ? 'done' : ''].join(' ');
-      return `<div class="${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%" data-p="${esc(a.p)}" title="${esc(a.p)} · ${esc(S.tests[a.t])} · ${hm(a.s)}–${hm(a.e)}">${esc(a.p)}</div>`;
+      return `<div class="${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;top:${6 + k*H}px;height:${H-4}px" data-p="${esc(a.p)}" title="${esc(a.p)} · ${esc(S.tests[a.t])} · ${hm(a.s)}–${hm(a.e)}">${esc(a.p)}</div>`;
     }).join('') + '</div>';
   }
   $('gantt').innerHTML = html;
@@ -211,11 +226,14 @@ function all() {
   if (!who || !S.participants.some(p => p.id === who)) who = S.participants[0]?.id;
   $('who').innerHTML = S.participants.map(p => `<option ${p.id===who?'selected':''}>${esc(p.id)}</option>`).join('');
   drawKpis(); drawDays(); drawGantt(); drawItin(); drawEvents();
+  $('warns').textContent = (S.warnings || []).join(' ');
 }
+
+function hideWhy() { whyToken++; $('why').hidden = true; $('why').textContent = ''; }
 
 async function run(btn, msgEl, label, fn) {
   btn.disabled = true; msgEl.textContent = label; msgEl.classList.remove('warn');
-  try { S = await fn(); msgEl.textContent = ''; all(); }
+  try { S = await fn(); msgEl.textContent = ''; hideWhy(); all(); }
   catch (e) { msgEl.textContent = e.message; msgEl.classList.add('warn'); }
   finally { btn.disabled = false; }
 }
@@ -240,17 +258,23 @@ $('evs').addEventListener('change', e => {
 });
 $('evs').addEventListener('click', e => { const d = e.target.dataset.del; if (d !== undefined) { evs.splice(+d, 1); drawEvents(); } });
 $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { day = b.dataset.d; drawDays(); drawGantt(); } });
-$('gantt').addEventListener('click', e => { const b = e.target.closest('.blk'); if (b) { who = b.dataset.p; $('why').hidden = true; all(); } });
-$('who').addEventListener('change', () => { who = $('who').value; $('why').hidden = true; all(); });
+$('gantt').addEventListener('click', e => { const b = e.target.closest('.blk'); if (b) { who = b.dataset.p; hideWhy(); all(); } });
+$('who').addEventListener('change', () => { who = $('who').value; hideWhy(); all(); });
 $('itin').addEventListener('click', async e => {
   const t = e.target.dataset.t; if (!t) return;
+  const token = ++whyToken;
   $('why').hidden = false; $('why').textContent = 'Calculando…';
-  try { const r = await fetch(`/api/why?p=${encodeURIComponent(who)}&t=${encodeURIComponent(t)}`); $('why').textContent = await r.text(); }
-  catch (err) { $('why').textContent = err.message; }
+  let text;
+  try {
+    const r = await fetch(`/api/why?p=${encodeURIComponent(who)}&t=${encodeURIComponent(t)}`);
+    text = r.ok ? await r.text() : ((await r.json().catch(() => ({}))).error || r.statusText);
+  } catch (err) { text = err.message; }
+  if (token === whyToken) $('why').textContent = text;  // se descarta si el plan o la selección cambiaron
 });
 
 api('/api/state').then(st => {
   S = st;
+  if (S.time_limit) $('limit').value = S.time_limit;
   const first = S.plan?.appointments.map(a => a.s).sort()[0];
   if (first) $('now').value = first.slice(0,10) + 'T08:00';
   all();

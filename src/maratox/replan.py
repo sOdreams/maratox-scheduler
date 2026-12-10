@@ -150,10 +150,16 @@ def patch_replan(inst: Instance, previous: Schedule, request: ReplanRequest) -> 
                         and (p.id, r.b) not in done:
                     moved.add((p.id, r.b))
                     grew = True
-    keep = [a for a in previous.appointments if (a.participant, a.test) not in moved]
-    sched = greedy(new_inst, keep=keep, not_before_min=now_min)
+    # Lo que ya pasó queda fijado como hecho (igual que en la replanificación estable).
+    keep = [a.model_copy(update={"status": "done"}) if (a.participant, a.test) in done else a
+            for a in previous.appointments if (a.participant, a.test) not in moved]
+    # Solo se recoloca lo que el imprevisto rompe: lo que ya estaba sin planificar sigue igual
+    # (si no, el parche daría citas nuevas a gente no afectada y habría llamadas de más).
+    sched = greedy(new_inst, keep=keep, not_before_min=now_min, only=moved)
+    sched.unscheduled += [u for u in previous.unscheduled if (u.participant, u.test) not in moved]
     sched.method = "patch"
     sched.meta["method"] = "patch"
+    sched.meta["now"] = request.now.isoformat()
     sched.meta["replan"] = {"done_fixed": len(done)}
     return ReplanResult(new_inst, sched, diff_schedules(previous, sched, done))
 
