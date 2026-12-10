@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from .instance import Idx
 from .replan import fmt_dt
 from .schema import MINUTES_PER_DAY, Instance, Schedule
+from .relax import suggestions
 from .verifier import verify
 from .windows import start_domain
 
@@ -86,7 +87,10 @@ def why(inst: Instance, sched: Schedule, pid: str, test: str, *, top: int = 3) -
     label = idx.tests[test].label
     if cur is None:
         miss = next((u for u in sched.unscheduled if u.participant == pid and u.test == test), None)
-        return f"«{label}» de {pid} no está planificada: {miss.reason if miss else 'no forma parte del plan.'}\n"
+        text = f"«{label}» de {pid} no está planificada: {miss.reason if miss else 'no forma parte del plan.'}\n"
+        if miss and not miss.reason.startswith("Requiere"):
+            text += "".join(f"  - {line}\n" for line in suggestions(inst, pid, test))
+        return text
     alts = alternatives(inst, sched, pid, test)
     valid = [a for a in alts if not a.blockers]
     blocked = [a for a in alts if a.blockers]

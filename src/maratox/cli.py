@@ -58,6 +58,10 @@ def _print_report(inst, sched) -> bool:
             print(f"  {v}")
     else:
         print("Verificador independiente: 0 violaciones de reglas obligatorias.")
+    if sched.unscheduled:
+        first = sched.unscheduled[0]
+        print(f"{len(sched.unscheduled)} prueba(s) sin planificar. Para ver qué relajar: "
+              f"maratox why <instancia> <plan> --participant {first.participant} --test {first.test}")
     return rep.ok
 
 
