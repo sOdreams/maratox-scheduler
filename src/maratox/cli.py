@@ -95,6 +95,21 @@ def _cmd_show(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(a: argparse.Namespace) -> int:
+    from .web import App, make_server
+
+    app = App(load_instance(a.instance), load_schedule(a.plan) if a.plan else None, time_limit=a.time_limit)
+    server = make_server(app, a.host, a.port)
+    print(f"Agenda en http://{a.host}:{server.server_port}  (Ctrl+C para parar)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def _cmd_why(a: argparse.Namespace) -> int:
     from .explain import why
 
@@ -190,6 +205,14 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--participant")
     sh.add_argument("--by-resource", action="store_true")
     sh.set_defaults(func=_cmd_show)
+
+    sv = sub.add_parser("serve", help="abre la interfaz web del coordinador")
+    sv.add_argument("instance")
+    sv.add_argument("--plan", help="plan ya calculado (si no, se planifica desde la página)")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--time-limit", type=float, default=10.0)
+    sv.set_defaults(func=_cmd_serve)
 
     w = sub.add_parser("why", help="explica por qué una cita está donde está")
     w.add_argument("instance")

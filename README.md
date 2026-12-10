@@ -51,6 +51,10 @@ maratox why out/inst.json out/plan.json --participant P001 --test mri
 ```
 
 ```bash
+maratox serve out/inst.json --plan out/plan.json   # interfaz web en http://127.0.0.1:8000
+```
+
+```bash
 pytest -q
 ```
 
@@ -73,6 +77,7 @@ para auditar un plan hecho a mano), `maratox solve --method greedy` (línea base
 | `generator.py` | Instancias sintéticas inspiradas en una unidad de memoria (parámetros **supuestos**, ver abajo). |
 | `explain.py` | «¿Por qué esta cita aquí?»: prueba otras horas de la prueba y, con el verificador, dice cuáles valdrían, cuáles mejorarían el plan y por qué se descartan las demás. |
 | `relax.py` | Para una prueba sin hueco, dice qué elemento (participante, acompañante, equipo, franja) habría que liberar para que quepa; `maratox why` lo muestra. |
+| `web.py`, `static/index.html` | Interfaz web del coordinador (solo biblioteca estándar): agenda por equipo, itinerario, «¿por qué aquí?», .ics e imprevistos con lista de llamadas. |
 | `itinerary.py` | Itinerario del participante en lectura fácil y calendario `.ics` (sin dependencias). |
 | `bench.py`, `report.py`, `cli.py` | Benchmark reproducible, agendas en texto, línea de comandos. |
 
@@ -157,8 +162,8 @@ Lectura honesta:
 2. Explicación de infactibilidad con núcleo mínimo (asunciones de CP-SAT) para
    casos con varias causas a la vez ("¿por qué esta cita aquí?" y "qué relajar"
    con una sola causa ya están: `maratox why`).
-3. Interfaz Streamlit: Gantt por recurso y por participante, KPIs frente a la
-   línea base, panel de imprevistos con diff y lista de llamadas.
+3. Interfaz web: hecha sin dependencias (`maratox serve`); falta pulirla con
+   coordinadores reales.
 4. Validez de prerrequisitos con repetición automática (el itinerario en lectura
    fácil y el `.ics` ya están hechos).
 5. Comparar el parche manual (`maratox replan --method patch`, ya disponible) con
