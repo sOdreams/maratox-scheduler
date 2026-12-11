@@ -52,8 +52,14 @@ class App:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def __post_init__(self) -> None:
-        m = verify(self.inst, greedy(self.inst)).metrics
+        manual = greedy(self.inst)
+        m = verify(self.inst, manual).metrics
         self.baseline = {k: m[k] for k in KPIS}
+        # Viajes de cada participante con la agenda a mano, para enseñar cuántos se ahorra cada uno.
+        days: dict[str, set] = {p.id: set() for p in self.inst.participants}
+        for a in manual.appointments:
+            days[a.participant].add(a.start.date())
+        self.baseline["trips"] = {pid: len(d) for pid, d in days.items()}
 
     # ---- vistas -------------------------------------------------------------------------------
     def state(self) -> dict:

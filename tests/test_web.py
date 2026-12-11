@@ -20,7 +20,7 @@ def app(tiny):
 
 def test_page_and_empty_state(app):
     status, page = call(app, "GET", "/")
-    assert status == 200 and "Agenda de la unidad" in page
+    assert status == 200 and "Agenda por equipo" in page
     status, st = call(app, "GET", "/api/state")
     assert status == 200 and st["plan"] is None and st["baseline"]["pct_scheduled"] == 100.0
 
