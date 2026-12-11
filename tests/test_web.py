@@ -75,3 +75,38 @@ def test_real_http_server(app):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_preview_does_not_touch_the_agenda_until_applied(tiny):
+    app = App(tiny, greedy(tiny))
+    before = call(app, "GET", "/api/state")[1]["plan"]["appointments"]
+    first = min(a.start for a in app.plan.appointments)
+    body = {"now": "2027-01-11T00:00", "method": "patch", "preview": True,
+            "events": [{"type": "resource_down", "resource": "R", "dates": [first.date().isoformat()]}]}
+    status, st = call(app, "POST", "/api/replan", body)
+    assert status == 200, st
+    assert st["plan"]["appointments"] == before and not st["changes"] and not st["calls"]
+    assert st["preview"]["changes"] and st["preview"]["calls"] and st["preview"]["events"]
+    # Descartar deja todo como estaba.
+    st = call(app, "POST", "/api/preview/discard", {})[1]
+    assert st["preview"] is None and st["plan"]["appointments"] == before
+    # Aplicar sustituye la agenda y genera las llamadas.
+    call(app, "POST", "/api/replan", body)
+    st = call(app, "POST", "/api/preview/apply", {})[1]
+    assert st["preview"] is None and st["changes"] and st["calls"]
+    assert st["plan"]["appointments"] != before
+    assert call(app, "POST", "/api/preview/apply", {})[0] == 400  # ya no queda nada que aplicar
+
+
+def test_calls_can_be_marked_one_participant_at_a_time(tiny):
+    app = App(tiny, greedy(tiny))
+    first = min(a.start for a in app.plan.appointments)
+    st = call(app, "POST", "/api/replan", {
+        "now": "2027-01-11T00:00", "method": "patch",
+        "events": [{"type": "resource_down", "resource": "R", "dates": [first.date().isoformat()]}]})[1]
+    people = sorted({c["p"] for c in st["changes"]})
+    st = call(app, "POST", "/api/calls-done", {"p": people[0]})[1]
+    assert people[0] not in {c["p"] for c in st["changes"]}
+    assert sorted({c["p"] for c in st["changes"]}) == people[1:]
+    st = call(app, "POST", "/api/calls-done", {})[1]
+    assert not st["changes"] and not st["calls"]

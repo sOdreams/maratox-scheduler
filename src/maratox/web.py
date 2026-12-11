@@ -48,6 +48,7 @@ class App:
     calls: list[str] = field(default_factory=list)
     events: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    pending: dict | None = None                         # simulación de imprevistos aún sin aplicar
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def __post_init__(self) -> None:
@@ -69,22 +70,43 @@ class App:
             "plan": None,
         }
         if plan is not None:
-            rep = verify(inst, plan)
-            out["plan"] = {
-                "method": plan.method,
-                "appointments": [{"p": a.participant, "t": a.test, "s": _iso(a.start), "e": _iso(a.end),
-                                  "r": a.resources, "done": a.status == "done"} for a in plan.appointments],
-                "unscheduled": [{"p": u.participant, "t": u.test, "reason": u.reason} for u in plan.unscheduled],
-                "kpi": {k: rep.metrics[k] for k in KPIS},
-                "violations": [str(v) for v in rep.violations[:20]],
-            }
-        out["changes"] = [{"p": c.participant, "t": c.test, "kind": c.kind, "old": _iso(c.old_start),
-                           "new": _iso(c.new_start)} for c in self.changes]
+            out["plan"] = self._plan_view(inst, plan)
+        out["changes"] = self._changes_view(self.changes)
         out["calls"] = self.calls
         out["events"] = self.events
         out["warnings"] = self.warnings
         out["time_limit"] = self.time_limit
+        out["preview"] = None
+        if self.pending is not None:
+            pend = self.pending
+            changes = self._merge(pend["changes"])
+            out["preview"] = {
+                "plan": self._plan_view(pend["inst"], pend["plan"]),
+                "changes": self._changes_view(changes),
+                "calls": call_list(pend["inst"], changes),
+                "events": pend["events"],
+                "now": pend["now"],
+                "method": pend["method"],
+                "warnings": pend["warnings"],
+            }
         return out
+
+    @staticmethod
+    def _plan_view(inst: Instance, plan: Schedule) -> dict:
+        rep = verify(inst, plan)
+        return {
+            "method": plan.method,
+            "appointments": [{"p": a.participant, "t": a.test, "s": _iso(a.start), "e": _iso(a.end),
+                              "r": a.resources, "done": a.status == "done"} for a in plan.appointments],
+            "unscheduled": [{"p": u.participant, "t": u.test, "reason": u.reason} for u in plan.unscheduled],
+            "kpi": {k: rep.metrics[k] for k in KPIS},
+            "violations": [str(v) for v in rep.violations[:20]],
+        }
+
+    @staticmethod
+    def _changes_view(changes: list[Change]) -> list[dict]:
+        return [{"p": c.participant, "t": c.test, "kind": c.kind, "old": _iso(c.old_start),
+                 "new": _iso(c.new_start)} for c in changes]
 
     # ---- acciones -----------------------------------------------------------------------------
     def do_solve(self, body: dict) -> dict:
@@ -110,6 +132,7 @@ class App:
             self._check(plan)
             self.plan = plan
         self.changes, self.calls, self.events = [], [], []
+        self.pending = None
         self.warnings = list(self.plan.meta.get("warnings", []))
         return self.state()
 
@@ -140,13 +163,37 @@ class App:
             detail = " ".join(res.schedule.meta.get("warnings", [])) or "Prueba con más tiempo o con el parche manual."
             raise ValueError(f"No se pudo replanificar; la agenda y las citas siguen como estaban. {detail}")
         self._check(res.schedule, res.instance)
-        self.inst, self.plan = res.instance, res.schedule
-        self.warnings = list(res.schedule.meta.get("warnings", []))
-        # Las llamadas pendientes se acumulan hasta que el coordinador las marque como hechas: un segundo
-        # imprevisto no debe borrar los avisos del primero. Por cita se guarda la hora que conoce el
-        # participante (la de antes del primer cambio) y la última propuesta.
+        pending = {"inst": res.instance, "plan": res.schedule, "changes": res.changes,
+                   "events": [ev.model_dump(mode="json") for ev in req.events],
+                   "now": _iso(req.now), "method": body.get("method") or "stable",
+                   "warnings": list(res.schedule.meta.get("warnings", []))}
+        if body.get("preview"):
+            # Simulación: se enseña el plan propuesto y sus llamadas sin tocar la agenda vigente.
+            self.pending = pending
+            return self.state()
+        self.pending = pending
+        return self.apply_pending()
+
+    def apply_pending(self) -> dict:
+        if self.pending is None:
+            raise ValueError("No hay ninguna simulación pendiente de aplicar.")
+        pend, self.pending = self.pending, None
+        self.inst, self.plan = pend["inst"], pend["plan"]
+        self.warnings = pend["warnings"]
+        self.changes = self._merge(pend["changes"])
+        self.calls = call_list(self.inst, self.changes)
+        self.events = pend["events"]
+        return self.state()
+
+    def _merge(self, new_changes: list[Change]) -> list[Change]:
+        """Junta los cambios nuevos con las llamadas aún pendientes.
+
+        Las llamadas pendientes se acumulan hasta que el coordinador las marque como hechas: un segundo
+        imprevisto no debe borrar los avisos del primero. Por cita se guarda la hora que conoce el
+        participante (la de antes del primer cambio) y la última propuesta.
+        """
         merged = {(c.participant, c.test): c for c in self.changes}
-        for c in res.changes:
+        for c in new_changes:
             key = (c.participant, c.test)
             if key in merged:
                 first = merged[key]
@@ -157,9 +204,16 @@ class App:
                 if c.old_start and c.new_start:
                     c.kind = "moved_time" if c.old_start.date() == c.new_start.date() else "moved_day"
             merged[key] = c
-        self.changes = list(merged.values())
-        self.calls = call_list(res.instance, self.changes)
-        self.events = [ev.model_dump(mode="json") for ev in req.events]
+        return list(merged.values())
+
+    def calls_done(self, body: dict) -> dict:
+        """Marca como avisado a un participante (``{"p": id}``) o, sin ``p``, a todos."""
+        pid = body.get("p")
+        if pid:
+            self.changes = [c for c in self.changes if c.participant != pid]
+            self.calls = call_list(self.inst, self.changes)
+        else:
+            self.changes, self.calls = [], []
         return self.state()
 
     # ---- enrutado -----------------------------------------------------------------------------
@@ -188,12 +242,14 @@ class App:
                     pid = q.get("p", "")
                     return 200, "text/calendar; charset=utf-8", to_ics(self.inst, self.plan, pid).encode()
                 if method == "POST" and url.path == "/api/calls-done":
-                    self.changes, self.calls = [], []  # el coordinador ya avisó a todos
+                    return self._json(self.calls_done(self._body(body)))
+                if method == "POST" and url.path == "/api/preview/apply":
+                    return self._json(self.apply_pending())
+                if method == "POST" and url.path == "/api/preview/discard":
+                    self.pending = None
                     return self._json(self.state())
                 if method == "POST" and url.path in ("/api/solve", "/api/replan"):
-                    data = json.loads(body or b"{}")
-                    if not isinstance(data, dict):
-                        raise ValueError("El cuerpo debe ser un objeto JSON.")
+                    data = self._body(body)
                     return self._json(self.do_solve(data) if url.path == "/api/solve" else self.do_replan(data))
             return self._json({"error": "No encontrado."}, 404)
         except ValidationError as exc:
@@ -202,6 +258,13 @@ class App:
             return self._json({"error": str(exc), "confirm": True}, 409)
         except (ValueError, KeyError, json.JSONDecodeError) as exc:
             return self._json({"error": str(exc)}, 400)
+
+    @staticmethod
+    def _body(body: bytes) -> dict:
+        data = json.loads(body or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("El cuerpo debe ser un objeto JSON.")
+        return data
 
     def _need_plan(self) -> None:
         if self.plan is None:

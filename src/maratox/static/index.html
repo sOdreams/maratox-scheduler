@@ -5,126 +5,218 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maratox · agenda de la unidad</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#121416,#eceef0);--mute:light-dark(#5c636b,#9aa2ab);--line:light-dark(#dde0e4,#2c3136);--blue:light-dark(#1f5fbf,#6ea4f2);--blue2:light-dark(#dce8fa,#1d2f4a);--hot:#e84600;--hot2:light-dark(#ffe6da,#3a2014)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#121416,#eceef0);--mute:light-dark(#5c636b,#9aa2ab);--line:light-dark(#dde0e4,#2c3136);--blue:light-dark(#1f5fbf,#6ea4f2);--blue2:light-dark(#dce8fa,#1d2f4a);--hot:light-dark(#c73d00,#ff7a3d);--hot2:light-dark(#ffe9de,#3a2014);--ok:light-dark(#1d7a4c,#5fd39a);--ok2:light-dark(#dff3e8,#16301f)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding:24px max(4vw,16px)}
+.band{padding:22px max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
-h2{font-size:19px;margin:0 0 10px}
+h2{font-size:19px;margin:0 0 4px}
+h3{margin:0}
 .sub{color:var(--mute);margin:0;font-size:14px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:end}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:end}
+.impact{margin:10px 0 0;font-size:15px}
+.impact b{color:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .k b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
-.k span,.k i{font-size:13px;color:var(--mute);font-style:normal}
-.k i.good{color:var(--blue)}
+.k span{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;margin-top:4px;background:var(--bg);color:var(--mute)}
+.chip.good{background:var(--ok2);color:var(--ok)}
+.chip.bad{background:var(--hot2);color:var(--hot)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
 .bar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,input{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button,select,input{font:inherit;font-size:15px;min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button{cursor:pointer}
 button:hover{border-color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.go{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
 button.hot{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:600}
+button.okb{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+button.link{border:0;background:none;color:var(--blue);padding:0 4px;min-height:0;text-decoration:underline}
 button:disabled{opacity:.5;cursor:wait}
+details.opts summary{cursor:pointer;color:var(--mute);font-size:14px}
+details.opts[open] summary{margin-bottom:8px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.hint kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+/* barra de simulación */
+#sim{position:sticky;top:0;z-index:20;background:var(--hot2);border-bottom:2px solid var(--hot)}
+#sim .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+#sim h2{color:var(--hot);font-size:17px}
+.evchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.evchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--hot);border-radius:99px;padding:2px 4px 2px 10px;font-size:14px}
+.evchip button{min-height:24px;padding:0 7px;border:0;border-radius:99px;background:none}
+.evchip button:hover{background:var(--hot2)}
+.deltas{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.deltas b{font-variant-numeric:tabular-nums}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* días */
 .days{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-left:6px;vertical-align:middle}
+.days button{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 10px 6px;min-width:76px;position:relative}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.load{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.load i{display:block;height:100%;background:var(--blue)}
+.days button[aria-pressed=true] .load i{background:var(--bg)}
+.days .dot{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--hot);border:2px solid var(--card)}
+/* agenda */
 .gantt{overflow-x:auto}
-.grid{min-width:720px;display:grid;grid-template-columns:170px minmax(0,1fr)}
-.lab{font-size:14px;padding-right:10px;display:flex;align-items:center;border-top:1px solid var(--line);min-height:44px}
+.grid{min-width:760px;display:grid;grid-template-columns:180px minmax(0,1fr)}
+.lab{font-size:14px;padding:0 10px 0 0;display:flex;align-items:center;border-top:1px solid var(--line);min-height:44px}
+.lab button{border:0;background:none;text-align:left;padding:4px 6px;margin-left:-6px;min-height:0;font-size:14px;width:100%}
+.lab button:hover{background:var(--bg)}
 .lane{position:relative;margin-right:24px;border-top:1px solid var(--line);min-height:44px;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+.lane.down{background-image:repeating-linear-gradient(135deg,var(--hot2) 0 8px,transparent 8px 16px)}
+.lane .downlab{position:absolute;right:6px;top:4px;font-size:12px;color:var(--hot);font-weight:600}
 .hours{position:relative;height:22px;margin-right:24px;font-size:13px;color:var(--mute)}
 .hours span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.blk{position:absolute;border-radius:6px;background:var(--blue2);border:1px solid var(--blue);font-size:13px;padding:0 5px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;cursor:pointer}
+.blk{position:absolute;border-radius:6px;background:var(--blue2);border:1px solid var(--blue);color:var(--ink);font-size:13px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;text-align:left;min-height:0;line-height:26px}
 .blk.sel{background:var(--blue);color:#fff}
 .blk.chg{background:var(--hot);border-color:var(--hot);color:#fff}
-.blk.done{opacity:.55}
+.blk.done{opacity:.5}
+.blk.ghost{background:none;border:1.5px dashed var(--hot);color:var(--hot);pointer-events:none;text-decoration:line-through}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
 .legend s{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.visit{border-top:1px solid var(--line);padding:10px 0}
-.visit h3{font-size:15px;margin:0 0 4px}
-.row{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:15px}
+/* popover */
+#pop{position:absolute;z-index:30;width:min(330px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0 / .18);padding:12px}
+#pop h3{font-size:15px}
+#pop .sub{margin-bottom:8px}
+#pop .sec{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:10px 0 4px}
+#pop button{display:block;width:100%;text-align:left;margin-top:4px;font-size:14px}
+#pop button.inc:hover{border-color:var(--hot);background:var(--hot2)}
+/* columnas */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.two > div > .panel:first-child{margin-top:16px}
+/* itinerario */
+.who{display:flex;gap:6px;align-items:center}
+.who button{min-width:38px;padding:5px}
+.visit{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.vdate{text-align:center;background:var(--bg);border-radius:10px;padding:6px 4px;align-self:start}
+.vdate b{display:block;font-size:26px;line-height:1.1}
+.vdate span{font-size:12px;color:var(--mute)}
+.vtime{font-size:14px;color:var(--mute);margin-bottom:4px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) max-content;gap:8px;align-items:start;padding:4px 0;font-size:15px}
 .row time{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
-.row button{min-height:32px;padding:2px 8px;font-size:13px}
-pre{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin:8px 0 0}
-.ev{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin:6px 0}
-.call{border-top:1px solid var(--line);padding:8px 0;font-size:14px;white-space:pre-wrap}
+.row button{min-height:28px;padding:1px 8px;font-size:13px}
+.row .note{display:block;color:var(--mute);font-size:13px}
+.row .was{display:block;font-size:13px;color:var(--hot)}
+.row .was s{color:var(--mute)}
+.whytext{grid-column:1/-1;white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin:4px 0 0}
+.tag{font-size:12px;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--hot);color:#fff;vertical-align:1px}
+.tag.done{background:var(--line);color:var(--mute)}
+/* llamadas */
+.progress{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.callcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.callcard .ch{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.callcard ul{margin:6px 0;padding-left:18px;font-size:14px}
+.callcard details{font-size:14px}
+.callcard details p{background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0 0}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.msg{min-height:20px;font-size:14px;margin-top:6px}
 .warn{color:var(--hot)}
-.msg{min-height:22px;font-size:14px;margin-top:8px}
 a{color:var(--blue)}
-@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:860px){.top,.two,#sim .wrap{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  body{background:#fff;color:#000}
+  header,#sim,#agenda,#side,.noprint,.row button{display:none!important}
+  .two{display:block}.panel{border:0;padding:0}
+}
 </style>
 </head>
 <body>
+<div id="sim" hidden></div>
+
 <header class="band"><div class="wrap top">
   <div>
     <h1>Agenda de la unidad</h1>
     <p class="sub" id="summary">Cargando…</p>
+    <p class="impact" id="impact"></p>
   </div>
   <div class="kpis" id="kpis"></div>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
-  <section class="panel" aria-label="Planificar">
-    <div class="bar-row">
-      <label for="method" class="sub">Método</label>
-      <select id="method"><option value="cpsat">CP-SAT (optimiza)</option><option value="greedy">Primer hueco libre</option></select>
-      <label for="limit" class="sub">Tiempo máx. (s)</label>
-      <input id="limit" type="number" min="1" max="120" value="10" style="width:5.5em">
-      <button class="go" id="solve">Planificar</button>
-      <span class="msg" id="smsg"></span>
+  <section class="panel" id="agenda" aria-label="Agenda por equipo">
+    <div class="head">
+      <h2>Agenda por equipo</h2>
+      <details class="opts"><summary>Recalcular el plan</summary>
+        <div class="bar-row">
+          <label for="method" class="sub">Método</label>
+          <select id="method"><option value="cpsat">Optimizado (CP-SAT)</option><option value="greedy">Primer hueco libre</option></select>
+          <label for="limit" class="sub">Tiempo máx. (s)</label>
+          <input id="limit" type="number" min="1" max="120" value="10" style="width:5.5em">
+          <button class="go" id="solve">Planificar</button>
+        </div>
+        <div class="msg" id="smsg"></div>
+      </details>
     </div>
+    <p class="hint" id="tip">Haz clic en una <b>cita</b> o en el <b>nombre de un equipo</b> para ver qué pasaría si falla algo ese día. Cambia de día con <kbd>←</kbd> <kbd>→</kbd>.</p>
     <p class="msg warn" id="warns"></p>
     <div class="days" id="days" role="group" aria-label="Día"></div>
     <div class="gantt"><div class="grid" id="gantt"></div></div>
-    <div class="legend"><span><s style="background:var(--blue2);border:1px solid var(--blue)"></s>Cita</span><span><s style="background:var(--blue)"></s>Participante seleccionado</span><span><s style="background:var(--hot)"></s>Cambiada por el último imprevisto</span></div>
+    <div class="legend" id="legend"></div>
   </section>
 
   <div class="two">
-    <section class="panel" aria-label="Itinerario">
-      <h2>Itinerario</h2>
-      <div class="bar-row">
-        <label for="who" class="sub">Participante</label>
-        <select id="who"></select>
-        <a id="ics" href="#">Descargar calendario (.ics)</a>
-      </div>
-      <div id="itin"></div>
-      <pre id="why" hidden></pre>
-    </section>
-
-    <section class="panel" aria-label="Imprevistos">
-      <h2>Imprevistos</h2>
-      <div class="bar-row">
-        <label for="now" class="sub">Ahora</label>
-        <input id="now" type="datetime-local">
-      </div>
-      <div id="evs"></div>
-      <div class="bar-row" style="margin-top:6px">
-        <button id="add">Añadir imprevisto</button>
-        <select id="rmethod" aria-label="Método de replanificación"><option value="stable">Cambios mínimos (CP-SAT)</option><option value="patch">Parche manual</option></select>
-        <button class="hot" id="replan">Replanificar</button>
-      </div>
-      <div class="msg" id="rmsg"></div>
-      <div id="calls"></div>
-    </section>
+    <div>
+      <section class="panel" id="itin-panel" aria-label="Itinerario del participante">
+        <div class="head">
+          <div><h2 id="itin-title">Itinerario</h2><p class="sub" id="itin-sub"></p></div>
+          <div class="who noprint">
+            <button id="prev" aria-label="Participante anterior">‹</button>
+            <select id="who" aria-label="Participante"></select>
+            <button id="next" aria-label="Participante siguiente">›</button>
+          </div>
+        </div>
+        <div class="bar-row noprint" id="itin-actions">
+          <a id="ics" href="#">Calendario (.ics)</a>
+          <button class="link" id="print">Imprimir para el participante</button>
+        </div>
+        <div id="itin"></div>
+      </section>
+    </div>
+    <div id="side">
+      <section class="panel" id="calls-panel" aria-label="Llamadas pendientes" hidden></section>
+      <section class="panel" aria-label="Simular un imprevisto">
+        <h2>Simular un imprevisto</h2>
+        <p class="sub">Lo más rápido es hacer clic en la agenda. Desde aquí puedes añadir cualquier otro: no se cambia nada hasta que pulses «Aplicar».</p>
+        <div class="form">
+          <select id="ftype" aria-label="Tipo de imprevisto"></select>
+          <select id="ftarget" aria-label="Quién o qué"></select>
+          <input id="fdate" type="date" aria-label="Día">
+          <button id="fadd" class="hot">Simular</button>
+        </div>
+        <div class="msg" id="fmsg"></div>
+      </section>
+    </div>
   </div>
 </div></main>
+
+<div id="pop" role="dialog" aria-modal="false" hidden></div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WD = ['dom','lun','mar','mié','jue','vie','sáb'];
+const WDL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MON = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const dayOf = iso => iso.slice(0,10), hm = iso => iso.slice(11,16);
 const mins = iso => +iso.slice(11,13)*60 + +iso.slice(14,16);
-const fmtDay = d => { const x = new Date(d+'T12:00'); return `${WD[x.getDay()]} ${x.getDate()}/${x.getMonth()+1}`; };
-let H0 = 8*60, H1 = 20*60;
-const EV_TYPES = {resource_down:'Equipo no disponible', participant_unavailable:'Participante no puede', companion_unavailable:'Acompañante no puede', no_show:'No se presentó'};
-let S = null, day = null, who = null, evs = [], whyToken = 0;
+const D = d => new Date(d+'T12:00');
+const fmtDay = d => { const x = D(d); return `${WD[x.getDay()]} ${x.getDate()}/${x.getMonth()+1}`; };
+const longDay = d => { const x = D(d); return `${WDL[x.getDay()]} ${x.getDate()} de ${MON[x.getMonth()]}`; };
+const clock = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const addDays = (d, n) => { const x = D(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+const num = v => (Math.round(v*100)/100).toLocaleString('es');
+const EV_TYPES = {resource_down:'Equipo no disponible', participant_unavailable:'Participante no puede venir', companion_unavailable:'Acompañante no puede venir', no_show:'No se presentó'};
+
+let S = null, day = null, who = null, tray = [], nowOverride = null, rmethod = 'stable', busy = false, simError = '', callsTotal = 0;
+const whyOpen = new Map(); // test -> texto («Calculando…» mientras llega)
 
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
@@ -133,41 +225,127 @@ async function api(path, body) {
   return data;
 }
 
-function changedKeys() { return new Set((S.changes||[]).filter(c => c.new).map(c => c.p+'|'+c.t)); }
+// Lo que se ve: el plan propuesto si hay simulación, si no el vigente.
+const P = () => S.preview ? S.preview.plan : S.plan;
+const CH = () => S.preview ? S.preview.changes : (S.changes || []);
+const changedKeys = () => new Set(CH().filter(c => c.new).map(c => c.p+'|'+c.t));
+const resLabel = id => S.resources.find(r => r.id === id)?.label ?? id;
+const compOf = p => S.participants.find(x => x.id === p)?.companion;
 
-function drawKpis() {
-  const b = S.baseline, k = S.plan ? S.plan.kpi : null;
-  const rows = [['trips_mean','Viajes por participante',''],['days_to_complete_mean','Días hasta completar',''],['soft_violations','Reglas blandas incumplidas',''],['pct_scheduled','Pruebas planificadas',' %']];
-  $('kpis').innerHTML = rows.map(([key,l,u]) => {
-    const better = k && (key === 'pct_scheduled' ? k[key] >= b[key] : k[key] <= b[key]);
-    return `<div class="k"><b>${k ? esc(k[key]) + u : '—'}</b><span>${esc(l)}</span><br><i class="${better?'good':''}">primer hueco: ${esc(b[key])}${u}</i></div>`;
+function describe(ev) {
+  const d = ev.day || ev.dates?.[0];
+  const when = d ? fmtDay(d) : '';
+  if (ev.type === 'resource_down') return `${resLabel(ev.resource)} no disponible el ${when}`;
+  if (ev.type === 'participant_unavailable') return `${ev.participant} no puede venir el ${when}`;
+  if (ev.type === 'companion_unavailable') return `Acompañante ${ev.companion} no puede el ${when}`;
+  return `${ev.participant} no se presentó el ${when}`;
+}
+
+// Momento del aviso por defecto: la tarde anterior al primer imprevisto (o el final del día, si nadie vino).
+function defaultNow(events) {
+  let best = null;
+  for (const ev of events) {
+    const t = ev.type === 'no_show' ? `${ev.day}T20:00` : `${addDays(ev.dates[0], -1)}T18:00`;
+    if (!best || t < best) best = t;
+  }
+  return best;
+}
+
+// ---- cabecera ----------------------------------------------------------------------------------
+function drawHeader() {
+  const plan = S.plan, n = S.participants.length;
+  $('summary').textContent = plan
+    ? `${S.name}: ${plan.appointments.length} citas de ${n} participantes.` + (plan.violations.length ? ` ATENCIÓN: ${plan.violations.length} reglas obligatorias incumplidas.` : ' Todas las reglas obligatorias se cumplen.')
+    : `${S.name}: ${n} participantes. Sin plan todavía: abre «Recalcular el plan».`;
+  const b = S.baseline, k = plan?.kpi;
+  const saved = k ? Math.round((b.trips_mean - k.trips_mean) * n) : 0;
+  $('impact').innerHTML = saved > 0
+    ? `Con este plan los participantes hacen <b>${saved} viajes menos</b> al hospital que rellenando huecos a mano.` : '';
+  const rows = [['trips_mean','Viajes por participante','',1],['days_to_complete_mean','Días hasta completar','',1],['soft_violations','Reglas blandas incumplidas','',1],['pct_scheduled','Pruebas planificadas',' %',-1]];
+  $('kpis').innerHTML = rows.map(([key,l,u,dir]) => {
+    let chip = '<span class="chip">sin plan</span>';
+    if (k) {
+      const d = (k[key] - b[key]) * dir;
+      const pct = b[key] ? Math.round(Math.abs(k[key]-b[key]) / b[key] * 100) : 0;
+      chip = Math.abs(k[key]-b[key]) < 1e-9 ? `<span class="chip">igual que a mano</span>`
+        : `<span class="chip ${d < 0 ? 'good' : 'bad'}">${k[key] < b[key] ? '−' : '+'}${pct} % vs. a mano (${num(b[key])}${u})</span>`;
+    }
+    return `<div class="k"><b>${k ? num(k[key]) + u : '—'}</b><span>${esc(l)}</span><br>${chip}</div>`;
   }).join('');
 }
 
-function drawDays() {
-  if (!S.plan) { $('days').innerHTML = ''; return; }
-  const days = [...new Set(S.plan.appointments.map(a => dayOf(a.s)))].sort();
-  if (!days.includes(day)) {
-    const busy = {}; for (const a of S.plan.appointments) busy[dayOf(a.s)] = (busy[dayOf(a.s)]||0) + 1;
-    day = Object.entries(busy).sort((a,b) => b[1]-a[1])[0]?.[0] ?? null;
+// ---- barra de simulación ------------------------------------------------------------------------
+function drawSim() {
+  const show = busy || S.preview || tray.length || simError;
+  $('sim').hidden = !show;
+  if (!show) return;
+  const pv = S.preview;
+  const now = nowOverride || pv?.now || defaultNow(tray) || '';
+  let impact = '';
+  if (busy) impact = `<p><span class="spin"></span>Buscando la forma de cambiar lo mínimo…</p>`;
+  else if (simError) impact = `<p class="warn">${esc(simError)}</p>`;
+  else if (pv) {
+    const people = new Set(pv.changes.map(c => c.p)).size;
+    const a = S.plan.kpi, z = pv.plan.kpi;
+    const cmp = (l, x, y, u='') => `<span>${l}: <b>${num(x)}${u} → ${num(y)}${u}</b></span>`;
+    impact = `<div class="deltas"><span><b>${pv.changes.length}</b> cita(s) se mueven</span><span><b>${people}</b> persona(s) a llamar</span>` +
+      cmp('viajes/participante', a.trips_mean, z.trips_mean) + cmp('pruebas planificadas', a.pct_scheduled, z.pct_scheduled, ' %') + `</div>` +
+      (pv.plan.unscheduled.length > S.plan.unscheduled.length ? `<p class="warn">Quedan ${pv.plan.unscheduled.length} prueba(s) sin hueco.</p>` : '') +
+      (pv.warnings.length ? `<p class="warn">${esc(pv.warnings.join(' '))}</p>` : '');
   }
-  const hot = new Set((S.changes||[]).flatMap(c => [c.old, c.new].filter(Boolean).map(dayOf)));
-  $('days').innerHTML = days.map(d => `<button data-d="${d}" aria-pressed="${d===day}">${fmtDay(d)}${hot.has(d)?'<span class="dot"></span>':''}</button>`).join('');
+  $('sim').innerHTML = `<div class="band" style="padding-block:12px"><div class="wrap">
+    <div>
+      <h2>Simulación · nada ha cambiado todavía</h2>
+      <div class="evchips">${tray.map((ev,i) => `<span class="evchip">${esc(describe(ev))}<button data-rm="${i}" aria-label="Quitar este imprevisto">×</button></span>`).join('')}</div>
+      <div class="bar-row" style="font-size:14px">
+        <label for="simnow" class="sub">Aviso recibido</label>
+        <input id="simnow" type="datetime-local" value="${esc(now)}" style="min-height:32px;font-size:14px">
+        <select id="simmethod" style="min-height:32px;font-size:14px" aria-label="Forma de replanificar">
+          <option value="stable" ${rmethod==='stable'?'selected':''}>Cambiar lo mínimo (optimizado)</option>
+          <option value="patch" ${rmethod==='patch'?'selected':''}>Parche rápido</option>
+        </select>
+      </div>
+      ${impact}
+    </div>
+    <div class="bar-row">
+      <button class="hot" id="apply" ${!pv || busy ? 'disabled' : ''}>Aplicar y preparar llamadas</button>
+      <button id="discard" ${busy ? 'disabled' : ''}>Descartar</button>
+    </div>
+  </div></div>`;
+}
+
+// ---- días y agenda -------------------------------------------------------------------------------
+function downOn(d) { return new Set(tray.filter(e => e.type === 'resource_down' && e.dates.includes(d)).map(e => e.resource)); }
+
+function drawDays() {
+  const plan = P();
+  if (!plan) { $('days').innerHTML = ''; return; }
+  const count = {}; for (const a of plan.appointments) count[dayOf(a.s)] = (count[dayOf(a.s)]||0) + 1;
+  const days = Object.keys(count).sort();
+  if (!days.includes(day)) day = Object.entries(count).sort((a,b) => b[1]-a[1])[0]?.[0] ?? null;
+  const max = Math.max(...Object.values(count));
+  const hot = new Set(CH().flatMap(c => [c.old, c.new].filter(Boolean).map(dayOf)));
+  for (const e of tray) for (const d of e.dates || [e.day]) hot.add(d);
+  $('days').innerHTML = days.map(d => `<button data-d="${d}" aria-pressed="${d===day}" title="${count[d]} citas">${fmtDay(d)}<span class="load"><i style="width:${Math.round(count[d]/max*100)}%"></i></span>${hot.has(d)?'<span class="dot" aria-label="afectado"></span>':''}</button>`).join('');
 }
 
 function drawGantt() {
-  if (!S.plan) { $('gantt').innerHTML = '<p class="sub">Todavía no hay plan. Pulsa «Planificar».</p>'; return; }
-  const ch = changedKeys();
-  const apps = S.plan.appointments.filter(a => dayOf(a.s) === day);
-  // Eje: de 8 a 20 h, ampliado si ese día hay citas fuera de esa franja.
-  H0 = Math.min(8*60, ...apps.map(a => Math.floor(mins(a.s)/60)*60));
-  H1 = Math.max(20*60, ...apps.map(a => Math.ceil(mins(a.e)/60)*60));
-  const hours = (H1 - H0) / 60;
-  const pct = m => (m - H0) / (H1 - H0) * 100;
+  const plan = P();
+  if (!plan) { $('gantt').innerHTML = '<p class="sub">Todavía no hay plan. Abre «Recalcular el plan».</p>'; $('legend').innerHTML = ''; return; }
+  const ch = changedKeys(), down = downOn(day);
+  const apps = plan.appointments.filter(a => dayOf(a.s) === day);
+  // Fantasmas: dónde estaban las citas que la simulación mueve (solo se conoce la hora vieja en simulación).
+  const ghosts = S.preview ? CH().filter(c => c.old && dayOf(c.old) === day).map(c => {
+    const old = S.plan.appointments.find(a => a.p === c.p && a.t === c.t);
+    return old && {...old, ghost:true};
+  }).filter(Boolean) : [];
+  const all = [...apps, ...ghosts];
+  const H0 = Math.min(8*60, ...all.map(a => Math.floor(mins(a.s)/60)*60));
+  const H1 = Math.max(20*60, ...all.map(a => Math.ceil(mins(a.e)/60)*60));
+  const hours = (H1 - H0) / 60, pct = m => (m - H0) / (H1 - H0) * 100;
   let html = '<div></div><div class="hours">' + Array.from({length:hours+1}, (_,i) => `<span style="left:${(i/hours*100).toFixed(2)}%">${H0/60+i}:00</span>`).join('') + '</div>';
   for (const r of S.resources) {
-    // Citas simultáneas (equipos con capacidad > 1) van en carriles distintos para que no se tapen.
-    const mine = apps.filter(a => a.r.includes(r.id)).sort((a,b) => a.s < b.s ? -1 : 1);
+    const mine = all.filter(a => a.r.includes(r.id)).sort((a,b) => a.s < b.s ? -1 : 1);
     const ends = [];
     const placed = mine.map(a => {
       let k = ends.findIndex(e => e <= mins(a.s));
@@ -176,133 +354,271 @@ function drawGantt() {
       return [a, k];
     });
     const n = Math.max(1, ends.length), H = 32;
-    html += `<div class="lab">${esc(r.label)}</div><div class="lane" style="height:${n*H + 12}px;background-size:${(100/hours).toFixed(4)}% 100%">` + placed.map(([a, k]) => {
-      const l = pct(mins(a.s)), w = Math.max(.6, pct(mins(a.e)) - l);
-      const cls = ['blk', ch.has(a.p+'|'+a.t) ? 'chg' : a.p === who ? 'sel' : '', a.done ? 'done' : ''].join(' ');
-      return `<div class="${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;top:${6 + k*H}px;height:${H-4}px" data-p="${esc(a.p)}" title="${esc(a.p)} · ${esc(S.tests[a.t])} · ${hm(a.s)}–${hm(a.e)}">${esc(a.p)}</div>`;
-    }).join('') + '</div>';
+    html += `<div class="lab"><button data-res="${esc(r.id)}" title="¿Y si ${esc(r.label)} falla este día?">${esc(r.label)}</button></div>` +
+      `<div class="lane${down.has(r.id) ? ' down' : ''}" style="height:${n*H + 12}px;background-size:${down.has(r.id) ? 'auto' : (100/hours).toFixed(4)+'% 100%'}">` +
+      (down.has(r.id) ? '<span class="downlab">No disponible</span>' : '') +
+      placed.map(([a, k]) => {
+        const l = pct(mins(a.s)), w = Math.max(.6, pct(mins(a.e)) - l);
+        const style = `left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;top:${6 + k*H}px;height:${H-4}px`;
+        const text = `${esc(a.p)} · ${esc(S.tests[a.t])}`;
+        if (a.ghost) return `<div class="blk ghost" style="${style}" aria-hidden="true">${text}</div>`;
+        const cls = ['blk', ch.has(a.p+'|'+a.t) ? 'chg' : a.p === who ? 'sel' : '', a.done ? 'done' : ''].join(' ');
+        return `<button class="${cls}" style="${style}" data-p="${esc(a.p)}" data-t="${esc(a.t)}" title="${text} · ${hm(a.s)}–${hm(a.e)}">${text}</button>`;
+      }).join('') + '</div>';
   }
   $('gantt').innerHTML = html;
+  $('legend').innerHTML = `<span><s style="background:var(--blue2);border:1px solid var(--blue)"></s>Cita</span><span><s style="background:var(--blue)"></s>Participante seleccionado</span><span><s style="background:var(--hot)"></s>${S.preview ? 'Se movería aquí' : 'Cambiada, falta avisar'}</span>` +
+    (S.preview ? '<span><s style="border:1.5px dashed var(--hot)"></s>Dónde estaba</span><span><s style="background:repeating-linear-gradient(135deg,var(--hot2) 0 4px,transparent 4px 8px);border:1px solid var(--hot)"></s>Equipo no disponible</span>' : '') +
+    '<span><s style="background:var(--blue2);opacity:.5"></s>Ya realizada</span>';
 }
 
+// ---- itinerario --------------------------------------------------------------------------------
 function drawItin() {
+  const plan = P();
+  const pv = !!S.preview;
+  const comp = compOf(who);
+  $('itin-title').textContent = `Itinerario de ${who ?? '—'}`;
   $('ics').href = `/api/ics?p=${encodeURIComponent(who)}`;
   $('ics').setAttribute('download', `${who}.ics`);
-  // Sin citas pendientes no hay calendario válido que descargar.
-  $('ics').hidden = !S.plan || !S.plan.appointments.some(a => a.p === who && !a.done);
-  if (!S.plan) { $('itin').innerHTML = ''; return; }
-  const ch = changedKeys();
-  const apps = S.plan.appointments.filter(a => a.p === who).sort((a,b) => a.s < b.s ? -1 : 1);
+  $('itin-actions').hidden = !plan;
+  $('ics').hidden = pv || !S.plan || !S.plan.appointments.some(a => a.p === who && !a.done);
+  if (!plan) { $('itin').innerHTML = ''; $('itin-sub').textContent = ''; return; }
+  const ch = new Map(CH().map(c => [c.p+'|'+c.t, c]));
+  const apps = plan.appointments.filter(a => a.p === who).sort((a,b) => a.s < b.s ? -1 : 1);
   const byDay = {}; for (const a of apps) (byDay[dayOf(a.s)] ??= []).push(a);
-  const shift = (iso, m) => { const x = mins(iso) + m; return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`; };
-  let html = Object.entries(byDay).map(([d, list], i) => {
+  const nTrips = Object.keys(byDay).length;
+  $('itin-sub').textContent = `${nTrips} visita(s)${comp ? ' · viene con ' + comp : ''}${pv ? ' · vista de la simulación' : ''}`;
+  let html = Object.entries(byDay).map(([d, list]) => {
     const arrive = Math.min(...list.map(a => mins(a.s) - S.testinfo[a.t].before));
     const leave = Math.max(...list.map(a => mins(a.e) + S.testinfo[a.t].after));
-    const clock = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-    return `<div class="visit"><h3>Visita ${i+1}: ${fmtDay(d)}</h3><p class="sub">Llegada ${clock(arrive)} · salida hacia las ${clock(leave)}</p>` + list.map(a => {
+    const x = D(d);
+    return `<div class="visit"><div class="vdate"><span>${WD[x.getDay()]}</span><b>${x.getDate()}</b><span>${MON[x.getMonth()].slice(0,3)}</span></div><div>` +
+      `<div class="vtime">Llegar a las <b>${clock(arrive)}</b> · salir hacia las <b>${clock(leave)}</b></div>` + list.map(a => {
       const info = S.testinfo[a.t], notes = [];
-      if (info.before) notes.push(`llegar a las ${shift(a.s, -info.before)}`);
-      if (info.after) notes.push(`observación hasta las ${shift(a.e, info.after)}`);
-      if (info.fasting && !/ayunas/i.test(info.instructions)) notes.push('Venga en ayunas.');
+      if (info.before) notes.push(`llegar a las ${clock(mins(a.s) - info.before)}`);
+      if (info.after) notes.push(`observación hasta las ${clock(mins(a.e) + info.after)}`);
+      if (info.fasting && !/ayunas/i.test(info.instructions)) notes.push('venga en ayunas');
       if (info.instructions) notes.push(info.instructions);
-      return `<div class="row"><time>${hm(a.s)}–${hm(a.e)}</time><span>${esc(S.tests[a.t])}${a.done?' (hecha)':''}${ch.has(a.p+'|'+a.t)?' <span class="warn">(cambiada)</span>':''}` +
-        (notes.length ? `<br><span class="sub">${esc(notes.join(' · '))}</span>` : '') + `</span>` +
-        (a.done ? '<span></span>' : `<button data-t="${esc(a.t)}">¿Por qué aquí?</button>`) + `</div>`;
-    }).join('') + '</div>';
+      const c = ch.get(a.p+'|'+a.t);
+      const was = c && c.old ? `<span class="was">Antes: <s>${fmtDay(dayOf(c.old))} ${hm(c.old)}</s></span>` : '';
+      const w = whyOpen.get(a.t);
+      return `<div class="row"><time>${hm(a.s)}–${hm(a.e)}</time><span>${esc(S.tests[a.t])}${a.done ? '<span class="tag done">hecha</span>' : ''}${c ? `<span class="tag">${pv ? 'se movería' : 'cambiada'}</span>` : ''}` +
+        was + (notes.length ? `<span class="note">${esc(notes.join(' · '))}</span>` : '') + `</span>` +
+        (a.done || pv ? '<span></span>' : `<button data-why="${esc(a.t)}" aria-expanded="${w !== undefined}">${w !== undefined ? 'Cerrar' : '¿Por qué aquí?'}</button>`) +
+        (w !== undefined ? `<div class="whytext">${esc(w)}</div>` : '') + `</div>`;
+    }).join('') + '</div></div>';
   }).join('');
-  for (const u of S.plan.unscheduled.filter(u => u.p === who))
-    html += `<div class="visit"><h3 class="warn">Sin planificar: ${esc(S.tests[u.t])}</h3><div class="row"><span class="sub">${esc(u.reason)}</span><span></span><button data-t="${esc(u.t)}">¿Qué relajar?</button></div></div>`;
-  const comp = S.participants.find(p => p.id === who)?.companion;
-  html += `<p class="sub">${Object.keys(byDay).length} viaje(s)${comp ? ' · acompañante ' + esc(comp) : ''}</p>`;
-  $('itin').innerHTML = html;
+  for (const u of plan.unscheduled.filter(u => u.p === who)) {
+    const w = whyOpen.get(u.t);
+    html += `<div class="visit"><div class="vdate"><b>?</b><span>sin fecha</span></div><div><div class="row"><span class="warn">${esc(S.tests[u.t])}</span><span class="note">${esc(u.reason)}</span>${pv ? '<span></span>' : `<button data-why="${esc(u.t)}">¿Qué relajar?</button>`}${w !== undefined ? `<div class="whytext">${esc(w)}</div>` : ''}</div></div></div>`;
+  }
+  $('itin').innerHTML = html || '<p class="sub">Sin citas.</p>';
 }
 
+// ---- llamadas ------------------------------------------------------------------------------------
+function script(p, list) {
+  const comp = compOf(p);
+  const parts = list.map(c => {
+    const t = S.tests[c.t];
+    if (!c.new) return `su ${t} del ${longDay(dayOf(c.old))} queda anulada de momento y le llamaremos con una nueva fecha`;
+    if (!c.old) return `le hemos dado cita para ${t} el ${longDay(dayOf(c.new))} a las ${hm(c.new)}`;
+    return `su ${t} del ${longDay(dayOf(c.old))} a las ${hm(c.old)} pasa al ${longDay(dayOf(c.new))} a las ${hm(c.new)}`;
+  });
+  return `Buenos días, le llamamos de la unidad de investigación del Hospital de Sant Pau por el estudio en el que participa. ` +
+    `Hemos tenido que cambiar ${list.length > 1 ? 'algunas citas' : 'una cita'}: ${parts.join('; ')}. ¿Le va bien?` +
+    (comp ? ` Por favor, coménteselo también a su acompañante.` : '') + ` Le enviaremos el calendario actualizado.`;
+}
+
+function drawCalls() {
+  const c = S.preview ? [] : (S.changes || []);
+  const panel = $('calls-panel');
+  if (!c.length) { panel.hidden = true; callsTotal = 0; return; }
+  const byP = {}; for (const x of c) (byP[x.p] ??= []).push(x);
+  const left = Object.keys(byP).length;
+  callsTotal = Math.max(callsTotal, left);
+  const done = callsTotal - left;
+  panel.hidden = false;
+  panel.innerHTML = `<h2>Llamadas pendientes</h2><p class="sub">${done} de ${callsTotal} avisados. Marca a cada persona cuando le hayas llamado.</p>
+    <div class="progress" aria-hidden="true"><i style="width:${callsTotal ? done/callsTotal*100 : 0}%"></i></div>` +
+    Object.entries(byP).map(([p, list]) => `<div class="callcard"><div class="ch"><div><b>${esc(p)}</b>${compOf(p) ? ` <span class="sub">· acompañante ${esc(compOf(p))}</span>` : ''}</div>
+      <div class="bar-row"><button class="link" data-see="${esc(p)}">Ver</button><button class="okb" data-called="${esc(p)}">Avisado ✓</button></div></div>
+      <ul>${list.map(x => `<li>${esc(S.tests[x.t])}: ${x.old ? `<s>${fmtDay(dayOf(x.old))} ${hm(x.old)}</s>` : '—'} → <b>${x.new ? `${fmtDay(dayOf(x.new))} ${hm(x.new)}` : 'sin fecha'}</b></li>`).join('')}</ul>
+      <details><summary>Guion de la llamada</summary><p>${esc(script(p, list))}</p></details></div>`).join('') +
+    `<p style="margin-top:10px"><button class="link" data-called="">Marcar a todos como avisados</button></p>`;
+}
+
+// ---- formulario ----------------------------------------------------------------------------------
 function targets(type) {
   if (type === 'resource_down') return S.resources.map(r => [r.id, r.label]);
   if (type === 'companion_unavailable') return S.companions.map(c => [c, c]);
   return S.participants.map(p => [p.id, p.id]);
 }
-
-function drawEvents() {
-  $('evs').innerHTML = evs.map((e, i) => `<div class="ev" data-i="${i}">
-    <select data-f="type" aria-label="Tipo">${Object.entries(EV_TYPES).map(([v,l]) => `<option value="${v}" ${v===e.type?'selected':''}>${l}</option>`).join('')}</select>
-    <select data-f="target" aria-label="Quién o qué">${targets(e.type).map(([v,l]) => `<option value="${esc(v)}" ${v===e.target?'selected':''}>${esc(l)}</option>`).join('')}</select>
-    <input data-f="date" type="date" value="${esc(e.date)}" aria-label="Fecha">
-    <button data-del="${i}" aria-label="Quitar">Quitar</button></div>`).join('');
-  const c = S.changes || [];
-  $('calls').innerHTML = !c.length && !S.events.length ? '' :
-    `<p><b>${c.length} cita(s) cambiadas · ${new Set(c.map(x => x.p)).size} participante(s) a llamar.</b></p>` + S.calls.map(t => `<div class="call">${esc(t)}</div>`).join('') +
-    (c.length ? '<button id="callsdone">Ya he avisado a todos</button>' : '');
+function drawForm() {
+  const t = $('ftype').value || 'resource_down';
+  $('ftype').innerHTML = Object.entries(EV_TYPES).map(([v,l]) => `<option value="${v}" ${v===t?'selected':''}>${l}</option>`).join('');
+  const cur = $('ftarget').value;
+  $('ftarget').innerHTML = targets(t).map(([v,l]) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
+  if (!$('fdate').value && day) $('fdate').value = day;
 }
 
+// ---- todo ----------------------------------------------------------------------------------------
 function all() {
-  const n = S.plan ? S.plan.appointments.length : 0;
-  $('summary').textContent = S.plan
-    ? `${S.name}: ${n} citas de ${S.participants.length} participantes (${S.plan.method}).` + (S.plan.violations.length ? ` ATENCIÓN: ${S.plan.violations.length} violaciones.` : ' Verificador: 0 violaciones.')
-    : `${S.name}: ${S.participants.length} participantes. Sin plan todavía.`;
   if (!who || !S.participants.some(p => p.id === who)) who = S.participants[0]?.id;
   $('who').innerHTML = S.participants.map(p => `<option ${p.id===who?'selected':''}>${esc(p.id)}</option>`).join('');
-  drawKpis(); drawDays(); drawGantt(); drawItin(); drawEvents();
-  $('warns').textContent = (S.warnings || []).join(' ');
+  drawHeader(); drawSim(); drawDays(); drawGantt(); drawItin(); drawCalls(); drawForm();
+  $('warns').textContent = S.preview ? '' : (S.warnings || []).join(' ');
 }
 
-function hideWhy() { whyToken++; $('why').hidden = true; $('why').textContent = ''; }
-
-async function run(btn, msgEl, label, fn) {
-  btn.disabled = true; msgEl.textContent = label; msgEl.classList.remove('warn');
-  try { S = await fn(); msgEl.textContent = ''; hideWhy(); all(); }
-  catch (e) { msgEl.textContent = e.message; msgEl.classList.add('warn'); }
-  finally { btn.disabled = false; }
+// ---- acciones ------------------------------------------------------------------------------------
+async function simulate() {
+  closePop();
+  if (!tray.length) { await discard(); return; }
+  busy = true; simError = ''; drawSim();
+  try {
+    S = await api('/api/replan', {preview:true, now: nowOverride || defaultNow(tray), events: tray, method: rmethod, time_limit: +$('limit').value || 10});
+    const c = S.preview.changes.find(x => x.new || x.old);
+    if (c) { who = c.p; day = dayOf(c.old || c.new); }
+  } catch (e) { simError = e.message; }
+  busy = false; whyOpen.clear(); all();
+}
+async function discard() {
+  tray = []; nowOverride = null; simError = '';
+  if (S.preview) { try { S = await api('/api/preview/discard', {}); } catch (e) { simError = e.message; } }
+  all();
+}
+function addIncident(ev) {
+  const key = JSON.stringify(ev);
+  if (!tray.some(e => JSON.stringify(e) === key)) tray.push(ev);
+  simulate();
 }
 
-$('solve').addEventListener('click', () => run($('solve'), $('smsg'), 'Planificando…', async () => {
-  const body = {method:$('method').value, time_limit:+$('limit').value || 10};
-  try { return await api('/api/solve', body); }
-  catch (e) {
-    // El servidor pide confirmación si hay citas ya realizadas que se perderían.
-    if (e.confirm && confirm(e.message)) return api('/api/solve', {...body, confirm_reset:true});
-    throw e;
+$('sim').addEventListener('click', async e => {
+  const rm = e.target.dataset.rm;
+  if (rm !== undefined) { tray.splice(+rm, 1); if (!tray.length) nowOverride = null; simulate(); return; }
+  if (e.target.id === 'discard') { discard(); return; }
+  if (e.target.id === 'apply') {
+    e.target.disabled = true;
+    try {
+      S = await api('/api/preview/apply', {});
+      tray = []; nowOverride = null; callsTotal = 0;
+      const c = S.changes[0]; if (c) { who = c.p; day = dayOf(c.new || c.old); }
+      whyOpen.clear(); all();
+      $('calls-panel').scrollIntoView({behavior:'smooth', block:'start'});
+    } catch (err) { simError = err.message; all(); }
   }
-}));
-$('replan').addEventListener('click', () => {
-  const events = evs.map(e => e.type === 'no_show' ? {type:e.type, participant:e.target, day:e.date}
-    : {type:e.type, [e.type === 'resource_down' ? 'resource' : e.type === 'companion_unavailable' ? 'companion' : 'participant']:e.target, dates:[e.date]});
-  if (!$('now').value) { $('rmsg').textContent = 'Indica «Ahora»: la fecha y hora en que se recibe el imprevisto.'; $('rmsg').classList.add('warn'); $('now').focus(); return; }
-  run($('replan'), $('rmsg'), 'Replanificando…', async () => {
-    const st = await api('/api/replan', {now:$('now').value, events, method:$('rmethod').value, time_limit:+$('limit').value || 10});
-    evs = []; const c = st.changes.find(x => x.new || x.old); if (c) { who = c.p; day = dayOf(c.new || c.old); }
-    return st;
-  });
 });
-$('calls').addEventListener('click', e => {
-  if (e.target.id === 'callsdone') run(e.target, $('rmsg'), 'Guardando…', () => api('/api/calls-done', {}));
+$('sim').addEventListener('change', e => {
+  if (e.target.id === 'simnow') { nowOverride = e.target.value || null; simulate(); }
+  if (e.target.id === 'simmethod') { rmethod = e.target.value; simulate(); }
 });
-$('add').addEventListener('click', () => { evs.push({type:'resource_down', target:S.resources[0]?.id, date:day || ''}); drawEvents(); });
-$('evs').addEventListener('change', e => {
-  const row = e.target.closest('.ev'); if (!row) return;
-  const ev = evs[+row.dataset.i], f = e.target.dataset.f;
-  ev[f] = e.target.value;
-  if (f === 'type') { ev.target = targets(ev.type)[0]?.[0]; drawEvents(); }
+
+// Popover contextual
+const pop = $('pop');
+let popAnchor = null;
+function openPop(anchor, html) {
+  pop.innerHTML = html; pop.hidden = false; popAnchor = anchor;
+  const r = anchor.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = r.left + scrollX, y = r.bottom + scrollY + 6;
+  x = Math.min(x, scrollX + document.documentElement.clientWidth - w - 8);
+  if (r.bottom + h + 12 > innerHeight && r.top - h - 6 > 0) y = r.top + scrollY - h - 6;
+  pop.style.left = Math.max(8, x) + 'px'; pop.style.top = y + 'px';
+  pop.querySelector('button')?.focus();
+}
+function closePop() { if (!pop.hidden) { pop.hidden = true; popAnchor?.focus?.(); popAnchor = null; } }
+const evBtn = (ev, label) => `<button class="inc" data-ev='${esc(JSON.stringify(ev))}'>${esc(label)}</button>`;
+
+$('gantt').addEventListener('click', e => {
+  const res = e.target.closest('[data-res]');
+  if (res) {
+    const r = res.dataset.res, label = resLabel(r);
+    const next = [...$('days').querySelectorAll('button')].map(b => b.dataset.d).filter(d => d >= day).slice(0, 5);
+    openPop(res, `<h3>${esc(label)}</h3><p class="sub">${fmtDay(day)}</p><div class="sec">¿Ha pasado algo?</div>` +
+      evBtn({type:'resource_down', resource:r, dates:[day]}, `No funciona el ${fmtDay(day)}`) +
+      (next.length > 1 ? evBtn({type:'resource_down', resource:r, dates:next}, `No funciona del ${fmtDay(next[0])} al ${fmtDay(next.at(-1))}`) : ''));
+    return;
+  }
+  const b = e.target.closest('.blk[data-p]'); if (!b) return;
+  const a = P().appointments.find(x => x.p === b.dataset.p && x.t === b.dataset.t);
+  who = a.p; whyOpen.clear(); drawGantt(); drawItin(); $('who').value = who;
+  const d = dayOf(a.s), comp = compOf(a.p);
+  openPop(b, `<h3>${esc(a.p)} · ${esc(S.tests[a.t])}</h3><p class="sub">${fmtDay(d)} · ${hm(a.s)}–${hm(a.e)} · ${esc(a.r.map(resLabel).join(', '))}</p>` +
+    `<button data-act="itin">Ver su itinerario</button>` +
+    (S.preview || a.done ? '' : `<button data-act="why" data-t="${esc(a.t)}">¿Por qué a esta hora?</button>`) +
+    (S.preview && S.preview.changes.length ? '' : '') +
+    `<div class="sec">¿Ha pasado algo el ${fmtDay(d)}?</div>` +
+    evBtn({type:'participant_unavailable', participant:a.p, dates:[d]}, `${a.p} no puede venir`) +
+    (comp ? evBtn({type:'companion_unavailable', companion:comp, dates:[d]}, `Su acompañante (${comp}) no puede`) : '') +
+    evBtn({type:'no_show', participant:a.p, day:d}, `${a.p} no se presentó`) +
+    a.r.map(r => evBtn({type:'resource_down', resource:r, dates:[d]}, `${resLabel(r)} no funciona`)).join(''));
 });
-$('evs').addEventListener('click', e => { const d = e.target.dataset.del; if (d !== undefined) { evs.splice(+d, 1); drawEvents(); } });
-$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { day = b.dataset.d; drawDays(); drawGantt(); } });
-$('gantt').addEventListener('click', e => { const b = e.target.closest('.blk'); if (b) { who = b.dataset.p; hideWhy(); all(); } });
-$('who').addEventListener('change', () => { who = $('who').value; hideWhy(); all(); });
-$('itin').addEventListener('click', async e => {
-  const t = e.target.dataset.t; if (!t) return;
-  const token = ++whyToken;
-  $('why').hidden = false; $('why').textContent = 'Calculando…';
+pop.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ev) { addIncident(JSON.parse(b.dataset.ev)); return; }
+  if (b.dataset.act === 'itin') { closePop(); $('itin-panel').scrollIntoView({behavior:'smooth', block:'start'}); }
+  if (b.dataset.act === 'why') { closePop(); toggleWhy(b.dataset.t); $('itin-panel').scrollIntoView({behavior:'smooth', block:'start'}); }
+});
+document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.blk,[data-res]')) closePop(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePop(); return; }
+  if (!['ArrowLeft','ArrowRight'].includes(e.key) || e.target.matches('input,select,textarea') || !pop.hidden) return;
+  const days = [...$('days').querySelectorAll('button')].map(b => b.dataset.d);
+  const i = days.indexOf(day) + (e.key === 'ArrowRight' ? 1 : -1);
+  if (days[i]) { day = days[i]; drawDays(); drawGantt(); e.preventDefault(); }
+});
+
+async function toggleWhy(t) {
+  if (whyOpen.has(t)) { whyOpen.delete(t); drawItin(); return; }
+  const p = who, plan = S.plan;
+  whyOpen.set(t, 'Calculando…'); drawItin();
   let text;
   try {
-    const r = await fetch(`/api/why?p=${encodeURIComponent(who)}&t=${encodeURIComponent(t)}`);
+    const r = await fetch(`/api/why?p=${encodeURIComponent(p)}&t=${encodeURIComponent(t)}`);
     text = r.ok ? await r.text() : ((await r.json().catch(() => ({}))).error || r.statusText);
   } catch (err) { text = err.message; }
-  if (token === whyToken) $('why').textContent = text;  // se descarta si el plan o la selección cambiaron
+  if (p === who && plan === S.plan && whyOpen.has(t)) { whyOpen.set(t, text); drawItin(); }  // se descarta si cambió algo
+}
+$('itin').addEventListener('click', e => { const t = e.target.dataset.why; if (t) toggleWhy(t); });
+
+$('calls-panel').addEventListener('click', async e => {
+  const see = e.target.dataset.see;
+  if (see) { who = see; const c = S.changes.find(x => x.p === see); if (c) day = dayOf(c.new || c.old); whyOpen.clear(); all(); $('agenda').scrollIntoView({behavior:'smooth'}); return; }
+  const p = e.target.dataset.called; if (p === undefined) return;
+  e.target.disabled = true;
+  try { S = await api('/api/calls-done', p ? {p} : {}); all(); } catch (err) { e.target.disabled = false; alert(err.message); }
+});
+
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { day = b.dataset.d; drawDays(); drawGantt(); } });
+const pick = id => { who = id; whyOpen.clear(); all(); };
+$('who').addEventListener('change', () => pick($('who').value));
+const step = n => { const ids = S.participants.map(p => p.id); pick(ids[(ids.indexOf(who) + n + ids.length) % ids.length]); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('print').addEventListener('click', () => print());
+$('ftype').addEventListener('change', () => { $('ftarget').value = ''; drawForm(); });
+$('fadd').addEventListener('click', () => {
+  const type = $('ftype').value, target = $('ftarget').value, d = $('fdate').value;
+  if (!d) { $('fmsg').textContent = 'Elige el día.'; $('fmsg').classList.add('warn'); $('fdate').focus(); return; }
+  $('fmsg').textContent = '';
+  const key = {resource_down:'resource', companion_unavailable:'companion'}[type] || 'participant';
+  addIncident(type === 'no_show' ? {type, participant:target, day:d} : {type, [key]:target, dates:[d]});
+});
+
+$('solve').addEventListener('click', async () => {
+  const btn = $('solve'); btn.disabled = true; $('smsg').innerHTML = '<span class="spin"></span>Planificando…'; $('smsg').classList.remove('warn');
+  const body = {method:$('method').value, time_limit:+$('limit').value || 10};
+  try {
+    try { S = await api('/api/solve', body); }
+    catch (e) { if (e.confirm && confirm(e.message)) S = await api('/api/solve', {...body, confirm_reset:true}); else throw e; }
+    tray = []; nowOverride = null; whyOpen.clear(); $('smsg').textContent = ''; all();
+  } catch (e) { $('smsg').textContent = e.message; $('smsg').classList.add('warn'); }
+  finally { btn.disabled = false; }
 });
 
 api('/api/state').then(st => {
   S = st;
   if (S.time_limit) $('limit').value = S.time_limit;
+  if (S.preview) { tray = S.preview.events; nowOverride = S.preview.now; rmethod = S.preview.method; }
   all();
 }).catch(e => { $('summary').textContent = 'No se pudo conectar con el servidor: ' + e.message; });
 }
