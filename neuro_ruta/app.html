@@ -13,7 +13,7 @@
 body{margin:0;font:15px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button{font:inherit;cursor:pointer}
 header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
-.hbar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:20px;padding:0 24px;height:60px}
+.hbar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;padding:0 24px;height:60px}
 .brand{font-weight:800;font-size:17px;white-space:nowrap}.brand span{font-weight:400;opacity:.65}
 nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
 nav button{background:none;border:0;color:#C9D8D3;padding:8px 10px;font-size:14px;border-radius:8px;white-space:nowrap}
@@ -150,13 +150,13 @@ details summary{cursor:pointer;color:var(--pri);font-size:14px;margin:8px 0}
 .ph-top select{margin-left:auto;background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:4px 6px;font:inherit;font-size:13px}
 .ph-top select option{color:#000}
 .msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:86%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.4;box-shadow:0 1px 1px #0001}
+.m{max-width:86%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.4;box-shadow:0 1px 1px #0001;color:#18262E}
 .m.bot{background:#fff;align-self:flex-start;border-top-left-radius:4px}.m.me{background:#D9FDD3;align-self:flex-end;border-top-right-radius:4px}
 .m ul{margin:4px 0;padding-left:18px}
 .qr{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}
 .qr button{border:1px solid #0F5C4A55;background:#fff;color:#0F5C4A;border-radius:99px;padding:4px 10px;font-size:12px}
 .ph-in{display:flex;gap:8px;padding:10px}
-.ph-in input{flex:1;border:0;border-radius:99px;padding:10px 14px;font:inherit;font-size:14px}
+.ph-in input{flex:1;border:0;border-radius:99px;padding:10px 14px;font:inherit;font-size:14px;background:#fff;color:#18262E}
 .ph-in button{border:0;border-radius:50%;width:42px;height:42px;background:#0F5C4A;color:#fff;font-size:18px}
 .req{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .req ul{margin:6px 0 10px;padding-left:18px;font-size:14px}
@@ -214,7 +214,8 @@ header{background:var(--hdr)}
 [data-theme=dark] .banner{background:var(--info-l)}
 [data-theme=dark] a{color:#7FD1B6}
 .logo{vertical-align:-2px;margin-right:8px}
-@media(max-width:1360px){.brand span{display:none}}
+@media(max-width:1500px){.brand span{display:none}}
+@media(max-width:1180px){.hbar>label{display:none}}
 .role{max-width:150px}
 .themebtn{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff12;color:#fff;display:flex;align-items:center;justify-content:center;
 margin-left:12px;flex:none;transition:background .2s,transform .2s}
@@ -224,13 +225,15 @@ margin-left:12px;flex:none;transition:background .2s,transform .2s}
 .ripple{position:fixed;z-index:100;border-radius:50%;pointer-events:none;transform:scale(0);transition:transform .7s cubic-bezier(.4,0,.2,1)}
 #modal{position:fixed;inset:0;background:#18262Ecc;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
 #modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:26px 28px;max-height:90vh;overflow:auto}
-@media print{body>*:not(#modal){display:none!important}#modal{position:static;display:block!important;background:none;padding:0}.noprint{display:none!important}}
+@media print{header,.plist,.noprint,body:not(.print-modal) #modal{display:none!important}.split{display:block!important}
+ body.print-modal>*:not(#modal){display:none!important}body.print-modal #modal{position:static;display:block!important;background:none;padding:0}}
 /* ---------- accesibilidad, legibilidad y movimiento ---------- */
 :root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1)}
 :where(button,a,select,input,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 header :where(button,select):focus-visible{outline-color:#7FD1B6}
 .jrow:focus-visible{outline-offset:-2px}
 .lead h1,.card>h2,.phead h2,#modal h2{text-wrap:balance}
+.lead h1:focus{outline:none}
 .kpi b,.sum b,.big,.opt .k b,td,.heat .c,.waffle div,.meter+p{font-variant-numeric:tabular-nums}
 .blk.nar{padding-left:5px;padding-right:3px;font-size:11px}
 .w-bad,.lg-bad{background-image:repeating-linear-gradient(135deg,#ffffff2e 0 4px,transparent 4px 9px)}
@@ -252,7 +255,7 @@ header :where(button,select):focus-visible{outline-color:#7FD1B6}
 </style>
 <header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
-<div id="tip" role="tooltip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
+<div id="tip" role="tooltip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this&&!modalLock)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
 <script>
 /* ============ datos y utilidades ============ */
@@ -306,9 +309,18 @@ let LS=null;try{LS=localStorage;LS.getItem('x')}catch(e){LS=null}
 const STORAGE_KEY='hilvan-agenda-v1';
 if(new URLSearchParams(location.search).has('reset')){LS&&LS.removeItem(STORAGE_KEY);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 let ST={};try{ST=JSON.parse(LS?.getItem(STORAGE_KEY)||'{}')||{}}catch(e){}
-ST.approved??={};ST.version??=1;ST.calls??={};ST.log??=[];ST.reqs??=[];ST.chats??={};ST.opt??={};ST.live??=[];ST.role??='coord';
+if(typeof ST!=='object'||Array.isArray(ST))ST={};
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+for(const k of ['approved','calls','chats','opt'])if(!isObj(ST[k]))ST[k]={};
+for(const k of ['log','reqs','live'])if(!Array.isArray(ST[k]))ST[k]=[];
+if(!Number.isInteger(ST.version))ST.version=1;
+ST.live=ST.live.filter(r=>isObj(r)&&typeof r.id==='string'&&Array.isArray(r.options)&&r.options.length&&Array.isArray(r.infeasible)&&typeof r.trigger==='string');
+ST.reqs=ST.reqs.filter(q=>isObj(q)&&q.pid in DATA.parts&&Number.isFinite(q.id)&&typeof q.status==='string'&&(q.type!=='move'||typeof q.day==='string')&&Array.isArray(q.changes??[]));
+for(const [p,m] of Object.entries(ST.chats))if(!Array.isArray(m)||!m.length)delete ST.chats[p];
 ST.live.forEach(r=>{if(!DATA.incidents.some(x=>x.id===r.id)){DATA.incidents.push(r);INC_LIVE(r)}});
 const save=()=>{try{LS?.setItem(STORAGE_KEY,JSON.stringify(ST))}catch(e){}};
+let reloadPending=false;
+addEventListener('storage',ev=>{if(ev.key!==STORAGE_KEY)return;if(modalLock)reloadPending=true;else location.reload()});
 const log=what=>{ST.log.unshift({when:new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}),what});save()};
 const incidentApproval=id=>ST.approved['incident:'+id];
 const stamp=s=>dnum(s)*1440+mins(s);
@@ -359,7 +371,9 @@ function agendaWith(entries){
 }
 
 function refreshAgenda(){
- const restored=agendaWith(Object.values(ST.approved));
+ let restored;
+ try{restored=agendaWith(Object.values(ST.approved))}
+ catch(e){restored={error:'Una aprobación guardada está dañada. Abre la demo con ?reset para empezar de cero.'}}
  agendaError=restored.error;
  P=restored.plan||DATA.plan;
  ALL=Object.values(P).flat();
@@ -427,27 +441,32 @@ document.addEventListener('focusin',ev=>{const t=ev.target.closest&&ev.target.cl
  tip.style.top=(r.bottom+8+h>innerHeight?r.top-h-8:r.bottom+8)+'px'});
 document.addEventListener('focusout',()=>{tip.style.display='none'});
 document.addEventListener('keydown',ev=>{const t=ev.target;
+ if(ev.key==='Escape')tip.style.display='none';
  if((ev.key==='Enter'||ev.key===' ')&&t.getAttribute?.('role')==='button'&&t.tagName!=='BUTTON'){ev.preventDefault();t.click()}});
-let busyTimer;
+let busyTimer,modalLock=false;
+function unlockModal(){clearInterval(busyTimer);modalLock=false;if(reloadPending)location.reload()}
 function busy(title,detail){
- clearInterval(busyTimer);const t0=Date.now();
+ const t0=Date.now();
  modal(`<div role="status" aria-live="polite"><p style="font-size:16px"><span class="spin"></span>${title}</p><p class="small mute">${detail} <span id="busy-s">0 s</span></p></div>`);
+ modalLock=true;
  busyTimer=setInterval(()=>{const el=document.getElementById('busy-s');if(el)el.textContent=Math.round((Date.now()-t0)/1000)+' s';else clearInterval(busyTimer)},1000);
- return()=>clearInterval(busyTimer);
+ return unlockModal;
 }
 let modalOpener;
 function modal(h){
+ unlockModal();document.body.classList.remove('print-modal');
  const dialog=$('#modal'),box=$('#mbox');
  if(dialog.style.display!=='flex')modalOpener=document.activeElement;
  box.innerHTML=h;dialog.style.display='flex';box.focus();
 }
 function closeModal(){
- $('#modal').style.display='none';
+ unlockModal();document.body.classList.remove('print-modal');
+ $('#modal').style.display='none';$('#mbox').innerHTML='';
  if(modalOpener?.isConnected)modalOpener.focus();
 }
 document.addEventListener('keydown',event=>{
  if($('#modal').style.display!=='flex')return;
- if(event.key==='Escape'){event.preventDefault();closeModal();return}
+ if(event.key==='Escape'){event.preventDefault();if(!modalLock)closeModal();return}
  if(event.key!=='Tab')return;
  const box=$('#mbox');
  const elements=[...box.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href]')];
@@ -459,6 +478,8 @@ document.addEventListener('keydown',event=>{
 });
 
 const ROLES={coord:['Coordinación',['panel','part','res','inc','cap','chat']],seccion:['Resp. de sección',['res','inc','part']],prof:['Profesional',['res','part']],pac:['Participante',['chat']]};
+if(!ROLES[ST.role])ST.role='coord';
+const canSee=v=>ROLES[ST.role][1].includes(v);
 const can=what=>({validate:ST.role==='coord',create:ST.role==='coord'||ST.role==='seccion'})[what];
 function setRole(r){ST.role=r;save();const t=ROLES[r][1];if(!t.includes(view))view=t[0];render()}
 const TABS=[['panel','Coordinación'],['part','Participantes'],['res','Salas y equipos'],['inc','Imprevistos'],['cap','Capacidad'],['chat','Asistente']];
@@ -467,11 +488,17 @@ if(!TABS.some(t=>t[0]==view))view='panel';
 const pendingReqs=()=>ST.reqs.filter(r=>r.status==='pendiente');
 function nav(){$('#role').innerHTML=Object.entries(ROLES).map(([k,[l]])=>`<option value="${k}" ${k===ST.role?'selected':''}>${l}</option>`).join('');const n=DATA.incidents.filter(r=>!incidentApproval(r.id)).length,q=pendingReqs().length;
  $('#nav').innerHTML=TABS.filter(([k])=>ROLES[ST.role][1].includes(k)).map(([k,l])=>`<button class="${k==view?'on':''}" onclick="go('${k}')">${l}${k=='inc'&&n?`<span class="n">${n}</span>`:''}${k=='chat'&&q?`<span class="n">${q}</span>`:''}</button>`).join('')}
-function go(v,extra){view=v;Object.assign(cur,extra||{});try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)}
+function go(v,extra){view=v;Object.assign(cur,extra||{});try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0);
+ const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function set(extra){Object.assign(cur,extra);render()}
-function render(){if(!ROLES[ST.role][1].includes(view))view=ROLES[ST.role][1][0];nav();tip.style.display='none';
- const warning=agendaError?`<div class="note bad" role="alert">La agenda guardada no se pudo cargar. Se muestra la agenda inicial. ${esc(agendaError)}</div>`:'';
- $('#app').innerHTML=warning+({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
+function render(){const focusId=document.activeElement?.id;tip.style.display='none';
+ try{if(!canSee(view))view=ROLES[ST.role][1][0];nav();
+  const warning=agendaError?`<div class="note bad" role="alert">La agenda guardada no se pudo cargar. Se muestra la agenda inicial. ${esc(agendaError)} <a href="?reset">Empezar de cero</a></div>`:'';
+  $('#app').innerHTML=warning+({panel,part,res,inc,cap,chat})[view]();
+ }catch(e){console.error(e);
+  $('#app').innerHTML=`<div class="card" role="alert"><h2>No se pudo mostrar esta vista</h2><p>Los datos guardados en este navegador están dañados o son de una versión anterior (${esc(e.message)}).</p><p><a class="btn pri" href="?reset">Empezar de cero</a></p></div>`}
+ const m=$('#msgs');if(m)m.scrollTop=1e6;
+ if(focusId&&focusId!=='mbox'){const el=document.getElementById(focusId);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}}
 
 /* ============ COORDINACIÓN ============ */
 function vsBase(){
@@ -502,9 +529,9 @@ function panel(){
  <div class="grid g2">
   <div class="card"><h2>Carga de la unidad, semana a semana</h2><p class="sub">Horas de pruebas del estudio por servicio. Pasa el ratón por una semana para ver el detalle.</p>${weekly()}${legend()}</div>
   <div class="card"><h2>Pendiente de tu decisión</h2><p class="sub">Lo más urgente, arriba.</p><div class="inbox">
-   ${crit.map(r=>`<div class="item"><span class="dot" style="background:var(--bad)"></span><div><b>${INC[r.id][0]}</b><span>Pendiente de resolver</span></div><button class="btn sm" onclick="go('inc',{inc:'${r.id}'})">Ver</button></div>`).join('')}
+   ${crit.map(r=>`<div class="item"><span class="dot" style="background:var(--bad)"></span><div><b>${esc(INC[r.id][0])}</b><span>Pendiente de resolver</span></div><button class="btn sm" onclick="go('inc',{inc:'${r.id}'})">Ver</button></div>`).join('')}
    ${pendingReqs().map(q=>`<div class="item"><span class="dot" style="background:var(--info)"></span><div><b>${q.pid} ${q.type==='clin'?'tiene una duda médica':'pide un cambio'}</b><span>${q.type==='clin'?'Llegó por el asistente':'No puede el '+dl(q.day)}</span></div><button class="btn sm" onclick="go('chat',{chat:'${q.pid}'})">Ver</button></div>`).join('')}
-   ${toval.map(r=>`<div class="item"><span class="dot" style="background:var(--warn)"></span><div><b>${INC[r.id][0]}</b><span>${pl(r.changes.length,'cita','citas')} a mover · falta validar</span></div><button class="btn sm" onclick="go('inc',{inc:'${r.id}'})">Revisar</button></div>`).join('')}
+   ${toval.map(r=>`<div class="item"><span class="dot" style="background:var(--warn)"></span><div><b>${esc(INC[r.id][0])}</b><span>${pl(r.changes.length,'cita','citas')} a mover · falta validar</span></div><button class="btn sm" onclick="go('inc',{inc:'${r.id}'})">Revisar</button></div>`).join('')}
    ${pend?'':'<p class="mute">Todo al día.</p>'}</div></div></div>
  <div class="card"><h2>Recorrido de cada participante</h2><p class="sub">Cada bloque es una visita (de su primer a su último día); la marca ocre es el D0. Pasa el ratón para ver fechas y pulsa una fila para abrir su itinerario.</p>${journeys()}</div>
  <div class="grid g11">
@@ -579,7 +606,7 @@ function timeline(p,l){
   let h=`<div class="avail" style="left:${x(hmToM(w[0]))};width:calc(${x(hmToM(w[1]))} - ${x(hmToM(w[0]))})" ${T(`${p} puede venir de ${w[0]} a ${w[1]}`)}></div>`;
   bs.forEach((b,i)=>{const s=mins(b.start),e=mins(b.end);act+=e-s;
    const len=e-s,lab=len<=20?'':len<=30?(AS[b.act]||AN[b.act]):AN[b.act];
-   h+=`<div class="blk ${b.confirmed||b.approved?'conf':''} ${len<=30?'nar':''}" tabindex="0" aria-label="${esc(AN[b.act]+', '+hm(b.start)+'–'+hm(b.end))}" style="left:${x(s)};width:calc(${x(e)} - ${x(s)});background:${col(b.act)}" ${tipB(b)}>${lab}${len>30?`<small>${hm(b.start)}–${hm(b.end)}</small>`:''}</div>`;
+   h+=`<div class="blk ${b.confirmed||b.approved?'conf':''} ${len<=30?'nar':''}" role="img" tabindex="0" aria-label="${esc(AN[b.act]+', '+dl(b.start)+', '+hm(b.start)+'–'+hm(b.end))}" style="left:${x(s)};width:calc(${x(e)} - ${x(s)});background:${col(b.act)}" ${tipB(b)}>${lab}${len>30?`<small>${hm(b.start)}–${hm(b.end)}</small>`:''}</div>`;
    const n=bs[i+1];if(n){const g=mins(n.start)-e;wait+=g;if(g>=20)h+=`<div class="wait" style="left:${x(e)};width:calc(${x(mins(n.start))} - ${x(e)})" ${T(`Espera de ${dur(g)} entre ${AN[b.act].toLowerCase()} y ${AN[n.act].toLowerCase()}`)}><span>${dur(g)}</span></div>`}});
   return `<div class="tlr"><b>${dl(d)}<small>${dur(bs.reduce((a,b)=>a+A[b.act].dur,0))} de pruebas</small></b><div class="track">${h}</div></div>`}).join('');
  return `<div class="card"><h2>${VN[l[0].visit]}, hora a hora</h2><p class="sub">Cada bloque es una prueba: pasa el ratón para ver dónde es, con qué profesionales y salas, y por qué está a esa hora. Fondo verde = cuando puede venir · puntos = esperas.</p>
@@ -588,11 +615,12 @@ function timeline(p,l){
   <div class="legend">${Object.values(SV).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#fff;box-shadow:inset 0 0 0 2px #FFD27A"></i>cita ya confirmada</span></div></div>`;
 }
 function slip(p){const l=sorted(P[p]).filter(b=>b.visit===cur.visit),byd={};l.forEach(b=>(byd[b.start.slice(0,10)]??=[]).push(b));
- modal(`<h2 style="margin-top:0">Citación · ${VN[cur.visit]}</h2><p>Participante <b>${p}</b> · ensayo NEURO-RUTA 02<br>Unidad de Memoria · Hospital de Sant Pau</p>
+ modal(`<h2 style="margin-top:0">Citación · ${VN[cur.visit]}</h2><p>Participante <b>${p}</b> · ensayo ${snom(p)}<br>Unidad de Memoria · Hospital de Sant Pau</p>
  <ol>${Object.entries(byd).map(([d,bs])=>`<li style="margin:10px 0"><b>${dL(d)}</b>: llegue a las <b>${hm(bs[0].start)}</b>; termina hacia las ${hm(bs[bs.length-1].end)}.<br><span class="small mute">${[...new Set(bs.map(b=>PLACE[svc(b.act)]))].join(' → ')}</span></li>`).join('')}</ol>
  <p class="small">Traiga la medicación que toma habitualmente. Si no puede venir, llámenos o escriba al asistente y buscaremos otra fecha.</p>
- <div class="chips noprint"><button class="btn pri" onclick="print()">Imprimir</button><button class="btn" onclick="closeModal()">Cerrar</button></div>`)}
-function ics(p){const z=s=>s.replace(/[-: ]/g,'').slice(0,12)+'00';
+ <div class="chips noprint"><button class="btn pri" onclick="print()">Imprimir</button><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
+ document.body.classList.add('print-modal')}
+function ics(p){const z=s=>s.replace(/[-: ]/g,'').slice(0,13)+'00';
  const ev=sorted(P[p]).map(b=>`BEGIN:VEVENT\r\nUID:${p}-${b.visit}-${b.act}@hilvan\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=Europe/Madrid:${z(b.start.replace(' ','T'))}\r\nDTEND;TZID=Europe/Madrid:${z(b.end.replace(' ','T'))}\r\nSUMMARY:${AN[b.act]} (${VN[b.visit]})\r\nLOCATION:${PLACE[svc(b.act)]}\r\nEND:VEVENT`).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hilvan//ES\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}));a.download=p+'.ics';a.click()}
 function prepForm(p,v,l){
@@ -613,13 +641,13 @@ function prepForm(p,v,l){
   <section><h3 style="color:${SV.NPS[1]}">Neuropsicología</h3>
    ${nps.map(n=>`<div class="ae closed">Visita anterior: ${esc(n.valor_sintetic)}</div>`).join('')}
    ${has('A04')?'<label class="rq">Puntuación</label><input id="f_nps" type="number"><label>Observaciones</label><textarea id="f_npso" rows="2"></textarea>':'<p class="small mute">No hay evaluación en esta visita.</p>'}</section></div>
- <div class="chips" style="margin:18px 0 10px"><button class="btn pri" onclick="draft('${p}','${v}')">Generar borrador del curso clínico</button><button class="btn" onclick="print()">Imprimir</button></div>
+ <div class="chips noprint" style="margin:18px 0 10px"><button class="btn pri" onclick="draft('${p}','${v}')">Generar borrador del curso clínico</button><button class="btn" onclick="print()">Imprimir</button></div>
  <textarea class="draft" id="draft" placeholder="El borrador aparecerá aquí y se puede editar."></textarea></div>`;
 }
 function draft(p,v){const g=id=>document.getElementById(id)?.value||'';
  const aes=[...document.querySelectorAll('select[data-k]')].map(s=>`${s.dataset.k}: ${s.value}`).join('; ');
  const miss=[['f_sit','situación clínica'],['f_ta','tensión arterial'],['f_fc','frecuencia cardiaca'],['f_nps','puntuación']].filter(([k])=>document.getElementById(k)&&!g(k)).map(([,n])=>n);
- $('#draft').value=`CURSO CLÍNICO · BORRADOR (pendiente de validación)\n${p} · NEURO-RUTA 02 · ${VN[v]}\n\nNeurología: ${g('f_sit')||'[pendiente]'}\n  Efectos adversos: ${aes||'ninguno activo'}\n  Validación: ${g('f_val')||'—'}\nEnfermería: TA ${g('f_ta')||'[pendiente]'} · FC ${g('f_fc')||'[pendiente]'} · peso ${g('f_peso')||'—'} · extracción ${g('f_ext').toLowerCase()||'—'}\n  Administración iniciada: ${g('f_ini')||'—'} · incidencias: ${g('f_inc')||'ninguna'}\nNeuropsicología: ${g('f_nps')||'—'} ${g('f_npso')}\nObservaciones: ${g('f_obs')||'—'}${miss.length?`\n\n⚠ Faltan campos obligatorios: ${miss.join(', ')}.`:''}`}
+ $('#draft').value=`CURSO CLÍNICO · BORRADOR (pendiente de validación)\n${p} · ${snom(p)} · ${VN[v]}\n\nNeurología: ${g('f_sit')||'[pendiente]'}\n  Efectos adversos: ${aes||'ninguno activo'}\n  Validación: ${g('f_val')||'—'}\nEnfermería: TA ${g('f_ta')||'[pendiente]'} · FC ${g('f_fc')||'[pendiente]'} · peso ${g('f_peso')||'—'} · extracción ${g('f_ext').toLowerCase()||'—'}\n  Administración iniciada: ${g('f_ini')||'—'} · incidencias: ${g('f_inc')||'ninguna'}\nNeuropsicología: ${g('f_nps')||'—'} ${g('f_npso')}\nObservaciones: ${g('f_obs')||'—'}${miss.length?`\n\n⚠ Faltan campos obligatorios: ${miss.join(', ')}.`:''}`}
 
 /* ============ SALAS Y EQUIPOS ============ */
 const FLT={todos:['Todo',null],neu:['Neurología',['NEU','CONS']],enf:['Enfermería',['ENF','BOX','CADIRA']],nps:['Neuropsicología',['NPS','SALA_NPS']],img:['Imagen (RM y PET)',['RM','SALA_RM','PET','SALA_PET']]};
@@ -641,7 +669,7 @@ function res(){
   const blocked=Object.values(ST.approved).flatMap(a=>a.blocked).filter(([id,s])=>id===r&&s.startsWith(day))
    .map(([,s,e])=>`<div class="seg" style="left:${x(mins(s))};width:calc(${x(e.startsWith(day)?mins(e):H1)} - ${x(mins(s))});background:var(--bad-l)" ${T(`${rn(r)}: bloqueo aprobado`)}></div>`).join('');
   const bl=todays.filter(b=>b.res.includes(r)).map(b=>{const s=mins(b.start),e=mins(b.end),pc=((e-s)/(e+10-s)*100).toFixed(0);
-   return `<div class="blk ${cur.hl?(cur.hl===b.pid?'hl':'dim'):''}" style="left:${x(s)};width:calc(${x(e+10)} - ${x(s)});background:linear-gradient(90deg,${col(b.act)} ${pc}%,${col(b.act)}77 ${pc}%)" onclick="set({hl:${cur.hl===b.pid?'null':`'${b.pid}'`}})" ${tipB(b,'<br><span class="t2">La parte clara: 10 min de preparación del recurso</span><br>Pulsa para seguir a este participante')}>${b.pid} · ${AN[b.act]}</div>`}).join('');
+   return `<div class="blk ${cur.hl?(cur.hl===b.pid?'hl':'dim'):''}" style="left:${x(s)};width:calc(${x(e+10)} - ${x(s)});background:linear-gradient(90deg,${col(b.act)} ${pc}%,${col(b.act)}77 ${pc}%)" role="button" tabindex="0" aria-label="${esc(b.pid+', '+AN[b.act]+', '+hm(b.start)+'–'+hm(b.end))}" onclick="set({hl:${cur.hl===b.pid?'null':`'${b.pid}'`}})" ${tipB(b,'<br><span class="t2">La parte clara: 10 min de preparación del recurso</span><br>Pulsa para seguir a este participante')}>${b.pid} · ${AN[b.act]}</div>`}).join('');
   g+=`<div class="gl">${rn(r)}<small>${r}</small></div><div class="lane" onclick="laneClick(event,'${r}','${day}')">${segs}${blocked}${bl}</div>`})});
  const pts=[...new Set(todays.map(b=>b.pid))].sort();
  const route=cur.hl?sorted(ALL.filter(b=>b.pid===cur.hl&&b.start.startsWith(day))):[];
@@ -677,16 +705,19 @@ function inc(){
  const byp={};r.changes.forEach(c=>(byp[c.pid]??=[]).push(c));const ppl=Object.keys(byp);
  const done=ppl.filter(p=>ST.calls[r.id+p]).length,val=!!approval;
  const stale=!val&&r.revision!=null&&r.revision!==ST.version;
- const recalc=!val&&LIVE&&can('create')&&incidentSource(r)&&(stale||r.revision==null&&ST.version>1);
+ const timeout=!hasOption(r)&&r.infeasible.length>0&&r.infeasible.every(n=>n.timeout);
+ const recalc=!val&&LIVE&&can('create')&&incidentSource(r)&&(stale||timeout||r.revision==null&&ST.version>1);
  const recalcButton=recalc?`<button class="btn ${stale?'pri':''}" onclick="recalculateIncident('${r.id}')">Recalcular sobre agenda v${ST.version}</button>`:'';
  const flow=!hasOption(r)?`<div class="done">1 · Qué ha pasado</div><div class="bad">2 · Sin propuesta verificable</div><div class="now">3 · Decide coordinación</div>`
   :`<div class="done">1 · Qué ha pasado</div><div class="${val?'done':'now'}">2 · Propuesta del motor</div><div class="${val?'done':''}">3 · Validación</div><div class="${val?(done===ppl.length?'done':'now'):''}">4 · Avisar (${done}/${ppl.length})</div>`;
  let body=`<div class="card"><div class="flow">${flow}</div><h2>${esc(INC[r.id][0])}</h2><p class="sub">${esc(INC[r.id][1])}<br>Aviso recibido el ${dL(r.trigger)} a las ${r.trigger.slice(11)}. ${r.revision!=null?`Cálculo sobre agenda v${r.revision}.`:'Escenario precalculado.'}</p>
  ${stale?'<div class="note warn">La agenda ha cambiado desde este cálculo.</div>':''}`;
  if(!hasOption(r)&&r.infeasible.length){const f=r.infeasible[0];
-  body+=`<div class="note bad"><b>El motor no encontró una agenda para ${r.infeasible.length>1?pl(r.infeasible.length,'participante','participantes'):f.pid}.</b> Coordinación debe resolver el imprevisto respetando el protocolo (R11).</div>
+  const who=r.infeasible.length>1?pl(r.infeasible.length,'participante','participantes'):f.pid;
+  body+=(timeout?`<div class="note warn"><b>El motor no terminó a tiempo para ${who}.</b> No se ha demostrado que sea imposible: recalcula para darle otra oportunidad antes de resolverlo a mano.</div>`
+  :`<div class="note bad"><b>El motor no encontró una agenda para ${who}.</b> Coordinación debe resolver el imprevisto respetando el protocolo (R11).</div>`)+`
   <h3>Por qué</h3><p>${esc(f.cause)}</p>${r.infeasible.length>1?`<details><summary>Ver los ${r.infeasible.length} participantes</summary><ul>${r.infeasible.map(n=>`<li class="small"><b>${n.pid}</b>: ${esc(n.cause)}</li>`).join('')}</ul></details>`:''}
-  <h3>Qué puede hacer coordinación</h3><div class="chips">${recalcButton}${r.type.startsWith('BLOCK')?`<button class="btn" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:`<button class="btn" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
+  <h3>Qué puede hacer coordinación</h3><div class="chips">${recalcButton}${r.type.startsWith('BLOCK')?(canSee('cap')?`<button class="btn" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:''):canSee('chat')?`<button class="btn" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`:''}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
   return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`}
  body+=`<div class="opts">${OPTS.map(o=>`<button class="opt ${o.key===O.key?'on':''}" ${val?'disabled':''} onclick="ST.opt['${r.id}']='${o.key}';save();render()"><b>${o.label}</b><div class="k"><span><b>${o.changes.length}</b> cambios</span><span><b>${delta(o.days_delta,'días')}</b> en el hospital</span><span><b>${delta(o.wait_delta,'h')}</b> de espera</span></div></button>`).join('')}</div>
   ${r.timed_out?.includes('compacta')?'<p class="small mute">La alternativa «Menos días en el hospital» no terminó dentro del tiempo de cálculo en vivo. Se muestra la propuesta que mueve lo mínimo.</p>':''}
@@ -726,21 +757,28 @@ function valid(id,key){
 /* ---- imprevistos en vivo (servidor local) ---- */
 function laneClick(ev,r,day){if(!can('create')||ev.target.closest('.blk'))return;const lane=ev.currentTarget,f=(ev.clientX-lane.getBoundingClientRect().left)/lane.offsetWidth;
  const m=Math.max(480,Math.min(900,Math.round((480+f*480)/30)*30));newInc({type:'BLOCK_RESOURCE',target:r,date:day,start:fm(m),end:fm(Math.min(960,m+120))})}
-function affectedBy(f){if(f.type==='BLOCK_RESOURCE'){const s=hmToM(f.start),e=hmToM(f.end);return ALL.filter(b=>b.start.startsWith(f.date)&&b.res.includes(f.target)&&mins(b.start)<e&&s<mins(b.end)+10)}
+function nfInvalid(f){return f.type==='BLOCK_RESOURCE'&&(!f.date||!f.start||!f.end||f.start>=f.end)}
+function affectedBy(f){if(nfInvalid(f)||!f.date)return [];if(f.type==='BLOCK_RESOURCE'){const s=hmToM(f.start),e=hmToM(f.end);return ALL.filter(b=>b.start.startsWith(f.date)&&b.res.includes(f.target)&&mins(b.start)<e&&s<mins(b.end)+10)}
  if(f.type==='PARTICIPANT_UNAVAILABLE')return ALL.filter(b=>b.pid===f.target&&b.start.startsWith(f.date));return []}
 function newInc(f){f={type:'BLOCK_RESOURCE',target:'RM01',date:DAYS.find(d=>d>='2027-02-15')||DAYS[0],start:'08:00',end:'14:00',act:'A05',visit:'S',days:3,...f};cur.nf=f;formInc()}
-function setNf(k,v){cur.nf[k]=v;if(k==='type'){cur.nf.target=v==='BLOCK_RESOURCE'?'RM01':'P001';if(v==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P.P001.map(b=>b.start.slice(0,10)))].sort()[0]}
- if(k==='target'&&cur.nf.type==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P[v].map(b=>b.start.slice(0,10)))].sort()[0];formInc()}
-function formInc(){const f=cur.nf,aff=affectedBy(f),allRes=Object.values(DATA.resources).flat(),sel=(k,opts)=>`<select onchange="setNf('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(f[k])?'selected':''}>${l}</option>`).join('')}</select>`;
+function setNf(k,v,keep){cur.nf[k]=v;if(keep){const n=document.getElementById('nf-aff');if(n)n.outerHTML=nfNote(cur.nf);return}if(k==='type'){cur.nf.target=v==='BLOCK_RESOURCE'?'RM01':'P001';if(v==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P.P001.map(b=>b.start.slice(0,10)))].sort()[0]}
+ if(k==='target'&&cur.nf.type==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P[v].map(b=>b.start.slice(0,10)))].sort()[0];formInc(k)}
+function nfNote(f){if(f.type==='RESULT_DELAY')return '<div id="nf-aff"></div>';
+ if(nfInvalid(f))return '<div id="nf-aff" class="note bad" style="margin-top:14px">Indica el día y una hora de fin posterior a la de inicio.</div>';
+ const aff=affectedBy(f);
+ return `<div id="nf-aff" class="note ${aff.length?'warn':'ok'}" style="margin-top:14px">${aff.length?`<b>Citas afectadas (${aff.length}):</b> ${aff.map(b=>`${b.pid} · ${AN[b.act]} ${hm(b.start)}`).join(' · ')}`:'Ninguna cita del estudio se ve afectada: se puede registrar sin replanificar.'}</div>`}
+function formInc(focus){const f=cur.nf,allRes=Object.values(DATA.resources).flat(),sel=(k,opts)=>`<select name="${k}" onchange="setNf('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(f[k])?'selected':''}>${l}</option>`).join('')}</select>`;
  modal(`<h2 style="margin-top:0">Nuevo imprevisto</h2><p class="small mute">El motor recalcula con las mismas reglas del protocolo y propone alternativas. Nada cambia hasta que coordinación valida.</p>
  <div class="fgrid"><label style="grid-column:1/-1">Qué pasa${sel('type',[['BLOCK_RESOURCE','Un recurso deja de estar disponible (avería, ausencia, cierre)'],['PARTICIPANT_UNAVAILABLE','Un participante no puede venir un día'],['RESULT_DELAY','Se retrasa un informe']])}</label>
- ${f.type==='BLOCK_RESOURCE'?`<label>Recurso${sel('target',allRes.map(r=>[r,rn(r)]))}</label><label>Día<input type="date" value="${f.date}" onchange="setNf('date',this.value)"></label><label>Desde<input type="time" value="${f.start}" onchange="setNf('start',this.value)"></label><label>Hasta<input type="time" value="${f.end}" onchange="setNf('end',this.value)"></label>`
+ ${f.type==='BLOCK_RESOURCE'?`<label>Recurso${sel('target',allRes.map(r=>[r,rn(r)]))}</label><label>Día<input type="date" value="${f.date}" oninput="setNf('date',this.value,1)"></label><label>Desde<input type="time" value="${f.start}" oninput="setNf('start',this.value,1)"></label><label>Hasta<input type="time" value="${f.end}" oninput="setNf('end',this.value,1)"></label>`
  :f.type==='PARTICIPANT_UNAVAILABLE'?`<label>Participante${sel('target',PIDS.map(p=>[p,p]))}</label><label>Día que no puede${sel('date',[...new Set((P[f.target]||[]).map(b=>b.start.slice(0,10)))].sort().slice(0,12).map(d=>[d,dl(d)]))}</label>`
- :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" min="1" max="14" value="${f.days}" onchange="cur.nf.days=+this.value"></label>`}</div>
- ${f.type!=='RESULT_DELAY'?`<div class="note ${aff.length?'warn':'ok'}" style="margin-top:14px">${aff.length?`<b>Citas afectadas (${aff.length}):</b> ${aff.map(b=>`${b.pid} · ${AN[b.act]} ${hm(b.start)}`).join(' · ')}`:'Ninguna cita del estudio se ve afectada: se puede registrar sin replanificar.'}</div>`:''}
- <div class="chips" style="margin-top:16px">${LIVE?`<button class="btn pri" onclick="submitInc()">Recalcular con el motor</button>`:`<span class="small">Para recalcular en vivo, arranca <code>python serve.py</code> y abre <b>http://127.0.0.1:8765</b>.</span>`}<button class="btn" onclick="closeModal()">Cancelar</button></div>`)}
+ :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" min="1" max="14" value="${f.days}" oninput="cur.nf.days=+this.value"></label>`}</div>
+ ${nfNote(f)}
+ <div class="chips" style="margin-top:16px">${LIVE?`<button class="btn pri" onclick="submitInc()">Recalcular con el motor</button>`:`<span class="small">Para recalcular en vivo, arranca <code>python serve.py</code> y abre <b>http://127.0.0.1:8765</b>.</span>`}<button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+ if(focus)$(`#mbox [name="${focus}"]`)?.focus()}
 function submitInc(){
- const f=cur.nf;
+ const f=cur.nf;if(nfInvalid(f)){$('#nf-aff')?.focus?.();return}
+ if(f.type==='RESULT_DELAY'&&!(f.days>=1&&f.days<=14)){f.days=Math.min(14,Math.max(1,Math.round(f.days)||3))}
  const title=f.type==='BLOCK_RESOURCE'?`${rn(f.target)} no disponible (${dl(f.date)})`:f.type==='PARTICIPANT_UNAVAILABLE'?`${f.target} no puede el ${dl(f.date)}`:`Informe de ${AN[f.act].toLowerCase()} de ${f.target}: ${f.days} días de retraso`;
  return calculateIncident(f,title);
 }
@@ -762,8 +800,8 @@ async function calculateIncident(source,title,existingId){
    const i=collection.findIndex(previous=>previous.id===r.id);
    if(i<0)collection.push(r);else collection[i]=r;
   }
-  delete ST.opt[r.id];INC_LIVE(r);save();closeModal();go('inc',{inc:r.id});
- }catch(e){modal(`<p><b>No se ha podido recalcular:</b> ${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
+  delete ST.opt[r.id];INC_LIVE(r);save();stop();closeModal();go('inc',{inc:r.id});
+ }catch(e){stop();modal(`<p><b>No se ha podido recalcular:</b> ${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
 }
 
 function removeApproval(key){
@@ -789,6 +827,8 @@ function unval(id){
 }
 
 /* ============ CAPACIDAD ============ */
+function capLive(n){const rows=X.capacity[cur.var].rows;$('#cap-v').textContent=n;
+ document.querySelectorAll('.waffle div').forEach((d,i)=>d.className=i>=n?'w-off':rows[i].ok?'w-ok':'w-bad')}
 function cap(){
  const C=X.capacity;if(!C)return '<div class="card">Falta ejecutar <code>extras.py</code>.</div>';
  const V=C[cur.var],rows=V.rows.slice(0,cur.n),ok=rows.filter(r=>r.ok).length,oth=cur.var==='actual'?'pet_lunes':'actual';
@@ -796,7 +836,7 @@ function cap(){
  const lastOk=rows.filter(r=>r.ok).at(-1),left=lastOk?lastOk.pet:V.pet_free_h;
  const fc=first&&V.rows.find(r=>!r.ok&&!/^sin solución|^tiempo/.test(r.cause));
  return `<div class="lead"><h1>¿Cuántos participantes más caben?</h1><p>Simulación precalculada sobre la agenda inicial. Añade un participante por día laborable a partir del 12 de abril y compara los dos horarios de PET.</p></div>
- <div class="card"><div class="ctrl"><div><label class="small mute">Participantes nuevos a reclutar: <b style="color:var(--ink);font-size:17px">${cur.n}</b></label><br><input type="range" min="1" max="${V.rows.length}" value="${cur.n}" oninput="set({n:+this.value})"></div>
+ <div class="card"><div class="ctrl"><div><label class="small mute">Participantes nuevos a reclutar: <b id="cap-v" style="color:var(--ink);font-size:17px">${cur.n}</b></label><br><input type="range" id="cap-n" aria-label="Participantes nuevos a reclutar" min="1" max="${V.rows.length}" value="${cur.n}" oninput="capLive(+this.value)" onchange="set({n:+this.value})"></div>
   <div><span class="small mute">Horario del PET</span><br><div class="seg2"><button class="${cur.var==='actual'?'on':''}" onclick="set({var:'actual'})">Actual: miércoles y viernes</button><button class="${cur.var==='pet_lunes'?'on':''}" onclick="set({var:'pet_lunes'})">Abrir también los lunes</button></div></div></div>
   <div class="grid g11" style="align-items:end"><div><div class="big">${ok} <small>de ${cur.n} tienen agenda completa</small></div><p class="mute" style="margin:8px 0 0">${first?`El primero que no cabe es ${first.pid} (D0 previsto ${dl(first.d0)}).`:'Todos caben con este número.'}</p></div>
   <div class="note ${ok2>ok?'ok':'warn'}" style="margin:0">${cur.var==='actual'?`Abriendo el PET también los lunes cabrían <b>${ok2} de ${cur.n}</b>${ok2>ok?` (+${ok2-ok})`:' (igual)'}.`:`Con el horario actual del PET cabrían <b>${ok2} de ${cur.n}</b>.`}</div></div>
@@ -813,7 +853,18 @@ function cap(){
 
 /* ============ ASISTENTE DEL PACIENTE ============ */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const NUMW={lunes:1,martes:2,miercoles:3,jueves:4,viernes:5};
+const NUMW={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+// Lo médico va siempre primero: ante la duda, lo lee una persona.
+const MED=/dolor|duel[eo]|mare[oa]|medicac|medicament|medicin|pastill|paracet|ibuprof|nause|vomit|fiebre|sangr|respir|dormi|insomni|\benferm[oa]s?\b|encuentro mal|siento mal|ayun|sintom|efecto|alergi|diabet|tension|urgen|pregunta para (el|la) (medic|doctor)|hablar con (el|la) (medic|doctor)|duda medica/;
+// Qué día dice la persona: ignora horas («a las 3») y prefiere el número que va tras «el», «día» o un día de la semana.
+function chatDay(t){
+ const iso=t.match(/\b20\d\d-\d\d-\d\d\b/);if(iso)return {iso:iso[0]};
+ const s=t.replace(/\ba las?\s+\d{1,2}([:.h]\d{2})?\b/g,' ').replace(/\b\d{1,2}[:.h]\d{2}\b/g,' ').replace(/\b\d{1,2}\s*h\b/g,' ');
+ const m=s.match(/(?:\bel|\bdia|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+(\d{1,2})\b/)||s.match(/\b(\d{1,2})\s+de\s+[a-z]+/)||s.match(/\b(\d{1,2})\b/);
+ const n=m&&+m[1]>=1&&+m[1]<=31?+m[1]:null,w=Object.keys(NUMW).find(k=>new RegExp('\\b'+k+'\\b').test(s)),month=MESL.findIndex(x=>s.includes(x));
+ return {n,w,month};
+}
+const dayAsked=({iso,n,w,month})=>iso?dL(iso):`${w?WDL[NUMW[w]]+' ':''}${n?(w?n:'día '+n):''}${month>=0?' de '+MESL[month]:''}`.trim();
 function upcoming(p){const bs=sorted(P[p]||[]);return bs.filter(b=>b.visit===bs[0]?.visit)}
 function chatInit(p){if(!ST.chats[p])ST.chats[p]=[{f:'bot',h:`Hola 👋 Soy el asistente de la Unidad de Memoria de Sant Pau. Puedo decirle sus próximas citas, cómo llegar o ayudarle a cambiar una cita. Para dudas médicas le pongo en contacto con el equipo.`}];return ST.chats[p]}
 function say(p,f,h){chatInit(p).push({f,h});save()}
@@ -821,17 +872,22 @@ function bot(p,text){
  const t=norm(text),alts=(X.alternatives||{})[p]||{};
  const visits=STUDIES[studyOf(p)].visits.slice(0,2);
  const keys=[...new Set((P[p]||[]).filter(b=>visits.includes(b.visit)).map(b=>b.start.slice(0,10)))].sort();
- if(/dolor|mare|medica|pastilla|efecto|sintoma|fiebre|ayun|sangr|vomit|duda medica/.test(t)){
+ const all=[...new Set((P[p]||[]).map(b=>b.start.slice(0,10)))].sort();
+ const pick=l=>`<ul>${l.slice(0,6).map(k=>`<li>${dL(k)}</li>`).join('')}</ul><i data-q="${l.slice(0,4).map(k=>'No puedo el '+dL(k)).join('|')}"></i>`;
+ if(MED.test(t)){
   ST.reqs.push({id:Date.now(),pid:p,type:'clin',text,status:'pendiente'});
   return `Es una consulta médica, así que no la respondo yo: se la paso ahora al equipo de enfermería del ensayo y le llamarán hoy. Si es urgente, llame al 112.`}
- if(/no puedo|cambiar|mover|aplazar|otro dia|anular|cancel/.test(t)){
-  let cand=keys;const n=t.match(/\b(\d{1,2})\b/),w=Object.keys(NUMW).find(k=>t.includes(k));
-  const month=MESL.findIndex(m=>t.includes(m));
-  if(n)cand=cand.filter(k=>dt(k).getDate()===+n[1]);
+ if(/^\W*(hola|buen[oa]s(\s+(dias|tardes|noches))?)\W*$/.test(t))return 'Hola. Puedo decirle sus próximas citas, cómo llegar o ayudarle a cambiar una cita. ¿Qué necesita?';
+ if(/no puedo|no podre|no voy a poder|cambiar|mover|aplazar|otro dia|anular|cancel/.test(t)){
+  const asked=chatDay(t),{iso,n,w,month}=asked;
+  let cand=all;
+  if(iso)cand=cand.filter(k=>k===iso);
+  if(n)cand=cand.filter(k=>dt(k).getDate()===n);
   if(w)cand=cand.filter(k=>dt(k).getDay()===NUMW[w]);
   if(month>=0)cand=cand.filter(k=>dt(k).getMonth()===month);
-  if(!(n||w)||!cand.length)return `¿Qué día no puede venir? Estas son sus próximas citas:<ul>${keys.map(k=>`<li>${dL(k)}</li>`).join('')}</ul><i data-q="${keys.map(k=>'No puedo el '+dL(k)).join('|')}"></i>`;
-  if(cand.length>1)return `Tengo más de una cita que coincide. Elija una fecha:<ul>${cand.map(k=>`<li>${dL(k)}</li>`).join('')}</ul><i data-q="${cand.map(k=>'No puedo el '+dL(k)).join('|')}"></i>`;
+  if(!(iso||n||w))return `¿Qué día no puede venir? Estas son sus próximas citas:${pick(keys)}`;
+  if(!cand.length)return `No tiene ninguna cita el ${dayAsked(asked)}, así que no hay que cambiar nada. Estas son sus próximas citas:${pick(keys)}`;
+  if(cand.length>1)return `Tengo más de una cita que coincide. Elija una fecha:${pick(cand)}`;
   const k=cand[0],a=alts[k]||{ok:false,cause:'Hay que calcular una alternativa para esta fecha.'};
   if(ST.reqs.some(q=>q.pid===p&&q.day===k&&q.status==='pendiente'))return `Ya tenemos su petición para el ${dL(k)}; el equipo la está revisando.`;
   const error=a.ok?agendaWith([...Object.values(ST.approved),patientEntry(p,k,a.changes)]).error:a.cause;
@@ -841,13 +897,14 @@ function bot(p,text){
  if(/donde|llegar|edificio|direccion|sitio|lugar/.test(t)){const u=upcoming(p);
   if(!u.length)return 'El equipo de coordinación tiene su agenda pendiente de revisar.';
   return `Todo es en el recinto del Hospital de Sant Pau. Su próxima cita es el <b>${dL(u[0].start)}</b> a las <b>${hm(u[0].start)}</b>: ${PLACE[svc(u[0].act)]}. Consultas, enfermería y neuropsicología están en el edificio A; la resonancia y el PET, en el edificio B.`}
- if(/cuando|proxima|cita|hora|dia|agenda/.test(t)){const u=upcoming(p),byd={};u.forEach(b=>(byd[b.start.slice(0,10)]??=[]).push(b));
+ if(/cuando|proxima|\bcitas?\b|\bhora\b|\bdia\b|agenda/.test(t)){const u=upcoming(p),byd={};u.forEach(b=>(byd[b.start.slice(0,10)]??=[]).push(b));
   if(!u.length)return 'El equipo de coordinación tiene su agenda pendiente de revisar.';
   return `Sus próximas citas (${VN[u[0].visit]}):<ul>${Object.entries(byd).map(([d,l])=>`<li><b>${dL(d)}</b> a las ${hm(l[0].start)}: ${l.map(b=>AN[b.act].toLowerCase()).join(', ')}</li>`).join('')}</ul>`}
- if(/gracias|vale|ok|perfecto|de acuerdo/.test(t))return 'De nada. Aquí estoy si necesita algo más.';
- return `Puedo ayudarle con sus próximas citas, cómo llegar o cambiar una cita si no puede venir. Para dudas médicas le paso con el equipo.`;
+ if(/gracias|\bvale\b|\bok\b|perfecto|de acuerdo/.test(t))return 'De nada. Aquí estoy si necesita algo más.';
+ ST.reqs.push({id:Date.now(),pid:p,type:'msg',text,status:'pendiente'});
+ return `No estoy seguro de haberle entendido, así que paso su mensaje al equipo de la unidad y le contestarán. Mientras, puedo decirle sus próximas citas, cómo llegar o ayudarle a cambiar una cita.`;
 }
-function send(text){const p=cur.chat;text=(text||'').trim();if(!text)return;chatInit(p);say(p,'me',esc(text));say(p,'bot',bot(p,text));render()}
+function send(text){const p=cur.chat;text=(text||'').trim();if(!text)return;chatInit(p);say(p,'me',esc(text));say(p,'bot',bot(p,text));render();$('#chat-in')?.focus({preventScroll:true})}
 const patientSource=(pid,day)=>({type:'PARTICIPANT_UNAVAILABLE',target:pid,date:day});
 function patientEntry(pid,day,changes,proposal={}){
  return {affected:[pid],changes,blocked:[],source:patientSource(pid,day),
@@ -860,13 +917,15 @@ async function recalculateRequest(id){
  const stop=busy(`Buscando una alternativa para ${q.pid}…`,`Calcula sobre la agenda v${ST.version} sin mover a otros participantes. Tiempo:`);
  try{
   const result=await requestAgenda(patientSource(q.pid,q.day),true);
+  stop();
   if(q.status!=='pendiente'){closeModal();return}
   const option=result.options.find(o=>o.ok);
   q.ok=!!option;q.changes=option?.changes||[];
   q.cause=option?'':result.infeasible[0]?.cause||result.violations[0]||'El motor no encontró una alternativa.';
+  q.timeout=!option&&!!result.infeasible[0]?.timeout;
   q.revision=result.revision;q.cutoff=result.cutoff;
   save();closeModal();render();
- }catch(e){modal(`<p>${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
+ }catch(e){stop();modal(`<p>${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
 }
 
 function undoRequest(id){
@@ -879,7 +938,8 @@ function undoRequest(id){
 
 function decide(id,ok){const q=ST.reqs.find(r=>r.id===id);
  if(!q||q.status!=='pendiente'||!can('validate'))return;
- if(q.type==='clin'){q.status='derivada';say(q.pid,'bot','El equipo de enfermería ha recibido su consulta y le llamará en breve.');log(`${q.pid}: consulta médica derivada a enfermería`)}
+ if(q.type==='msg'){q.status='derivada';say(q.pid,'bot','El equipo de la unidad ha leído su mensaje y le contestará en breve.');log(`${q.pid}: mensaje pasado al equipo`)}
+ else if(q.type==='clin'){q.status='derivada';say(q.pid,'bot','El equipo de enfermería ha recibido su consulta y le llamará en breve.');log(`${q.pid}: consulta médica derivada a enfermería`)}
  else if(ok){
   if(!q.ok||!approve('request:'+id,patientEntry(q.pid,q.day,q.changes,q)))return;
   q.status='aprobada';
@@ -899,21 +959,21 @@ function chat(){
    <select onchange="set({chat:this.value})" title="Escribir como">${PIDS.map(q=>`<option ${q==p?'selected':''}>${q}</option>`).join('')}</select></div>
   <div class="msgs" id="msgs">${msgs.map(m=>`<div class="m ${m.f}">${m.h}</div>`).join('')}</div>
   <div class="qr">${quick.map(q=>`<button onclick="send(this.textContent)">${esc(q)}</button>`).join('')}</div>
-  <form class="ph-in" onsubmit="send(this.q.value);return false"><input name="q" placeholder="Escriba un mensaje…" autocomplete="off"><button aria-label="Enviar">➤</button></form></div></div>
+  <form class="ph-in" onsubmit="send(this.q.value);return false"><input name="q" id="chat-in" aria-label="Mensaje" placeholder="Escriba un mensaje…" autocomplete="off"><button aria-label="Enviar">➤</button></form></div></div>
  <div ${ST.role==='pac'?'style="display:none"':''}><div class="card"><h2>Lo que ve coordinación</h2><p class="sub">Peticiones que llegan por el asistente, con la alternativa ya calculada y comprobada.</p>
   ${reqs.length?reqs.map(requestCard).join(''):'<p class="mute">Todavía no hay peticiones. Prueba a escribir «no puedo el martes» en el móvil.</p>'}</div>
-  <div class="card"><h2>Cómo funciona</h2><p class="small">El asistente reconoce qué pide la persona: su próxima cita, un cambio, cómo llegar o una duda médica. En esta demo lo hace con reglas sencillas; en producción lo haría un modelo de lenguaje que solo usa información autorizada. Las fechas alternativas no las inventa: las calcula el mismo motor que el resto del plan, respetando todas las reglas del protocolo.</p>
+  <div class="card"><h2>Cómo funciona</h2><p class="small">El asistente reconoce qué pide la persona: su próxima cita, un cambio, cómo llegar o una duda médica. Lo que no entiende no lo contesta: lo pasa al equipo. En esta demo lo hace con reglas sencillas; en producción lo haría un modelo de lenguaje que solo usa información autorizada. Las fechas alternativas no las inventa: las calcula el mismo motor que el resto del plan, respetando todas las reglas del protocolo.</p>
   <button class="btn ghost sm" onclick="ST.chats={};ST.reqs=ST.reqs.filter(q=>q.status==='aprobada');save();render()">Reiniciar las conversaciones</button></div></div></div>`;
 }
 
 function requestCard(q){
- const clinical=q.type==='clin',pending=q.status==='pendiente';
+ const clinical=q.type==='clin'||q.type==='msg',pending=q.status==='pendiente';
  const stale=pending&&q.revision!=null&&q.revision!==ST.version;
  const ready=q.ok&&!stale;
- const canCalculate=LIVE&&pending&&!clinical&&(q.revision==null||stale);
- return `<div class="req"><div class="phead" style="align-items:center"><b>${q.pid} · ${clinical?'Consulta médica':'No puede venir el '+dL(q.day)}</b><span class="badge ${pending?'b-warn':q.status==='rechazada'?'b-bad':'b-ok'}">${q.status}</span></div>
+ const canCalculate=LIVE&&pending&&!clinical&&(q.revision==null||stale||q.timeout);
+ return `<div class="req"><div class="phead" style="align-items:center"><b>${q.pid} · ${q.type==='msg'?'Mensaje para el equipo':clinical?'Consulta médica':'No puede venir el '+dL(q.day)}</b><span class="badge ${pending?'b-warn':q.status==='rechazada'?'b-bad':'b-ok'}">${q.status}</span></div>
   ${clinical?`<p class="small">«${esc(q.text)}»</p>`:stale?`<p class="small">Esta propuesta se calculó sobre la agenda v${q.revision}. La agenda vigente es la v${ST.version}.</p>`:ready?(q.changes.length?`<ul>${q.changes.map(c=>`<li>${AN[c.act]} (${VN[c.visit]}): <s class="mute">${when(c.old)}</s> → <b>${when(c.new)}</b>${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</li>`).join('')}</ul>`:'<p class="small">La agenda vigente ya respeta ese día.</p>'):`<p class="small">${esc(q.cause)}</p>`}
-  ${pending&&can('validate')?(clinical?`<button class="btn pri sm" onclick="decide(${q.id},true)">Derivar a enfermería</button>`:`<div class="chips">
+  ${pending&&can('validate')?(clinical?`<button class="btn pri sm" onclick="decide(${q.id},true)">${q.type==='msg'?'Pasar al equipo':'Derivar a enfermería'}</button>`:`<div class="chips">
     ${canCalculate?`<button class="btn ${ready?'':'pri'} sm" onclick="recalculateRequest(${q.id})">Recalcular sobre agenda v${ST.version}</button>`:''}
     ${ready?`<button class="btn pri sm" onclick="decide(${q.id},true)">Aprobar y avisar</button>`:''}
     <button class="btn sm" onclick="decide(${q.id},false)">${ready?'No aceptar y llamar':'Llamar al participante'}</button></div>`):''}
@@ -930,7 +990,7 @@ async function toggleTheme(ev){
  const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){applyTheme(next);return}
  if(document.startViewTransition){
-  const t=document.startViewTransition(()=>applyTheme(next));await t.ready;
+  const t=document.startViewTransition(()=>applyTheme(next));try{await t.ready}catch(e){return}
   document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},
    {duration:750,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});return}
  // sin View Transitions: un círculo del color nuevo crece desde el botón y luego se cambia el tema
