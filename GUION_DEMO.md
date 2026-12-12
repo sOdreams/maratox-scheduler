@@ -75,7 +75,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 > «El motor pondera los días en el hospital, la fecha de D0 y la duración de las visitas. Al replanificar penaliza los cambios de hora y de recursos.»
 
 **Slide 7 · Resultado**
-> «En la demo, 14 participantes de dos estudios tienen 554 citas con cero infracciones detectadas. Lo comparamos con cómo se haría a mano: cada prueba en el primer hueco libre que cumple el protocolo. Esa agenda también cumple las reglas, pero suma 221 días de hospital y 112 horas de espera. Hilván se queda en 167 días y 76,6 horas: 54 días menos, y los 14 participantes vienen menos veces.»
+> «Comparamos dos agendas para las mismas 554 citas de 14 participantes. Si reservamos cada prueba en el primer hueco libre que cumple el protocolo, las personas tienen que acudir al hospital un total de 221 días. Hilván agrupa las pruebas en 167. Son 54 días de asistencia menos, y la espera entre pruebas baja de 112 a 76,6 horas. El verificador revisó ambas agendas y detectó cero infracciones en las dos.»
 
 *Paso de turno:* «Pero lo interesante es cuando algo se rompe. [Persona 3].»
 
@@ -101,7 +101,8 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 **Si el jurado quiere probar otro flujo:**
 
 - **Avería en directo:** Salas y equipos → Imagen → 27 de abril → Equipo RM, de 08:00 a 14:00. El caso afecta a dos estudios. Mostrad las cifras que devuelva el motor.
-- **Asistente:** tras validar **Mover lo mínimo** en E03, elegid **P003** y escribid **«No puedo el 18 de febrero»**. Aprobada la solicitud, pulsad **«¿Cuándo es mi próxima cita?»** y contrastad el resultado con Participantes. El chat y los avisos se simulan dentro de la demo.
+- **Asistente.** Tras validar **Mover lo mínimo** en E03, elegid **P003** y escribid **«No puedo el 18 de febrero»**. Para enseñar el recorrido sin conexión, usad la alternativa precalculada, pulsad **Aprobar y avisar** y preguntad **«¿Cuándo es mi próxima cita?»**. Contrastad el resultado con Participantes. El chat y los avisos se simulan dentro de la demo.
+- **Recálculo en vivo.** Con el servidor activo, podéis pulsar **Recalcular sobre agenda** antes de aprobar. Si el motor pide repetir el cálculo, la agenda sigue vigente. Un intento que agota su tiempo de búsqueda no demuestra que la visita sea imposible.
 
 Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como resumen:
 > «Cuatro de los seis imprevistos tienen al menos una propuesta verificada. En E05 y E06 mostramos qué impide ofrecer una agenda.»
