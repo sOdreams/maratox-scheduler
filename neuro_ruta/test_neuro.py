@@ -79,6 +79,40 @@ def test_incident_includes_room_only_change(D, snapshot, monkeypatch):
     assert change["res"] == ["NEU01", "CON02"]
 
 
+def test_cascade_keeps_unaffected_agendas_without_solving(D, snapshot, monkeypatch):
+    plan = load_plan(snapshot)
+    incident = dict(scenario_id="room", type="BLOCK_RESOURCE", target_id="CON01",
+                    data_o_periode="2027-02-16", inici="10:00", fi="10:30",
+                    trigger_at="2027-02-15T18:00", accio="Bloqueo de sala")
+    moved = [dataclasses.replace(b, res=("NEU01", "CON02")) if (b.visit, b.act) == ("B", "A10") else b
+             for b in plan["P001"]]
+    calls = []
+
+    def solve(D, free, pid, ctx, fixed=(), previous=None, **kwargs):
+        calls.append(pid)   # los dos primeros intentos (solo afectados) fallan y fuerzan la cascada
+        return (None, "sin solución") if len(calls) <= 2 else (moved, {})
+
+    monkeypatch.setattr(e, "solve_participant", solve)
+    monkeypatch.setattr(e, "diagnose", lambda *args: "sin agenda")
+    result = run.run_incident(D, plan, incident, time_limit=1)
+    assert result["ok"] and result["moved"] == ["P001"]
+    assert set(calls) == {"P001"}   # el resto conserva su agenda sin pasar por el solver
+
+
+def test_live_budget_skips_compact_alternative(D, snapshot, monkeypatch):
+    plan = load_plan(snapshot)
+    incident = dict(scenario_id="room", type="BLOCK_RESOURCE", target_id="CON01",
+                    data_o_periode="2027-02-16", inici="10:00", fi="10:30",
+                    trigger_at="2027-02-15T18:00", accio="Bloqueo de sala")
+    moved = [dataclasses.replace(b, res=("NEU01", "CON02")) if (b.visit, b.act) == ("B", "A10") else b
+             for b in plan["P001"]]
+    monkeypatch.setattr(e, "solve_participant", lambda *args, **kwargs: (moved, {}))
+    result = run.run_incident(D, plan, incident, time_limit=1, budget=0)
+    assert result["ok"] and [o["key"] for o in result["options"]] == ["estable"]
+    assert result["timed_out"] == ["compacta"]
+    assert run.run_incident(D, plan, incident, time_limit=1)["timed_out"] == []
+
+
 def test_incident_rejects_proposal_with_violations(D, snapshot):
     plan = load_plan(snapshot)
     plan["P001"][0] = dataclasses.replace(plan["P001"][0], res=())

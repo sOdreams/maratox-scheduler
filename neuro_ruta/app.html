@@ -2,6 +2,7 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18262E">
 <title>Hilván · Unidad de Memoria</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('hilvan-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -224,10 +225,33 @@ margin-left:12px;flex:none;transition:background .2s,transform .2s}
 #modal{position:fixed;inset:0;background:#18262Ecc;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
 #modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:26px 28px;max-height:90vh;overflow:auto}
 @media print{body>*:not(#modal){display:none!important}#modal{position:static;display:block!important;background:none;padding:0}.noprint{display:none!important}}
+/* ---------- accesibilidad, legibilidad y movimiento ---------- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1)}
+:where(button,a,select,input,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+header :where(button,select):focus-visible{outline-color:#7FD1B6}
+.jrow:focus-visible{outline-offset:-2px}
+.lead h1,.card>h2,.phead h2,#modal h2{text-wrap:balance}
+.kpi b,.sum b,.big,.opt .k b,td,.heat .c,.waffle div,.meter+p{font-variant-numeric:tabular-nums}
+.blk.nar{padding-left:5px;padding-right:3px;font-size:11px}
+.w-bad,.lg-bad{background-image:repeating-linear-gradient(135deg,#ffffff2e 0 4px,transparent 4px 9px)}
+#modal[style*=flex]{animation:mfade .2s var(--ease-out)}
+#modal[style*=flex] .box{animation:mpop .2s var(--ease-out)}
+@keyframes mfade{from{opacity:0}}
+@keyframes mpop{from{opacity:0;transform:scale(.97)}}
+.mv .mvn{animation:mvslide .5s var(--ease-in-out) var(--d,0ms) backwards}
+.mv.still .mvn{animation:none}
+@keyframes mvslide{from{transform:translateX(var(--dx,0))}}
+@media (hover:none){.blk:hover,.waffle div:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){
+ #modal[style*=flex] .box{animation-name:mfade}
+ .mv .mvn{animation:none}
+ .blk,.waffle div,.themebtn{transition:none}.blk:hover,.waffle div:hover,.themebtn:hover{transform:none}
+ .spin{animation-duration:2.4s}
+}
 </style>
 <header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
-<div id="tip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
+<div id="tip" role="tooltip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
 <script>
 /* ============ datos y utilidades ============ */
@@ -243,6 +267,7 @@ const LIVE=location.protocol.startsWith('http');
 const SV={NEU:['Neurología','#2F6F8F'],ENF:['Enfermería','#4F8A5B'],NPS:['Neuropsicología','#7C5BA6'],RM:['Resonancia','#C46A1F'],PET:['PET','#B23A48']};
 const svc=a=>A[a].groups[0],col=a=>SV[svc(a)][1];
 const AN={A01:'Consentimiento informado',A02:'Visita neurológica',A03:'Constantes y extracción',A04:'Evaluación neuropsicológica',A05:'Resonancia (RM)',A06:'PET amiloide',A07:'PET tau',A08:'Validación / autorización',A09:'Administración y observación',A10:'Cierre de visita'};
+const AS={A01:'CI',A02:'Visita',A03:'Analít.',A08:'Valid.',A10:'Cierre'};
 const VN={V0:'Basal (V0)',M3:'Mes 3',M6:'Mes 6',S:'Selección',B:'Basal',W4:'Semana 4',W8:'Semana 8',W12:'Semana 12',W16:'Semana 16',W20:'Semana 20',W24:'Semana 24'};
 const WHY={A01:'El consentimiento va antes que cualquier otra prueba (R01).',A02:'Siempre después de constantes y extracción (R03).',
 A03:'La analítica tarda: el resultado está a las 08:00 del segundo día (R09).',A04:'Después se dejan 15 min de descanso (R08).',
@@ -394,6 +419,21 @@ document.addEventListener('mousemove',ev=>{const t=ev.target.closest&&ev.target.
  if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';
  const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(ev.clientX+14,innerWidth-w-10)+'px';
  tip.style.top=(ev.clientY+18+h>innerHeight?ev.clientY-h-12:ev.clientY+18)+'px'});
+document.addEventListener('focusin',ev=>{const t=ev.target.closest&&ev.target.closest('[data-tip]');
+ if(!t||!ev.target.matches(':focus-visible')){tip.style.display='none';return}
+ tip.innerHTML=t.dataset.tip;tip.style.display='block';const r=t.getBoundingClientRect(),h=tip.offsetHeight;
+ tip.style.left=Math.max(10,Math.min(r.left,innerWidth-tip.offsetWidth-10))+'px';
+ tip.style.top=(r.bottom+8+h>innerHeight?r.top-h-8:r.bottom+8)+'px'});
+document.addEventListener('focusout',()=>{tip.style.display='none'});
+document.addEventListener('keydown',ev=>{const t=ev.target;
+ if((ev.key==='Enter'||ev.key===' ')&&t.getAttribute?.('role')==='button'&&t.tagName!=='BUTTON'){ev.preventDefault();t.click()}});
+let busyTimer;
+function busy(title,detail){
+ clearInterval(busyTimer);const t0=Date.now();
+ modal(`<div role="status" aria-live="polite"><p style="font-size:16px"><span class="spin"></span>${title}</p><p class="small mute">${detail} <span id="busy-s">0 s</span></p></div>`);
+ busyTimer=setInterval(()=>{const el=document.getElementById('busy-s');if(el)el.textContent=Math.round((Date.now()-t0)/1000)+' s';else clearInterval(busyTimer)},1000);
+ return()=>clearInterval(busyTimer);
+}
 let modalOpener;
 function modal(h){
  const dialog=$('#modal'),box=$('#mbox');
@@ -483,7 +523,7 @@ function journeys(){
   const days=new Set(bs.map(b=>b.start.slice(0,10))).size,d0=d0Of(p);
   const pills=Object.entries(byv).map(([v,l])=>{const a=l[0].start,z=l[l.length-1].start,nd=new Set(l.map(b=>b.start.slice(0,10))).size;
    return `<div class="pill ${v=='S'?'s':''}" style="left:${x(a)};width:calc(${x(z)} - ${x(a)} + 8px);${studyOf(p)!=='NEURO-RUTA-02'?'background:'+scol(studyOf(p)):''}" ${T(`<b>${p} · ${VN[v]}</b><br>${a.slice(0,10)==z.slice(0,10)?dL(a):dl(a)+' → '+dl(z)}<br>${l.length} pruebas en ${nd} día(s)`)}></div>`}).join('');
-  return `<div class="jrow" onclick="go('part',{pid:'${p}',visit:STUDIES[studyOf('${p}')].visits[0],prep:false})"><div class="lab"><span class="stag" style="background:${scol(studyOf(p))}"></span>${p}<small>${days} días</small></div><div class="jtrack">${pills}${d0?`<div class="d0m" style="left:${x(d0)}" ${T(`<b>D0 de ${p}</b><br>${dL(d0)}: primera administración`)}></div>`:''}</div></div>`}).join('');
+  return `<div class="jrow" role="button" tabindex="0" aria-label="Abrir el itinerario de ${p}" onclick="go('part',{pid:'${p}',visit:STUDIES[studyOf('${p}')].visits[0],prep:false})"><div class="lab"><span class="stag" style="background:${scol(studyOf(p))}"></span>${p}<small>${days} días</small></div><div class="jtrack">${pills}${d0?`<div class="d0m" style="left:${x(d0)}" ${T(`<b>D0 de ${p}</b><br>${dL(d0)}: primera administración`)}></div>`:''}</div></div>`}).join('');
 }
 function heat(){
  const months=['02','03','04','05','06','07','08'],R={PET01:'PET',RM01:'RM'};
@@ -521,7 +561,8 @@ function timeline(p,l){
  const rows=Object.entries(byd).map(([d,bs])=>{const w=av[dt(d).getDay()||7]||['08:00','08:00'];
   let h=`<div class="avail" style="left:${x(hmToM(w[0]))};width:calc(${x(hmToM(w[1]))} - ${x(hmToM(w[0]))})" ${T(`${p} puede venir de ${w[0]} a ${w[1]}`)}></div>`;
   bs.forEach((b,i)=>{const s=mins(b.start),e=mins(b.end);act+=e-s;
-   h+=`<div class="blk ${b.confirmed||b.approved?'conf':''}" style="left:${x(s)};width:calc(${x(e)} - ${x(s)});background:${col(b.act)}" ${tipB(b)}>${AN[b.act]}<small>${hm(b.start)}–${hm(b.end)}</small></div>`;
+   const len=e-s,lab=len<=20?'':len<=30?(AS[b.act]||AN[b.act]):AN[b.act];
+   h+=`<div class="blk ${b.confirmed||b.approved?'conf':''} ${len<=30?'nar':''}" tabindex="0" aria-label="${esc(AN[b.act]+', '+hm(b.start)+'–'+hm(b.end))}" style="left:${x(s)};width:calc(${x(e)} - ${x(s)});background:${col(b.act)}" ${tipB(b)}>${lab}${len>30?`<small>${hm(b.start)}–${hm(b.end)}</small>`:''}</div>`;
    const n=bs[i+1];if(n){const g=mins(n.start)-e;wait+=g;if(g>=20)h+=`<div class="wait" style="left:${x(e)};width:calc(${x(mins(n.start))} - ${x(e)})" ${T(`Espera de ${dur(g)} entre ${AN[b.act].toLowerCase()} y ${AN[n.act].toLowerCase()}`)}><span>${dur(g)}</span></div>`}});
   return `<div class="tlr"><b>${dl(d)}<small>${dur(bs.reduce((a,b)=>a+A[b.act].dur,0))} de pruebas</small></b><div class="track">${h}</div></div>`}).join('');
  return `<div class="card"><h2>${VN[l[0].visit]}, hora a hora</h2><p class="sub">Cada bloque es una prueba: pasa el ratón para ver dónde es, con qué profesionales y salas, y por qué está a esa hora. Fondo verde = cuando puede venir · puntos = esperas.</p>
@@ -631,6 +672,7 @@ function inc(){
   <h3>Qué puede hacer coordinación</h3><div class="chips">${recalcButton}${r.type.startsWith('BLOCK')?`<button class="btn" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:`<button class="btn" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
   return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`}
  body+=`<div class="opts">${OPTS.map(o=>`<button class="opt ${o.key===O.key?'on':''}" ${val?'disabled':''} onclick="ST.opt['${r.id}']='${o.key}';save();render()"><b>${o.label}</b><div class="k"><span><b>${o.changes.length}</b> cambios</span><span><b>${delta(o.days_delta,'días')}</b> en el hospital</span><span><b>${delta(o.wait_delta,'h')}</b> de espera</span></div></button>`).join('')}</div>
+  ${r.timed_out?.includes('compacta')?'<p class="small mute">La alternativa «Menos días en el hospital» no terminó dentro del tiempo de cálculo en vivo. Se muestra la propuesta que mueve lo mínimo.</p>':''}
   ${O.ok?`<div class="note ok"><b>0 reglas incumplidas.</b> ${pl(r.changes.length,'cita modificada','citas modificadas')}${ppl.length?' · '+ppl.join(', '):''}.</div>`:`<div class="note bad"><b>Propuesta bloqueada por el verificador.</b><ul>${O.violations.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`}
   ${r.changes.length?`<h3>Qué cambia en la agenda</h3>${moves(r)}
   <details ${r.changes.length<=4?'open':''}><summary>Horarios y recursos por cita</summary><table><tr><th>Participante</th><th>Prueba</th><th>Antes</th><th>Propuesta</th></tr>${r.changes.map(c=>`<tr><td>${c.pid}</td><td>${AN[c.act]} (${VN[c.visit]})${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</td><td>${when(c.old)}<br><span class="small">${resources(c.old_res||[])}</span></td><td><b>${when(c.new)}</b><br><span class="small">${resources(c.res)}</span></td></tr>`).join('')}</table></details>`:''}
@@ -639,18 +681,20 @@ function inc(){
   ${ppl.map(p=>{const l=byp[p];return `<div class="call"><input type="checkbox" ${ST.calls[r.id+p]?'checked':''} onchange="ST.calls['${r.id+p}']=this.checked;save();render()"><div><b>${p}</b>${DATA.parts[p].acompanyant_nps==='YES'?' · avisar también a su acompañante':''}<div class="script">«Hola, le llamamos de la Unidad de Memoria de Sant Pau. Por ${MOT[r.type]||'un imprevisto'} tenemos que actualizar ${l.length>1?'algunas citas':'una cita'}: ${l.slice(0,3).map(callChange).join('; ')}${l.length>3?`; y ${l.length-3} más que le enviaremos por escrito`:''}. ¿Le va bien?»</div></div></div>`}).join('')}</div>`;
  return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`;
 }
+let MV_LAST='';
 function moves(r){
  const t=s=>dnum(s)+mins(s)/1440,pts=r.changes.flatMap(c=>[c.new,c.old].filter(s=>s!=='—').map(t));
  const lo=Math.floor(Math.min(...pts))-1,hi=Math.ceil(Math.max(...pts))+1,L=230,W=820,RH=30,H=r.changes.length*RH+30;
  const x=v=>L+(v-lo)/(hi-lo)*(W-L-20);
- let s=`<svg class="mv" viewBox="0 0 ${W} ${H}" width="100%"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F6F5C"/></marker></defs>`;
+ const key=r.id+':'+r.changes.length+':'+(r.changes[0]?.new||''),still=key===MV_LAST;MV_LAST=key;
+ let s=`<svg class="mv ${still?'still':''}" viewBox="0 0 ${W} ${H}" width="100%"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F6F5C"/></marker></defs>`;
  const step=Math.max(1,Math.ceil((hi-lo)/10));
  for(let d=lo;d<=hi;d+=step){const ds=iso(new Date(2027,0,1+d,12));s+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H-22}" style="stroke:var(--grid)"/><text class="ax" x="${x(d)}" y="${H-6}" text-anchor="middle">${dt(ds).getDate()} ${MES[dt(ds).getMonth()]}</text>`}
  r.changes.forEach((c,i)=>{const y=i*RH+16,n=x(t(c.new)),o=c.old==='—'?null:x(t(c.old));
   s+=`<g class="r" ${T(`<b>${c.pid} · ${AN[c.act]}</b> (${VN[c.visit]})<br>${when(c.old)} · ${resources(c.old_res||[])}<br>→ ${when(c.new)} · ${resources(c.res)}`)}><rect class="bg" x="0" y="${y-13}" width="${W}" height="${RH-2}" rx="6" fill="transparent"/>
   <text x="8" y="${y+4}"><tspan font-weight="700">${c.pid}</tspan> · ${AN[c.act]}</text>
   ${o!==null&&Math.abs(o-n)>14?`<path d="M${o+(n>o?7:-7)} ${y} L${n-(n>o?8:-8)} ${y}" stroke="#1F6F5C" stroke-width="2" marker-end="url(#ar)"/>`:''}
-  ${o!==null?`<circle cx="${o}" cy="${y}" r="6" fill="#fff" stroke="#B23A48" stroke-width="2"/>`:''}<circle cx="${n}" cy="${y}" r="6" fill="#1F6F5C"/></g>`});
+  ${o!==null?`<circle cx="${o}" cy="${y}" r="6" fill="#fff" stroke="#B23A48" stroke-width="2"/>`:''}<circle class="mvn" cx="${n}" cy="${y}" r="6" fill="#1F6F5C" style="--dx:${o===null?0:(o-n).toFixed(1)}px;--d:${Math.min(i*30,300)}ms"/></g>`});
  return s+'</svg>';
 }
 function valid(id,key){
@@ -692,7 +736,7 @@ function recalculateIncident(id){
 
 async function calculateIncident(source,title,existingId){
  if(!LIVE||!can('create'))return;
- modal(`<p style="font-size:16px"><span class="spin"></span>El motor está buscando la mejor solución…</p><p class="small mute">Calculando sobre la agenda v${ST.version} y sus imprevistos aprobados.</p>`);
+ const stop=busy('El motor está buscando la mejor solución…',`Calcula sobre la agenda v${ST.version} y sus imprevistos aprobados: primero mueve solo a las personas afectadas y después busca una alternativa con menos días. Tiempo:`);
  try{
   const r=await requestAgenda(source);
   r.id=existingId||'V'+(ST.live.length+1);
@@ -740,7 +784,7 @@ function cap(){
   <div class="grid g11" style="align-items:end"><div><div class="big">${ok} <small>de ${cur.n} tienen agenda completa</small></div><p class="mute" style="margin:8px 0 0">${first?`El primero que no cabe es ${first.pid} (D0 previsto ${dl(first.d0)}).`:'Todos caben con este número.'}</p></div>
   <div class="note ${ok2>ok?'ok':'warn'}" style="margin:0">${cur.var==='actual'?`Abriendo el PET también los lunes cabrían <b>${ok2} de ${cur.n}</b>${ok2>ok?` (+${ok2-ok})`:' (igual)'}.`:`Con el horario actual del PET cabrían <b>${ok2} de ${cur.n}</b>.`}</div></div>
   <div class="waffle">${V.rows.map((r,i)=>`<div class="${i>=cur.n?'w-off':r.ok?'w-ok':'w-bad'}" ${T(`<b>${r.pid}</b> · D0 ${dl(r.d0)}${r.tau?' · con PET tau':''}<br>${i>=cur.n?'Fuera de la simulación (mueve el control)':r.ok?`Cabe: ${r.days} días en el hospital`:'No cabe. '+esc(/^sin solución|^tiempo/.test(r.cause)?'Mismo cuello de botella que los anteriores.':r.cause)}`)}>${r.pid}<small>${dt(r.d0).getDate()} ${MES[dt(r.d0).getMonth()]}</small></div>`).join('')}</div>
-  <div class="legend"><span><i style="background:var(--pri)"></i>tiene agenda completa</span><span><i style="background:var(--bad)"></i>no cabe</span><span><i style="background:#E9EEEC"></i>fuera de la simulación</span></div></div>
+  <div class="legend"><span><i style="background:var(--pri)"></i>tiene agenda completa</span><span><i class="lg-bad" style="background-color:var(--bad)"></i>no cabe</span><span><i style="background:#E9EEEC"></i>fuera de la simulación</span></div></div>
  <div class="grid g11"><div class="card"><h2>¿Dónde está el límite?</h2><p class="sub">Horas libres del PET en las ventanas de selección de los nuevos (15 de marzo – 31 de mayo).</p>
   <div class="sum"><div><b>${Math.round(V.pet_free_h)} h</b><span>libres al empezar</span></div><div><b>${Math.round(left)} h</b><span>libres tras programar a los que caben</span></div></div>
   <p class="small">${fc?'<b>Causa que da el motor:</b> '+esc(fc.cause):'Con este número no hay ningún participante que se quede fuera.'}</p></div>
@@ -796,7 +840,7 @@ function patientEntry(pid,day,changes,proposal={}){
 async function recalculateRequest(id){
  const q=ST.reqs.find(r=>r.id===id);
  if(!LIVE||!can('validate')||q?.type!=='move'||q.status!=='pendiente')return;
- modal(`<p><span class="spin"></span> Buscando una alternativa para ${q.pid} en la agenda v${ST.version}…</p>`);
+ const stop=busy(`Buscando una alternativa para ${q.pid}…`,`Calcula sobre la agenda v${ST.version} sin mover a otros participantes. Tiempo:`);
  try{
   const result=await requestAgenda(patientSource(q.pid,q.day),true);
   if(q.status!=='pendiente'){closeModal();return}

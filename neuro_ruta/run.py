@@ -6,6 +6,7 @@ import datetime as dt
 import html
 import json
 import sys
+import time
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -269,28 +270,64 @@ def apply_saved_changes(D, base, changes, *, check_source=False):
     return {pid: list(bs.values()) for pid, bs in by.items()}
 
 
-def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True):
+def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, budget=None):
+    """budget: segundos para calcular la alternativa compacta (solo en vivo).
+
+    Sin budget el cálculo es el de siempre. Con budget, la propuesta «mover lo mínimo» (incluida la
+    cascada) se calcula entera; la alternativa compacta reparte el tiempo entre los participantes
+    y se descarta si no termina.
+    """
     plan = {p: list(bs) for p, bs in base.items()}
     context = incident_context(D, plan, inc, prior)
     ctx, affected, released = context.solver, context.affected, context.released
     free = e.copy_free(context.available)
     for r, s, en in context.blocked:
         e.subtract(free, r, s, en)
+    deadline = None
+    timed_out = []
 
-    def attempt(group, stable=True, base=None):
+    def still_fits(fr, p, bookings, protected):
+        """La agenda actual de un participante no afectado sigue siendo válida si cada reserva
+        pendiente cabe en los recursos libres (ya sin bloqueos ni lo reservado por otros)."""
+        for b in bookings:
+            if (b.visit, b.act) in protected:
+                continue
+            if b.start < ctx.not_before or b.start // DAY in ctx.forbid.get((p, b.visit, b.act), ()):
+                return False
+            for r in b.res:
+                if not any(s <= b.start and b.end + MARGIN <= en for s, en in fr[r].get(b.start // DAY, [])):
+                    return False
+        return True
+
+    def attempt(group, stable=True, base=None, tag=None, explain=True):
         bp = base or plan
         fr = e.copy_free(free)
         for p, bs in bp.items():
             if p not in group:
                 e.book(fr, bs)
         res, notes = {}, []
-        for p in sorted(group, key=lambda p: (p not in affected, p)):  # afectados primero
+        order = sorted(group, key=lambda p: (p not in affected, p))  # afectados primero
+        budgeted = tag is not None and deadline is not None
+        tl = time_limit
+        for i, p in enumerate(order):
+            if budgeted:   # el tiempo que queda se reparte entre los participantes pendientes
+                left = deadline - time.monotonic()
+                if left <= 0.5:   # sin tiempo: se descarta este intento entero
+                    timed_out.append(tag)
+                    notes += [dict(pid=q, cause="Sin tiempo de cálculo") for q in order[i:]]
+                    break
+                tl = min(time_limit, max(0.5, left / (len(order) - i)))
             old = bp[p]
             # R10: se conservan las completadas y las confirmadas que el imprevisto no toca
             protected = {(b.visit, b.act): b for b in plan[p]
                          if b.end <= context.notice or (b.appt and b.appt not in released)}
             fixed = list(protected.values())
             prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt not in released}
+            if stable and p not in affected and still_fits(fr, p, old, protected):
+                # cascada: a quien no le afecta el imprevisto y aún cabe, no se le mueve nada
+                e.book(fr, old)
+                res[p] = list(old)
+                continue
             if stable:
                 new = None
                 if p in affected and inc["type"] in {"BLOCK_RESOURCE", "BLOCK_GROUP"}:
@@ -301,14 +338,19 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True):
                         if not hit and b.appt not in released:
                             quick[b.visit, b.act] = b
                     new, _ = e.solve_participant(D, fr, p, ctx, list(quick.values()), prev,
-                                                 time_limit=min(time_limit, 1.0))
+                                                 time_limit=min(tl, 1.0))
                 if new is None:
-                    new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
+                    new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=tl)
             else:   # alternativa: reoptimizar libremente (menos días), partiendo del plan actual
-                new, info = e.solve_participant(D, fr, p, ctx, fixed, None, time_limit=time_limit,
+                new, info = e.solve_participant(D, fr, p, ctx, fixed, None, time_limit=tl,
                                                 hint={k: v[0] for k, v in prev.items()})
             if new is None:
-                notes.append(dict(pid=p, cause=e.diagnose(D, fr, p, ctx, fixed, prev)))
+                if budgeted:   # con el tiempo repartido, un fallo se debe al tiempo: se descarta el intento
+                    timed_out.append(tag)
+                    notes += [dict(pid=q, cause="Sin tiempo de cálculo") for q in order[i:]]
+                    break
+                cause = e.diagnose(D, fr, p, ctx, fixed, prev) if explain else "sin agenda"
+                notes.append(dict(pid=p, cause=cause))
                 continue
             e.book(fr, new)
             res[p] = new
@@ -339,7 +381,10 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True):
     opts = [option("estable", "Mover lo mínimo", newp)]
     if opts[0]["ok"] and opts[0]["moved"]:   # R10 / P01
         # solo se reoptimiza a quien ya se movía; el resto queda como en la opción A
-        newpB, notesB = attempt(set(opts[0]["moved"]), stable=False, base={**plan, **newp})
+        # explain=False: si la alternativa no sale se descarta, no hace falta diagnosticarla
+        deadline = None if budget is None else time.monotonic() + budget
+        newpB, notesB = attempt(set(opts[0]["moved"]), stable=False, base={**plan, **newp},
+                                tag="compacta", explain=False)
         if not notesB:
             b = option("compacta", "Menos días en el hospital", {**newp, **newpB})
             if b["ok"] and b["days_delta"] < opts[0]["days_delta"]:
@@ -350,7 +395,7 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True):
                 affected=sorted(affected), blocked=[(r, fmt(s), fmt(en)) for r, s, en in new_blocks],
                 cutoff=fmt(context.notice),
                 moved=A["moved"], changes=A["changes"], infeasible=notes, ok=A["ok"], violations=A["violations"],
-                metrics=A["metrics"], options=opts)
+                metrics=A["metrics"], options=opts, timed_out=sorted(set(timed_out)))
 
 
 def capacity_alerts(D, plan):

@@ -8,7 +8,7 @@ import datetime as dt
 import json
 import re
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import engine as e
@@ -17,6 +17,7 @@ from extras import load_plan
 
 H = Path(__file__).parent
 PORT = 8765
+BUDGET = 8    # segundos máximos para la alternativa «menos días en el hospital» en vivo
 D = e.load()
 BASE = load_plan()
 PRESETS = {inc["scenario_id"]: inc for inc in D.incidents}
@@ -134,7 +135,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, TypeError) as ex:
             return self._send(400, {"error": str(ex)})
         print(f"→ {inc['accio']}", flush=True)
-        res = run.run_incident(D, plan, inc, time_limit=6, prior=prior, allow_cascade=not only_participant)
+        res = run.run_incident(D, plan, inc, time_limit=6, prior=prior, allow_cascade=not only_participant,
+                               budget=BUDGET)
         print(f"  {len(res['changes'])} cambios · {'OK' if res['ok'] else 'sin agenda'}", flush=True)
         self._send(200, res)
 
@@ -145,4 +147,4 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     PORT = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     print(f"Hilván · demo en http://127.0.0.1:{PORT}  (presentación en /slides)", flush=True)
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

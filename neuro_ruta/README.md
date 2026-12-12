@@ -25,6 +25,11 @@ coordinación puede usar **Recalcular sobre agenda** para buscar una alternativa
 sin mover citas de otros participantes. Si cambia la versión durante el cálculo,
 hay que actualizar la propuesta antes de aprobarla.
 
+En la cascada, quien no está afectado conserva su agenda si sigue cabiendo, sin
+volver a resolverla. En vivo, la alternativa «Menos días en el hospital» tiene un
+máximo de 8 segundos (`BUDGET` en `serve.py`); si no termina, la web muestra solo
+la propuesta que mueve lo mínimo y lo indica.
+
 El simulador de capacidad y los casos precalculados parten de la agenda
 inicial. Los casos precalculados se pueden recalcular con el servidor cuando
 ya hay cambios activos. El selector de roles simula la experiencia de cada perfil.
