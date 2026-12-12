@@ -42,6 +42,7 @@ ya hay cambios activos. El selector de roles simula la experiencia de cada perfi
 | `data/estudis/NEURO-PREV-03/` | Segundo estudio ficticio (E11): solo CSV y `protocol.json`, sin código. Comparte recursos con NEURO-RUTA 02. |
 | `engine.py` | Modelo CP-SAT por participante: D0 variable, ventanas, SoA, precedencias, informes, recursos con margen dentro de FREE, descansos y traslados, máximo diario y orden de visitas. Las reglas salen de `protocol.json`. Incluye el diagnóstico de inviabilidad (R11). |
 | `run.py` | Plan base y mejora conjunta por rondas. Verificador independiente de R01–R12. Escenarios E01–E06 con dos alternativas: «mover lo mínimo» y «menos días en el hospital». |
+| `baseline.py` | Línea base «primer hueco libre»: D0 preferido o el más cercano y cada prueba en el primer hueco que cumple el protocolo, sin recolocar. `build.py` la compara con Hilván usando el mismo verificador y las mismas métricas. |
 | `extras.py` | Alternativas para el asistente del paciente y simulador de capacidad con el PET actual o abriéndolo también los lunes. |
 | `build.py` | Reconstruye y verifica las propuestas guardadas antes de generar la web y la presentación. |
 | `serve.py` | Servidor local, solo en 127.0.0.1. Sirve la web y la presentación, y recalcula imprevistos nuevos en vivo. |
@@ -61,7 +62,7 @@ Para volver a calcular agendas y simulaciones desde los CSV (unos 30 minutos):
 
 ```bash
 cd neuro_ruta
-../.venv/bin/python run.py 10 && ../.venv/bin/python extras.py 5 && ../.venv/bin/python build.py
+../.venv/bin/python run.py 10 && ../.venv/bin/python extras.py 5 && ../.venv/bin/python baseline.py && ../.venv/bin/python build.py
 ```
 
 ## Añadir un estudio

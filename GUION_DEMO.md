@@ -75,7 +75,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 > «El motor pondera los días en el hospital, la fecha de D0 y la duración de las visitas. Al replanificar penaliza los cambios de hora y de recursos.»
 
 **Slide 7 · Resultado**
-> «En la demo, 14 participantes de dos estudios tienen 554 citas con cero infracciones detectadas. Las rondas de mejora redujeron la espera acumulada de 81 a 76,6 horas frente a la agenda inicial de nuestro motor, con las mismas citas.»
+> «En la demo, 14 participantes de dos estudios tienen 554 citas con cero infracciones detectadas. Lo comparamos con cómo se haría a mano: cada prueba en el primer hueco libre que cumple el protocolo. Esa agenda también cumple las reglas, pero suma 221 días de hospital y 112 horas de espera. Hilván se queda en 167 días y 76,6 horas: 54 días menos, y los 14 participantes vienen menos veces.»
 
 *Paso de turno:* «Pero lo interesante es cuando algo se rompe. [Persona 3].»
 
@@ -133,7 +133,7 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 | Pregunta | Quién | Respuesta corta |
 |---|---|---|
 | ¿Por qué CP-SAT? | P2 | Permite expresar requisitos explícitos y buscar una asignación factible. Una segunda implementación comprueba las citas antes de aprobarlas. |
-| ¿Qué habéis medido? | P2 | Espera entre pruebas, días en el hospital y citas modificadas. La mejora de 4,4 horas compara dos ejecuciones del propio planificador. |
+| ¿Qué habéis medido? | P2 | Días en el hospital, espera entre pruebas, desviación del D0 y citas modificadas. Frente a reservar en el primer hueco libre (`baseline.py`, mismo verificador): 221 → 167 días y 112 → 76,6 h. La mejora de 4,4 horas compara dos ejecuciones del propio planificador. |
 | ¿Escala a 12 ensayos? | P2 | La demo prueba dos protocolos que comparten recursos. Para estimar 12 mediríamos tiempo y porcentaje de agendas completas con datos representativos. |
 | ¿Cómo se añade un estudio nuevo? | P4 | Con una carpeta: visitas, Schedule of Activities, participantes y `protocol.json`. Lo hicimos con NEURO-PREV 03. |
 | ¿Qué pasa si no hay solución? | P3 | No relaja nada (R11). Dice qué visita es imposible y qué recurso o regla lo bloquea, y propone opciones a coordinación. |

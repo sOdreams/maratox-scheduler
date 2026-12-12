@@ -61,6 +61,7 @@ mientras se calcula, Hilván pide actualizar la propuesta antes de aprobarla.
 | --- | --- | --- |
 | Cobertura de la agenda incluida | 554 citas de 14 participantes en 2 estudios | [Plan y verificación](neuro_ruta/out/plan.json) |
 | Infracciones detectadas en la agenda inicial | 0 | [Resultado del verificador](neuro_ruta/out/plan.json) |
+| Frente a reservar en el primer hueco libre | 221 → 167 días en el hospital (−24 %) y 112,0 → 76,6 h de espera, con las mismas 554 citas y 0 infracciones en ambas agendas | [Línea base](neuro_ruta/baseline.py), verificada con el mismo verificador y las mismas métricas |
 | Espera acumulada entre pruebas | De 81,0 a 76,6 horas | Comparación con el primer plan del propio motor, antes y después de las rondas de mejora |
 | Capacidad para 20 participantes adicionales | De 13 a 15 agendas completas al abrir el PET también los lunes | [Simulación precalculada](neuro_ruta/out/extras.json) sobre la agenda inicial |
 

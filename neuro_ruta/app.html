@@ -248,6 +248,7 @@ header :where(button,select):focus-visible{outline-color:#7FD1B6}
  .blk,.waffle div,.themebtn{transition:none}.blk:hover,.waffle div:hover,.themebtn:hover{transform:none}
  .spin{animation-duration:2.4s}
 }
+.vs th:not(:first-child),.vs td:not(:first-child){text-align:right}.vs td:nth-child(3){color:var(--pri)}.vs td:last-child{font-weight:600}
 </style>
 <header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
@@ -473,6 +474,21 @@ function render(){if(!ROLES[ST.role][1].includes(view))view=ROLES[ST.role][1][0]
  $('#app').innerHTML=warning+({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
 
 /* ============ COORDINACIÓN ============ */
+function vsBase(){
+ const c=DATA.baseline;if(!c)return'';
+ const b=c.base,h=c.hilvan,pct=(x,y)=>Math.round((x-y)/x*100);
+ const save=(v,f=x=>x,u='')=>v>0?`−${f(v)}${u}`:v<0?`+${f(-v)}${u}`:'igual';
+ const row=(lab,bv,hv,diff)=>`<tr><td>${lab}</td><td>${bv}</td><td><b>${hv}</b></td><td>${diff}</td></tr>`;
+ return `<div class="card"><h2>Frente a reservar en el primer hueco libre</h2><p class="sub">Así se haría a mano: cada prueba en el primer hueco que cumple el protocolo, con el D0 preferido o el más cercano, sin volver atrás para recolocar. Mismos datos, mismo verificador y mismas métricas, sobre la agenda inicial.</p>
+  <table class="vs"><tr><th></th><th>Primer hueco libre</th><th>Hilván</th><th>Diferencia</th></tr>
+  ${row('Agendas completas',`${b.participants}/${PIDS.length}`,`${h.participants}/${PIDS.length}`,save(h.participants-b.participants))}
+  ${row('Reglas del protocolo incumplidas',b.violations,h.violations,save(b.violations-h.violations))}
+  ${row('Días en el hospital (total)',b.days,h.days,save(b.days-h.days)+(b.days>h.days?` (−${pct(b.days,h.days)} %)`:''))}
+  ${row('Días por participante de NEURO-RUTA 02',n1(b.avg_days_02),n1(h.avg_days_02),save(+(b.avg_days_02-h.avg_days_02).toFixed(1),n1))}
+  ${row('Espera entre pruebas',n1(b.wait_hours)+' h',n1(h.wait_hours)+' h',save(+(b.wait_hours-h.wait_hours).toFixed(1),n1,' h')+(b.wait_hours>h.wait_hours?` (−${pct(b.wait_hours,h.wait_hours)} %)`:''))}
+  ${row('Desviación del D0 preferido',pl(b.d0_dev,'día','días'),pl(h.d0_dev,'día','días'),save(b.d0_dev-h.d0_dev))}
+  </table><p class="small mute" style="margin:10px 0 0">${c.fewer_days} de ${PIDS.length} participantes vienen menos días al hospital con Hilván. La línea base se genera con <code>baseline.py</code>.</p></div>`;
+}
 function panel(){
  const m=DATA.metrics,crit=DATA.incidents.filter(r=>!r.options.some(o=>o.ok)),toval=DATA.incidents.filter(r=>r.options.some(o=>o.ok)&&!incidentApproval(r.id));
  const pend=crit.length+toval.length+pendingReqs().length;
@@ -482,6 +498,7 @@ function panel(){
   <div class="kpi ok"><b>${DATA.violations.length}</b><span>reglas del protocolo incumplidas</span></div>
   <div class="kpi" ${T("Mínimo teórico ≈ 12: la selección necesita al menos 3 días por la espera de informes, la semana 8 y la 16 dos días por el informe de RM, y el resto de visitas uno cada una.")}><b>${n1(avg02())}</b><span>días en el hospital por participante de NEURO-RUTA 02 (mínimo posible ≈ 12 ⓘ)</span></div>
   <div class="kpi ${pend?'warn':'ok'}"><b>${pend}</b><span>asuntos esperando tu decisión</span></div></div>
+  ${vsBase()}
  <div class="grid g2">
   <div class="card"><h2>Carga de la unidad, semana a semana</h2><p class="sub">Horas de pruebas del estudio por servicio. Pasa el ratón por una semana para ver el detalle.</p>${weekly()}${legend()}</div>
   <div class="card"><h2>Pendiente de tu decisión</h2><p class="sub">Lo más urgente, arriba.</p><div class="inbox">

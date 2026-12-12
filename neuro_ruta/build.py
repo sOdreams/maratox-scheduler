@@ -3,6 +3,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import baseline
 import engine as e
 import extras
 import run
@@ -51,6 +52,24 @@ def verify_presets(D, data):
                 option["changes"] = run.plan_changes(plan, proposed)
 
 
+def compare_baseline(D, data):
+    """Hilván frente al primer hueco libre (out/baseline.json), con el mismo verificador y métricas."""
+    path = OUT / "baseline.json"
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text())
+    plans = dict(hilvan=extras.load_plan(data), base=extras.load_plan(saved))
+    out = {k: baseline.summary(D, plan) for k, plan in plans.items()}
+    for k, plan in plans.items():
+        out[k]["days_by_pid"] = {p: len({b.start // e.DAY for b in bs}) for p, bs in plan.items()}
+        sub = [p for p in plan if e.proto(D, p)["cfg"]["study_id"] == "NEURO-RUTA-02"]
+        out[k]["avg_days_02"] = round(sum(out[k]["days_by_pid"][p] for p in sub) / max(1, len(sub)), 1)
+    out["fails"] = saved.get("fails", {})
+    out["fewer_days"] = sum(out["hilvan"]["days_by_pid"][p] < out["base"]["days_by_pid"].get(p, 10 ** 6)
+                            for p in out["hilvan"]["days_by_pid"])
+    return out
+
+
 # ---------------------------------------------------------------- presentación (cifras reales)
 def summary(D, data):
     import math
@@ -75,13 +94,21 @@ def summary(D, data):
                          options=[dict(changes=len(o["changes"]), moved=len(o["moved"]), days=o.get("days_delta", 0))
                                   for o in opts if o["ok"]]))
     cap = {k: [x["ok"] for x in v["rows"]] for k, v in (data["extras"] or {}).get("capacity", {}).items()}
+    cmp_ = data.get("baseline") or {}
+    base, hil = cmp_.get("base", {}), cmp_.get("hilvan", {})
     return dict(visits=8, acts_pp=round(sum(len(e.required(D, p)) for p in p2) / len(p2)), space=round(space),
                 violations=len(data["violations"]), sched=m["participants"], npart=len(D.parts),
                 nstudies=len(D.studies), activities=m["activities"],
                 avg_days=round(sum(len({x["start"][:10] for x in data["plan"].get(p, [])}) for p in p2) / len(p2), 1),
                 wait_before=data["metrics_before"]["wait_hours"], wait_after=m["wait_hours"],
                 wait_saved=round(data["metrics_before"]["wait_hours"] - m["wait_hours"], 1),
-                funnel=[len(rm), len(rm2), len(rm3), 1], incidents=incs, capacity=cap)
+                funnel=[len(rm), len(rm2), len(rm3), 1], incidents=incs, capacity=cap,
+                base_days=base.get("days"), hil_days=hil.get("days"),
+                base_days_saved=(base["days"] - hil["days"]) if base else None,
+                base_days_pct=round(100 * (base["days"] - hil["days"]) / base["days"]) if base else None,
+                base_wait=base.get("wait_hours"),
+                base_wait_saved=round(base["wait_hours"] - hil["wait_hours"], 1) if base else None,
+                base_avg_02=base.get("avg_days_02"), base_violations=base.get("violations"))
 
 
 def embed(template, placeholder, data):
@@ -95,6 +122,7 @@ def main():
     ex = OUT / "extras.json"
     data["extras"] = json.loads(ex.read_text()) if ex.exists() else None
     verify_presets(D, data)
+    data["baseline"] = compare_baseline(D, data)
     cal = defaultdict(lambda: defaultdict(list))
     free_month = defaultdict(lambda: defaultdict(float))
     for r in e.rd("calendaris_2027.csv"):

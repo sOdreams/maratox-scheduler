@@ -113,6 +113,17 @@ def test_live_budget_skips_compact_alternative(D, snapshot, monkeypatch):
     assert run.run_incident(D, plan, incident, time_limit=1)["timed_out"] == []
 
 
+def test_first_fit_baseline_is_valid_and_worse_than_hilvan(D, snapshot):
+    import baseline
+    plan, fails, _ = baseline.plan_first_fit(D)
+    assert not fails and run.verify(D, plan) == []   # la línea base también cumple el protocolo
+    base, hilvan = baseline.summary(D, plan), baseline.summary(D, load_plan(snapshot))
+    assert base["activities"] == hilvan["activities"]
+    assert hilvan["days"] < base["days"] and hilvan["wait_hours"] < base["wait_hours"]
+    saved = json.loads((build.OUT / "baseline.json").read_text())
+    assert baseline.summary(D, load_plan(saved)) == base   # out/baseline.json está al día
+
+
 def test_incident_rejects_proposal_with_violations(D, snapshot):
     plan = load_plan(snapshot)
     plan["P001"][0] = dataclasses.replace(plan["P001"][0], res=())

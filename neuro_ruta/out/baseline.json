@@ -1,0 +1,7235 @@
+{
+ "plan": {
+  "P001": [
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-01 09:00",
+    "end": "2027-02-01 09:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": true,
+    "appt": "AP001"
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-01 09:35",
+    "end": "2027-02-01 10:05",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-01 10:10",
+    "end": "2027-02-01 10:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-01 11:30",
+    "end": "2027-02-01 12:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-02 09:00",
+    "end": "2027-02-02 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": true,
+    "appt": "AP002"
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-03 08:00",
+    "end": "2027-02-03 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A07",
+    "start": "2027-02-05 08:00",
+    "end": "2027-02-05 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-05 10:15",
+    "end": "2027-02-05 10:35",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-05 10:45",
+    "end": "2027-02-05 11:05",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-02-15 08:00",
+    "end": "2027-02-15 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-02-15 08:35",
+    "end": "2027-02-15 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-02-15 10:30",
+    "end": "2027-02-15 11:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-02-15 12:00",
+    "end": "2027-02-15 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-02-16 08:00",
+    "end": "2027-02-16 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-02-16 10:05",
+    "end": "2027-02-16 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-12 08:00",
+    "end": "2027-03-12 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-12 09:00",
+    "end": "2027-03-12 09:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-12 11:30",
+    "end": "2027-03-12 11:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-15 08:00",
+    "end": "2027-03-15 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-15 10:05",
+    "end": "2027-03-15 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-09 08:30",
+    "end": "2027-04-09 09:00",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-09 10:00",
+    "end": "2027-04-09 10:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-13 08:00",
+    "end": "2027-04-13 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-14 08:00",
+    "end": "2027-04-14 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-14 09:00",
+    "end": "2027-04-14 11:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-14 11:05",
+    "end": "2027-04-14 11:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-04 08:00",
+    "end": "2027-05-04 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-04 08:35",
+    "end": "2027-05-04 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-04 09:25",
+    "end": "2027-05-04 10:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-04 10:55",
+    "end": "2027-05-04 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-05 08:00",
+    "end": "2027-05-05 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-05 10:05",
+    "end": "2027-05-05 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-01 08:00",
+    "end": "2027-06-01 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-01 08:35",
+    "end": "2027-06-01 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-01 09:35",
+    "end": "2027-06-01 10:25",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-02 08:30",
+    "end": "2027-06-02 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-02 09:30",
+    "end": "2027-06-02 11:30",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-02 11:35",
+    "end": "2027-06-02 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-06-29 08:00",
+    "end": "2027-06-29 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-06-29 08:35",
+    "end": "2027-06-29 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-06-29 09:30",
+    "end": "2027-06-29 09:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-06-29 09:55",
+    "end": "2027-06-29 11:55",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-06-29 12:00",
+    "end": "2027-06-29 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-07-26 08:00",
+    "end": "2027-07-26 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-07-26 08:35",
+    "end": "2027-07-26 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-07-26 09:25",
+    "end": "2027-07-26 10:40",
+    "res": [
+     "NPS01",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-07-27 08:00",
+    "end": "2027-07-27 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A07",
+    "start": "2027-07-28 08:00",
+    "end": "2027-07-28 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P001",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-07-28 10:15",
+    "end": "2027-07-28 10:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P002": [
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-01 08:00",
+    "end": "2027-02-01 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-01 08:35",
+    "end": "2027-02-01 09:05",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-01 09:10",
+    "end": "2027-02-01 09:55",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-03 09:00",
+    "end": "2027-02-03 10:15",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-04 08:00",
+    "end": "2027-02-04 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-05 10:10",
+    "end": "2027-02-05 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-08 08:00",
+    "end": "2027-02-08 08:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-08 08:30",
+    "end": "2027-02-08 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-02-15 08:00",
+    "end": "2027-02-15 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-02-15 09:30",
+    "end": "2027-02-15 10:15",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-02-15 11:55",
+    "end": "2027-02-15 13:10",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-02-15 13:25",
+    "end": "2027-02-15 13:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-02-17 09:30",
+    "end": "2027-02-17 11:30",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-02-17 11:35",
+    "end": "2027-02-17 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-15 08:00",
+    "end": "2027-03-15 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-15 08:35",
+    "end": "2027-03-15 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-15 09:25",
+    "end": "2027-03-15 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-15 10:10",
+    "end": "2027-03-15 12:10",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-15 12:15",
+    "end": "2027-03-15 12:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-12 08:00",
+    "end": "2027-04-12 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-12 09:00",
+    "end": "2027-04-12 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-15 08:00",
+    "end": "2027-04-15 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-16 09:00",
+    "end": "2027-04-16 09:20",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-16 09:30",
+    "end": "2027-04-16 11:30",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-16 11:35",
+    "end": "2027-04-16 11:55",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-05 10:10",
+    "end": "2027-05-05 10:40",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-05 10:45",
+    "end": "2027-05-05 11:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-05 11:35",
+    "end": "2027-05-05 12:50",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-05 13:05",
+    "end": "2027-05-05 13:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-06 09:30",
+    "end": "2027-05-06 11:30",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-06 11:35",
+    "end": "2027-05-06 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-02 08:00",
+    "end": "2027-06-02 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-02 09:00",
+    "end": "2027-06-02 09:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-03 08:00",
+    "end": "2027-06-03 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-04 10:00",
+    "end": "2027-06-04 10:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-04 10:25",
+    "end": "2027-06-04 12:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-04 12:30",
+    "end": "2027-06-04 12:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-06-30 10:00",
+    "end": "2027-06-30 10:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-06-30 10:35",
+    "end": "2027-06-30 11:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-06-30 11:25",
+    "end": "2027-06-30 11:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-06-30 11:50",
+    "end": "2027-06-30 13:50",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-06-30 13:55",
+    "end": "2027-06-30 14:15",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-07-26 08:00",
+    "end": "2027-07-26 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-07-26 09:30",
+    "end": "2027-07-26 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-07-26 10:50",
+    "end": "2027-07-26 12:05",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-07-29 08:00",
+    "end": "2027-07-29 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P002",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-07-29 09:05",
+    "end": "2027-07-29 09:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P003": [
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-02 08:00",
+    "end": "2027-02-02 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-02 08:35",
+    "end": "2027-02-02 09:05",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-02 09:10",
+    "end": "2027-02-02 09:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-02 10:00",
+    "end": "2027-02-02 11:15",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-02 11:30",
+    "end": "2027-02-02 12:20",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-03 10:10",
+    "end": "2027-02-03 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A07",
+    "start": "2027-02-10 08:00",
+    "end": "2027-02-10 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-10 10:15",
+    "end": "2027-02-10 10:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-10 10:40",
+    "end": "2027-02-10 11:00",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-02-23 08:00",
+    "end": "2027-02-23 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-02-23 08:35",
+    "end": "2027-02-23 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-02-23 09:30",
+    "end": "2027-02-23 10:45",
+    "res": [
+     "NPS01",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-02-23 11:00",
+    "end": "2027-02-23 11:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-02-24 08:00",
+    "end": "2027-02-24 10:00",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-02-24 10:05",
+    "end": "2027-02-24 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-23 08:00",
+    "end": "2027-03-23 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-23 08:35",
+    "end": "2027-03-23 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-23 09:30",
+    "end": "2027-03-23 09:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-23 09:55",
+    "end": "2027-03-23 11:55",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-23 12:00",
+    "end": "2027-03-23 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-20 08:00",
+    "end": "2027-04-20 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-20 09:00",
+    "end": "2027-04-20 09:45",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-20 10:00",
+    "end": "2027-04-20 10:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-21 08:00",
+    "end": "2027-04-21 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-21 08:25",
+    "end": "2027-04-21 10:25",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-21 10:30",
+    "end": "2027-04-21 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-12 08:00",
+    "end": "2027-05-12 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-12 08:35",
+    "end": "2027-05-12 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-12 09:25",
+    "end": "2027-05-12 10:40",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-12 10:55",
+    "end": "2027-05-12 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-13 08:00",
+    "end": "2027-05-13 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-13 10:05",
+    "end": "2027-05-13 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-09 08:00",
+    "end": "2027-06-09 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-09 08:35",
+    "end": "2027-06-09 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-10 08:00",
+    "end": "2027-06-10 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-11 09:00",
+    "end": "2027-06-11 09:20",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-11 09:25",
+    "end": "2027-06-11 11:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-11 11:30",
+    "end": "2027-06-11 11:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-07 08:00",
+    "end": "2027-07-07 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-07 09:00",
+    "end": "2027-07-07 09:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-07 09:55",
+    "end": "2027-07-07 10:15",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-07 10:30",
+    "end": "2027-07-07 12:30",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-07 12:35",
+    "end": "2027-07-07 12:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-03 08:30",
+    "end": "2027-08-03 09:00",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-03 09:05",
+    "end": "2027-08-03 09:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-03 09:55",
+    "end": "2027-08-03 11:10",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-03 11:25",
+    "end": "2027-08-03 12:15",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A07",
+    "start": "2027-08-04 08:00",
+    "end": "2027-08-04 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P003",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-04 10:15",
+    "end": "2027-08-04 10:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P004": [
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-01 10:05",
+    "end": "2027-02-01 10:35",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-01 10:40",
+    "end": "2027-02-01 11:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-01 11:15",
+    "end": "2027-02-01 12:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-02 08:00",
+    "end": "2027-02-02 09:15",
+    "res": [
+     "NPS02",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-02 10:00",
+    "end": "2027-02-02 10:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-12 08:00",
+    "end": "2027-02-12 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-15 08:00",
+    "end": "2027-02-15 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-15 10:00",
+    "end": "2027-02-15 10:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-02-22 08:00",
+    "end": "2027-02-22 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-02-22 08:35",
+    "end": "2027-02-22 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-02-22 09:25",
+    "end": "2027-02-22 10:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-02-22 10:55",
+    "end": "2027-02-22 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-02-24 10:10",
+    "end": "2027-02-24 12:10",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-02-24 12:15",
+    "end": "2027-02-24 12:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-22 08:00",
+    "end": "2027-03-22 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-22 08:35",
+    "end": "2027-03-22 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-22 09:30",
+    "end": "2027-03-22 09:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-22 09:55",
+    "end": "2027-03-22 11:55",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-22 12:00",
+    "end": "2027-03-22 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-19 08:00",
+    "end": "2027-04-19 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-19 08:35",
+    "end": "2027-04-19 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-20 08:00",
+    "end": "2027-04-20 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-21 08:30",
+    "end": "2027-04-21 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-21 10:35",
+    "end": "2027-04-21 12:35",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-21 12:40",
+    "end": "2027-04-21 13:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-12 10:00",
+    "end": "2027-05-12 10:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-12 10:35",
+    "end": "2027-05-12 11:20",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-12 11:25",
+    "end": "2027-05-12 12:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-12 12:55",
+    "end": "2027-05-12 13:15",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-14 09:30",
+    "end": "2027-05-14 11:30",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-14 11:35",
+    "end": "2027-05-14 11:55",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-09 09:30",
+    "end": "2027-06-09 10:00",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-09 10:05",
+    "end": "2027-06-09 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-15 08:00",
+    "end": "2027-06-15 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-16 08:00",
+    "end": "2027-06-16 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-16 08:25",
+    "end": "2027-06-16 10:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-16 10:30",
+    "end": "2027-06-16 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-07 12:40",
+    "end": "2027-07-07 13:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-09 09:00",
+    "end": "2027-07-09 09:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-09 09:55",
+    "end": "2027-07-09 10:15",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-09 10:20",
+    "end": "2027-07-09 12:20",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-09 12:25",
+    "end": "2027-07-09 12:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-02 08:00",
+    "end": "2027-08-02 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-02 10:00",
+    "end": "2027-08-02 10:45",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-02 10:50",
+    "end": "2027-08-02 12:05",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-03 08:00",
+    "end": "2027-08-03 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P004",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-03 10:00",
+    "end": "2027-08-03 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P005": [
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-02 10:05",
+    "end": "2027-02-02 10:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-02 10:40",
+    "end": "2027-02-02 11:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-02 11:15",
+    "end": "2027-02-02 12:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-02 12:05",
+    "end": "2027-02-02 13:20",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-04 09:00",
+    "end": "2027-02-04 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-19 08:00",
+    "end": "2027-02-19 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A07",
+    "start": "2027-02-26 08:00",
+    "end": "2027-02-26 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-26 10:15",
+    "end": "2027-02-26 10:35",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-26 10:45",
+    "end": "2027-02-26 11:05",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-01 08:00",
+    "end": "2027-03-01 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-01 09:00",
+    "end": "2027-03-01 09:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-01 11:00",
+    "end": "2027-03-01 12:15",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-01 12:30",
+    "end": "2027-03-01 12:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-02 08:00",
+    "end": "2027-03-02 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-02 10:05",
+    "end": "2027-03-02 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-30 08:00",
+    "end": "2027-03-30 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-30 09:00",
+    "end": "2027-03-30 09:45",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-30 09:55",
+    "end": "2027-03-30 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-30 10:20",
+    "end": "2027-03-30 12:20",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-30 12:25",
+    "end": "2027-03-30 12:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-23 08:00",
+    "end": "2027-04-23 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-23 10:30",
+    "end": "2027-04-23 11:15",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-27 08:00",
+    "end": "2027-04-27 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-29 08:00",
+    "end": "2027-04-29 08:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-29 08:25",
+    "end": "2027-04-29 10:25",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-29 10:30",
+    "end": "2027-04-29 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-18 08:00",
+    "end": "2027-05-18 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-18 08:35",
+    "end": "2027-05-18 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-18 09:25",
+    "end": "2027-05-18 10:40",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-18 10:55",
+    "end": "2027-05-18 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-20 09:30",
+    "end": "2027-05-20 11:30",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-20 11:35",
+    "end": "2027-05-20 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-15 08:00",
+    "end": "2027-06-15 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-15 08:35",
+    "end": "2027-06-15 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-15 09:35",
+    "end": "2027-06-15 10:25",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-17 08:00",
+    "end": "2027-06-17 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-17 08:25",
+    "end": "2027-06-17 10:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-17 10:30",
+    "end": "2027-06-17 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-13 09:00",
+    "end": "2027-07-13 09:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-13 09:35",
+    "end": "2027-07-13 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-13 10:30",
+    "end": "2027-07-13 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-13 10:55",
+    "end": "2027-07-13 12:55",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-13 13:00",
+    "end": "2027-07-13 13:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-09 08:00",
+    "end": "2027-08-09 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-09 10:30",
+    "end": "2027-08-09 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-09 11:20",
+    "end": "2027-08-09 12:35",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-10 08:00",
+    "end": "2027-08-10 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A07",
+    "start": "2027-08-13 08:00",
+    "end": "2027-08-13 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P005",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-16 08:30",
+    "end": "2027-08-16 08:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P006": [
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-03 08:00",
+    "end": "2027-02-03 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-03 08:35",
+    "end": "2027-02-03 09:05",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-03 10:30",
+    "end": "2027-02-03 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-03 11:20",
+    "end": "2027-02-03 12:35",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-04 10:00",
+    "end": "2027-02-04 10:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-17 08:00",
+    "end": "2027-02-17 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-18 08:00",
+    "end": "2027-02-18 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-18 08:30",
+    "end": "2027-02-18 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-01 08:00",
+    "end": "2027-03-01 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-01 09:55",
+    "end": "2027-03-01 10:40",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-01 12:25",
+    "end": "2027-03-01 13:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-02 09:00",
+    "end": "2027-03-02 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-03 08:30",
+    "end": "2027-03-03 10:30",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-03 10:35",
+    "end": "2027-03-03 10:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-03-30 08:00",
+    "end": "2027-03-30 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-03-30 10:25",
+    "end": "2027-03-30 11:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-03-30 11:20",
+    "end": "2027-03-30 11:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-03-31 10:30",
+    "end": "2027-03-31 12:30",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-03-31 12:35",
+    "end": "2027-03-31 12:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-04-26 08:00",
+    "end": "2027-04-26 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-04-26 09:00",
+    "end": "2027-04-26 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-04-27 09:00",
+    "end": "2027-04-27 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-04-28 08:00",
+    "end": "2027-04-28 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-04-28 08:30",
+    "end": "2027-04-28 10:30",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-04-28 10:35",
+    "end": "2027-04-28 10:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-19 08:00",
+    "end": "2027-05-19 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-19 09:30",
+    "end": "2027-05-19 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-19 10:20",
+    "end": "2027-05-19 11:35",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-19 11:50",
+    "end": "2027-05-19 12:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-20 10:00",
+    "end": "2027-05-20 12:00",
+    "res": [
+     "INF02",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-20 12:05",
+    "end": "2027-05-20 12:25",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-16 10:35",
+    "end": "2027-06-16 11:05",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-16 11:10",
+    "end": "2027-06-16 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-17 08:00",
+    "end": "2027-06-17 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-18 09:00",
+    "end": "2027-06-18 09:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-06-18 09:25",
+    "end": "2027-06-18 11:25",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-06-18 11:30",
+    "end": "2027-06-18 11:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-14 08:00",
+    "end": "2027-07-14 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-14 08:35",
+    "end": "2027-07-14 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-14 09:25",
+    "end": "2027-07-14 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-15 08:00",
+    "end": "2027-07-15 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-15 10:05",
+    "end": "2027-07-15 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-09 08:00",
+    "end": "2027-08-09 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-09 11:25",
+    "end": "2027-08-09 12:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-10 09:30",
+    "end": "2027-08-10 10:45",
+    "res": [
+     "NPS02",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-10 11:00",
+    "end": "2027-08-10 11:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P006",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-10 12:05",
+    "end": "2027-08-10 12:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P007": [
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-10 08:00",
+    "end": "2027-02-10 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-10 10:00",
+    "end": "2027-02-10 10:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-10 10:45",
+    "end": "2027-02-10 11:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-10 11:35",
+    "end": "2027-02-10 12:50",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-11 08:00",
+    "end": "2027-02-11 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-17 10:10",
+    "end": "2027-02-17 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-18 09:30",
+    "end": "2027-02-18 09:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-18 10:00",
+    "end": "2027-02-18 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-08 08:00",
+    "end": "2027-03-08 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-08 08:35",
+    "end": "2027-03-08 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-08 10:30",
+    "end": "2027-03-08 11:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-08 12:00",
+    "end": "2027-03-08 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-10 08:00",
+    "end": "2027-03-10 10:00",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-10 10:05",
+    "end": "2027-03-10 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-04-05 08:00",
+    "end": "2027-04-05 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-04-05 08:35",
+    "end": "2027-04-05 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-04-05 09:25",
+    "end": "2027-04-05 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-04-05 09:50",
+    "end": "2027-04-05 11:50",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-04-05 11:55",
+    "end": "2027-04-05 12:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-05-03 08:00",
+    "end": "2027-05-03 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-05-03 09:30",
+    "end": "2027-05-03 10:15",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-05-06 08:00",
+    "end": "2027-05-06 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-05-07 09:00",
+    "end": "2027-05-07 09:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-05-07 09:25",
+    "end": "2027-05-07 11:25",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-05-07 11:30",
+    "end": "2027-05-07 11:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-26 08:00",
+    "end": "2027-05-26 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-26 09:00",
+    "end": "2027-05-26 09:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-26 09:50",
+    "end": "2027-05-26 11:05",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-26 11:20",
+    "end": "2027-05-26 11:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-27 08:00",
+    "end": "2027-05-27 10:00",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-27 10:05",
+    "end": "2027-05-27 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-23 08:00",
+    "end": "2027-06-23 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-23 09:00",
+    "end": "2027-06-23 09:45",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-07-01 08:00",
+    "end": "2027-07-01 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-07-02 09:00",
+    "end": "2027-07-02 09:20",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-07-02 09:25",
+    "end": "2027-07-02 11:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-07-02 11:30",
+    "end": "2027-07-02 11:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-21 08:30",
+    "end": "2027-07-21 09:00",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-21 09:05",
+    "end": "2027-07-21 09:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-21 10:00",
+    "end": "2027-07-21 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-21 10:25",
+    "end": "2027-07-21 12:25",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-21 12:30",
+    "end": "2027-07-21 12:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-16 08:00",
+    "end": "2027-08-16 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-16 09:00",
+    "end": "2027-08-16 09:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-16 09:50",
+    "end": "2027-08-16 11:05",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-26 08:00",
+    "end": "2027-08-26 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P007",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-26 09:05",
+    "end": "2027-08-26 09:25",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P008": [
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-10 08:40",
+    "end": "2027-02-10 09:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-10 10:40",
+    "end": "2027-02-10 11:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-10 11:15",
+    "end": "2027-02-10 12:00",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-11 10:30",
+    "end": "2027-02-11 11:45",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-16 08:00",
+    "end": "2027-02-16 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-19 10:10",
+    "end": "2027-02-19 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A07",
+    "start": "2027-02-24 08:00",
+    "end": "2027-02-24 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-24 10:15",
+    "end": "2027-02-24 10:35",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-24 10:40",
+    "end": "2027-02-24 11:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-09 08:00",
+    "end": "2027-03-09 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-09 08:35",
+    "end": "2027-03-09 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-09 09:30",
+    "end": "2027-03-09 10:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-09 11:00",
+    "end": "2027-03-09 11:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-10 10:10",
+    "end": "2027-03-10 12:10",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-10 12:15",
+    "end": "2027-03-10 12:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-04-06 08:00",
+    "end": "2027-04-06 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-04-06 08:35",
+    "end": "2027-04-06 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-04-06 09:30",
+    "end": "2027-04-06 09:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-04-06 09:55",
+    "end": "2027-04-06 11:55",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-04-06 12:00",
+    "end": "2027-04-06 12:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-05-04 08:30",
+    "end": "2027-05-04 09:00",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-05-04 09:30",
+    "end": "2027-05-04 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-05-04 10:30",
+    "end": "2027-05-04 11:20",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-05-05 08:00",
+    "end": "2027-05-05 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-05-05 10:50",
+    "end": "2027-05-05 12:50",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-05-05 12:55",
+    "end": "2027-05-05 13:15",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-05-26 08:40",
+    "end": "2027-05-26 09:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-05-26 09:55",
+    "end": "2027-05-26 10:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-05-26 10:45",
+    "end": "2027-05-26 12:00",
+    "res": [
+     "NPS02",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-05-26 12:15",
+    "end": "2027-05-26 12:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-05-27 09:30",
+    "end": "2027-05-27 11:30",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-05-27 11:35",
+    "end": "2027-05-27 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-23 10:30",
+    "end": "2027-06-23 11:00",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-23 11:05",
+    "end": "2027-06-23 11:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-29 08:00",
+    "end": "2027-06-29 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-30 08:30",
+    "end": "2027-06-30 08:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-07-01 08:00",
+    "end": "2027-07-01 10:00",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-07-01 10:05",
+    "end": "2027-07-01 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-21 09:10",
+    "end": "2027-07-21 09:40",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-21 10:00",
+    "end": "2027-07-21 10:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-21 10:50",
+    "end": "2027-07-21 11:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-22 08:00",
+    "end": "2027-07-22 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-22 10:05",
+    "end": "2027-07-22 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-17 08:00",
+    "end": "2027-08-17 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-17 08:35",
+    "end": "2027-08-17 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-17 09:25",
+    "end": "2027-08-17 10:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-24 08:00",
+    "end": "2027-08-24 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A07",
+    "start": "2027-08-25 08:00",
+    "end": "2027-08-25 10:00",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P008",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-25 10:15",
+    "end": "2027-08-25 10:35",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P009": [
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-16 10:35",
+    "end": "2027-02-16 11:05",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-16 11:10",
+    "end": "2027-02-16 11:40",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-16 11:45",
+    "end": "2027-02-16 12:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-16 12:35",
+    "end": "2027-02-16 13:50",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-23 08:00",
+    "end": "2027-02-23 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-24 10:10",
+    "end": "2027-02-24 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-02-26 09:00",
+    "end": "2027-02-26 09:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-02-26 09:30",
+    "end": "2027-02-26 09:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-15 10:30",
+    "end": "2027-03-15 11:00",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-15 11:05",
+    "end": "2027-03-15 11:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-15 11:55",
+    "end": "2027-03-15 13:10",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-15 13:25",
+    "end": "2027-03-15 13:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-16 08:00",
+    "end": "2027-03-16 10:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-16 10:05",
+    "end": "2027-03-16 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-04-09 09:10",
+    "end": "2027-04-09 09:40",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-04-09 10:55",
+    "end": "2027-04-09 11:40",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-04-09 11:50",
+    "end": "2027-04-09 12:10",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-04-12 08:30",
+    "end": "2027-04-12 10:30",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-04-12 10:35",
+    "end": "2027-04-12 10:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-05-07 08:00",
+    "end": "2027-05-07 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-05-07 12:00",
+    "end": "2027-05-07 12:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-05-11 08:00",
+    "end": "2027-05-11 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-05-12 08:00",
+    "end": "2027-05-12 08:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-05-12 10:40",
+    "end": "2027-05-12 12:40",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-05-12 13:25",
+    "end": "2027-05-12 13:45",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-06-01 08:00",
+    "end": "2027-06-01 08:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-06-01 09:30",
+    "end": "2027-06-01 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-06-01 10:20",
+    "end": "2027-06-01 11:35",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-06-01 11:50",
+    "end": "2027-06-01 12:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-06-02 11:40",
+    "end": "2027-06-02 13:40",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-06-04 10:30",
+    "end": "2027-06-04 10:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-06-29 08:30",
+    "end": "2027-06-29 09:00",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-06-29 10:00",
+    "end": "2027-06-29 10:45",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-06-29 11:00",
+    "end": "2027-06-29 11:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-06-30 09:00",
+    "end": "2027-06-30 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-07-02 09:30",
+    "end": "2027-07-02 11:30",
+    "res": [
+     "INF02",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-07-02 12:00",
+    "end": "2027-07-02 12:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-27 08:00",
+    "end": "2027-07-27 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-27 09:30",
+    "end": "2027-07-27 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-27 10:25",
+    "end": "2027-07-27 10:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-27 10:50",
+    "end": "2027-07-27 12:50",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-27 12:55",
+    "end": "2027-07-27 13:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-23 08:00",
+    "end": "2027-08-23 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-23 08:35",
+    "end": "2027-08-23 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-23 09:25",
+    "end": "2027-08-23 10:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-24 09:00",
+    "end": "2027-08-24 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P009",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-24 10:05",
+    "end": "2027-08-24 10:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "P010": [
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-02-18 10:30",
+    "end": "2027-02-18 11:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-02-18 11:05",
+    "end": "2027-02-18 11:35",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-02-18 11:40",
+    "end": "2027-02-18 12:25",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-02-19 08:00",
+    "end": "2027-02-19 09:15",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-02-23 09:00",
+    "end": "2027-02-23 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A06",
+    "start": "2027-02-26 10:10",
+    "end": "2027-02-26 12:10",
+    "res": [
+     "PET01",
+     "PET_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-03-01 08:00",
+    "end": "2027-03-01 08:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-03-01 08:30",
+    "end": "2027-03-01 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A03",
+    "start": "2027-03-16 08:00",
+    "end": "2027-03-16 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A02",
+    "start": "2027-03-16 08:35",
+    "end": "2027-03-16 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A04",
+    "start": "2027-03-16 10:00",
+    "end": "2027-03-16 11:15",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A08",
+    "start": "2027-03-16 11:30",
+    "end": "2027-03-16 11:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A09",
+    "start": "2027-03-18 09:00",
+    "end": "2027-03-18 11:00",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "B",
+    "act": "A10",
+    "start": "2027-03-18 11:05",
+    "end": "2027-03-18 11:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W4",
+    "act": "A03",
+    "start": "2027-04-12 08:40",
+    "end": "2027-04-12 09:10",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W4",
+    "act": "A02",
+    "start": "2027-04-12 09:30",
+    "end": "2027-04-12 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W4",
+    "act": "A08",
+    "start": "2027-04-12 10:20",
+    "end": "2027-04-12 10:40",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W4",
+    "act": "A09",
+    "start": "2027-04-12 10:45",
+    "end": "2027-04-12 12:45",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W4",
+    "act": "A10",
+    "start": "2027-04-12 12:50",
+    "end": "2027-04-12 13:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A03",
+    "start": "2027-05-10 08:00",
+    "end": "2027-05-10 08:30",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A02",
+    "start": "2027-05-10 09:00",
+    "end": "2027-05-10 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A05",
+    "start": "2027-05-11 09:00",
+    "end": "2027-05-11 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A08",
+    "start": "2027-05-13 08:30",
+    "end": "2027-05-13 08:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A09",
+    "start": "2027-05-13 09:30",
+    "end": "2027-05-13 11:30",
+    "res": [
+     "INF02",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W8",
+    "act": "A10",
+    "start": "2027-05-13 11:35",
+    "end": "2027-05-13 11:55",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A03",
+    "start": "2027-06-03 08:00",
+    "end": "2027-06-03 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A02",
+    "start": "2027-06-03 09:00",
+    "end": "2027-06-03 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A04",
+    "start": "2027-06-03 09:50",
+    "end": "2027-06-03 11:05",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A08",
+    "start": "2027-06-03 11:20",
+    "end": "2027-06-03 11:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A09",
+    "start": "2027-06-04 08:00",
+    "end": "2027-06-04 10:00",
+    "res": [
+     "INF02",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W12",
+    "act": "A10",
+    "start": "2027-06-04 11:00",
+    "end": "2027-06-04 11:20",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A03",
+    "start": "2027-07-01 08:00",
+    "end": "2027-07-01 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A02",
+    "start": "2027-07-01 08:35",
+    "end": "2027-07-01 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A05",
+    "start": "2027-07-01 09:35",
+    "end": "2027-07-01 10:25",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A08",
+    "start": "2027-07-02 09:30",
+    "end": "2027-07-02 09:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A09",
+    "start": "2027-07-02 11:40",
+    "end": "2027-07-02 13:40",
+    "res": [
+     "INF01",
+     "CAD02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W16",
+    "act": "A10",
+    "start": "2027-07-02 13:45",
+    "end": "2027-07-02 14:05",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W20",
+    "act": "A03",
+    "start": "2027-07-29 08:00",
+    "end": "2027-07-29 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W20",
+    "act": "A02",
+    "start": "2027-07-29 09:00",
+    "end": "2027-07-29 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W20",
+    "act": "A08",
+    "start": "2027-07-29 09:50",
+    "end": "2027-07-29 10:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W20",
+    "act": "A09",
+    "start": "2027-07-29 10:15",
+    "end": "2027-07-29 12:15",
+    "res": [
+     "INF01",
+     "CAD01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W20",
+    "act": "A10",
+    "start": "2027-07-29 12:20",
+    "end": "2027-07-29 12:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W24",
+    "act": "A03",
+    "start": "2027-08-23 08:40",
+    "end": "2027-08-23 09:10",
+    "res": [
+     "INF01",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W24",
+    "act": "A02",
+    "start": "2027-08-23 09:30",
+    "end": "2027-08-23 10:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W24",
+    "act": "A04",
+    "start": "2027-08-23 10:50",
+    "end": "2027-08-23 12:05",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W24",
+    "act": "A05",
+    "start": "2027-08-24 10:00",
+    "end": "2027-08-24 10:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "P010",
+    "visit": "W24",
+    "act": "A10",
+    "start": "2027-08-24 11:05",
+    "end": "2027-08-24 11:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "Q001": [
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-03-24 08:00",
+    "end": "2027-03-24 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-03-24 09:00",
+    "end": "2027-03-24 09:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-03-24 09:35",
+    "end": "2027-03-24 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-03-24 10:30",
+    "end": "2027-03-24 11:45",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-03-25 08:00",
+    "end": "2027-03-25 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-03-30 11:50",
+    "end": "2027-03-30 12:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-03-30 12:55",
+    "end": "2027-03-30 13:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "V0",
+    "act": "A03",
+    "start": "2027-04-14 11:10",
+    "end": "2027-04-14 11:40",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "V0",
+    "act": "A02",
+    "start": "2027-04-14 11:45",
+    "end": "2027-04-14 12:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "V0",
+    "act": "A10",
+    "start": "2027-04-14 12:35",
+    "end": "2027-04-14 12:55",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M3",
+    "act": "A03",
+    "start": "2027-07-07 13:20",
+    "end": "2027-07-07 13:50",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M3",
+    "act": "A02",
+    "start": "2027-07-08 08:00",
+    "end": "2027-07-08 08:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M3",
+    "act": "A04",
+    "start": "2027-07-08 08:50",
+    "end": "2027-07-08 10:05",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M3",
+    "act": "A10",
+    "start": "2027-07-08 10:20",
+    "end": "2027-07-08 10:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M6",
+    "act": "A03",
+    "start": "2027-09-29 08:00",
+    "end": "2027-09-29 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M6",
+    "act": "A02",
+    "start": "2027-09-29 09:00",
+    "end": "2027-09-29 09:45",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M6",
+    "act": "A04",
+    "start": "2027-09-29 09:50",
+    "end": "2027-09-29 11:05",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M6",
+    "act": "A05",
+    "start": "2027-09-30 08:00",
+    "end": "2027-09-30 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q001",
+    "visit": "M6",
+    "act": "A10",
+    "start": "2027-09-30 09:05",
+    "end": "2027-09-30 09:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "Q002": [
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-03-31 09:00",
+    "end": "2027-03-31 09:30",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-03-31 12:40",
+    "end": "2027-03-31 13:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-03-31 13:15",
+    "end": "2027-03-31 14:00",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-04-01 09:00",
+    "end": "2027-04-01 10:15",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-04-01 10:30",
+    "end": "2027-04-01 11:20",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-04-05 09:30",
+    "end": "2027-04-05 09:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-04-05 09:55",
+    "end": "2027-04-05 10:15",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "V0",
+    "act": "A03",
+    "start": "2027-04-20 09:30",
+    "end": "2027-04-20 10:00",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "V0",
+    "act": "A02",
+    "start": "2027-04-20 10:05",
+    "end": "2027-04-20 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "V0",
+    "act": "A10",
+    "start": "2027-04-20 11:00",
+    "end": "2027-04-20 11:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M3",
+    "act": "A03",
+    "start": "2027-07-13 09:00",
+    "end": "2027-07-13 09:30",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M3",
+    "act": "A02",
+    "start": "2027-07-13 11:00",
+    "end": "2027-07-13 11:45",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M3",
+    "act": "A04",
+    "start": "2027-07-14 09:00",
+    "end": "2027-07-14 10:15",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M3",
+    "act": "A10",
+    "start": "2027-07-14 10:30",
+    "end": "2027-07-14 10:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M6",
+    "act": "A03",
+    "start": "2027-10-05 09:00",
+    "end": "2027-10-05 09:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M6",
+    "act": "A02",
+    "start": "2027-10-05 09:35",
+    "end": "2027-10-05 10:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M6",
+    "act": "A04",
+    "start": "2027-10-05 10:25",
+    "end": "2027-10-05 11:40",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M6",
+    "act": "A05",
+    "start": "2027-10-05 11:55",
+    "end": "2027-10-05 12:45",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q002",
+    "visit": "M6",
+    "act": "A10",
+    "start": "2027-10-05 13:00",
+    "end": "2027-10-05 13:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "Q003": [
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-04-07 08:00",
+    "end": "2027-04-07 08:30",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-04-07 08:35",
+    "end": "2027-04-07 09:05",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-04-07 09:10",
+    "end": "2027-04-07 09:55",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-04-07 10:00",
+    "end": "2027-04-07 11:15",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-04-08 08:00",
+    "end": "2027-04-08 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-04-09 12:20",
+    "end": "2027-04-09 12:40",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-04-13 08:00",
+    "end": "2027-04-13 08:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "V0",
+    "act": "A03",
+    "start": "2027-04-28 10:40",
+    "end": "2027-04-28 11:10",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "V0",
+    "act": "A02",
+    "start": "2027-04-28 11:15",
+    "end": "2027-04-28 12:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "V0",
+    "act": "A10",
+    "start": "2027-04-28 12:05",
+    "end": "2027-04-28 12:25",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M3",
+    "act": "A03",
+    "start": "2027-07-22 08:00",
+    "end": "2027-07-22 08:30",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M3",
+    "act": "A02",
+    "start": "2027-07-22 08:35",
+    "end": "2027-07-22 09:20",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M3",
+    "act": "A04",
+    "start": "2027-07-22 09:25",
+    "end": "2027-07-22 10:40",
+    "res": [
+     "NPS02",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M3",
+    "act": "A10",
+    "start": "2027-07-22 10:55",
+    "end": "2027-07-22 11:15",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M6",
+    "act": "A03",
+    "start": "2027-10-13 08:30",
+    "end": "2027-10-13 09:00",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M6",
+    "act": "A02",
+    "start": "2027-10-13 09:05",
+    "end": "2027-10-13 09:50",
+    "res": [
+     "NEU02",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M6",
+    "act": "A04",
+    "start": "2027-10-13 09:55",
+    "end": "2027-10-13 11:10",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M6",
+    "act": "A05",
+    "start": "2027-10-14 08:00",
+    "end": "2027-10-14 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q003",
+    "visit": "M6",
+    "act": "A10",
+    "start": "2027-10-14 09:30",
+    "end": "2027-10-14 09:50",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ],
+  "Q004": [
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A01",
+    "start": "2027-04-13 09:30",
+    "end": "2027-04-13 10:00",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A03",
+    "start": "2027-04-13 10:05",
+    "end": "2027-04-13 10:35",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A02",
+    "start": "2027-04-13 10:40",
+    "end": "2027-04-13 11:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A04",
+    "start": "2027-04-13 11:30",
+    "end": "2027-04-13 12:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A05",
+    "start": "2027-04-15 09:00",
+    "end": "2027-04-15 09:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A08",
+    "start": "2027-04-16 09:30",
+    "end": "2027-04-16 09:50",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "S",
+    "act": "A10",
+    "start": "2027-04-16 10:00",
+    "end": "2027-04-16 10:20",
+    "res": [
+     "NEU02",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "V0",
+    "act": "A03",
+    "start": "2027-05-04 08:40",
+    "end": "2027-05-04 09:10",
+    "res": [
+     "INF02",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "V0",
+    "act": "A02",
+    "start": "2027-05-04 11:25",
+    "end": "2027-05-04 12:10",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "V0",
+    "act": "A10",
+    "start": "2027-05-04 13:30",
+    "end": "2027-05-04 13:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M3",
+    "act": "A03",
+    "start": "2027-07-27 08:40",
+    "end": "2027-07-27 09:10",
+    "res": [
+     "INF02",
+     "BOX02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M3",
+    "act": "A02",
+    "start": "2027-07-27 10:55",
+    "end": "2027-07-27 11:40",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M3",
+    "act": "A04",
+    "start": "2027-07-28 08:00",
+    "end": "2027-07-28 09:15",
+    "res": [
+     "NPS02",
+     "NPSALA02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M3",
+    "act": "A10",
+    "start": "2027-07-28 09:30",
+    "end": "2027-07-28 09:50",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M6",
+    "act": "A03",
+    "start": "2027-10-19 08:00",
+    "end": "2027-10-19 08:30",
+    "res": [
+     "INF01",
+     "BOX01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M6",
+    "act": "A02",
+    "start": "2027-10-19 08:35",
+    "end": "2027-10-19 09:20",
+    "res": [
+     "NEU01",
+     "CON02"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M6",
+    "act": "A04",
+    "start": "2027-10-19 10:30",
+    "end": "2027-10-19 11:45",
+    "res": [
+     "NPS01",
+     "NPSALA01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M6",
+    "act": "A05",
+    "start": "2027-10-21 08:00",
+    "end": "2027-10-21 08:50",
+    "res": [
+     "RM01",
+     "RM_SALA"
+    ],
+    "confirmed": false,
+    "appt": ""
+   },
+   {
+    "pid": "Q004",
+    "visit": "M6",
+    "act": "A10",
+    "start": "2027-10-21 09:05",
+    "end": "2027-10-21 09:25",
+    "res": [
+     "NEU01",
+     "CON01"
+    ],
+    "confirmed": false,
+    "appt": ""
+   }
+  ]
+ },
+ "fails": {}
+}
