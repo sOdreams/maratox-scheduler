@@ -13,6 +13,17 @@ cd neuro_ruta
 
 Sin servidor también funciona: abre `out/app.html` con doble clic. Lo único que no estará disponible es crear imprevistos nuevos en vivo.
 
+Para enseñar el recorrido completo, abre **Imprevistos → E03**. Compara 9 citas
+modificadas y 4 días adicionales con 51 cambios y 1 día menos. Elige una opción,
+pulsa **Validar y actualizar agenda** y abre **Ver agenda actualizada**.
+El cambio queda guardado en el navegador y se refleja en las vistas, la citación
+y la exportación de calendario. `?reset` vuelve a la agenda inicial.
+
+El simulador de capacidad y las alternativas precalculadas parten de la agenda
+inicial. Si dos propuestas afectan a la misma persona, solapan un recurso o
+contradicen un bloqueo aprobado, la demo avisa a coordinación antes de aplicar
+la segunda. El selector de roles simula la experiencia de cada perfil.
+
 ## Qué hay
 
 | Pieza | Qué hace |
@@ -22,19 +33,25 @@ Sin servidor también funciona: abre `out/app.html` con doble clic. Lo único qu
 | `engine.py` | Modelo CP-SAT por participante: D0 variable, ventanas, SoA, precedencias, informes, recursos con margen dentro de FREE, descansos y traslados, máximo diario y orden de visitas. Las reglas salen de `protocol.json`. Incluye el diagnóstico de inviabilidad (R11). |
 | `run.py` | Plan base y mejora conjunta por rondas. Verificador independiente de R01–R12. Escenarios E01–E06 con dos alternativas: «mover lo mínimo» y «menos días en el hospital». |
 | `extras.py` | Alternativas para el asistente del paciente y simulador de capacidad con el PET actual o abriéndolo también los lunes. |
-| `build.py` | Mete los datos en la web (`out/app.html`) y en la presentación (`../presentacion/index.html`). |
+| `build.py` | Reconstruye y verifica las propuestas guardadas antes de generar la web y la presentación. |
 | `serve.py` | Servidor local, solo en 127.0.0.1. Sirve la web y la presentación, y recalcula imprevistos nuevos en vivo. |
 | `app.html` | Web de un solo archivo con seis vistas: coordinación, participantes, salas y equipos, imprevistos, capacidad y asistente del paciente. Tiene roles: coordinación, responsable de sección, profesional y participante. |
 | `test_neuro.py` | Tests: protocolo leído de los datos, verificador, diagnóstico de E05 y E06, y segundo estudio. |
 
 ## Regenerar todo
 
-Tarda unos 30 minutos de cálculo.
+Para regenerar la web y la presentación con los resultados incluidos:
+
+```bash
+.venv/bin/python neuro_ruta/build.py
+.venv/bin/python -m pytest -q tests neuro_ruta/test_neuro.py
+```
+
+Para volver a calcular agendas y simulaciones desde los CSV (unos 30 minutos):
 
 ```bash
 cd neuro_ruta
 ../.venv/bin/python run.py 10 && ../.venv/bin/python extras.py 5 && ../.venv/bin/python build.py
-../.venv/bin/python -m pytest -q test_neuro.py
 ```
 
 ## Añadir un estudio

@@ -19,7 +19,8 @@ H = Path(__file__).parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 D = e.load()
 BASE = load_plan()
-DATE, TIME = re.compile(r"^2027-\d\d-\d\d$"), re.compile(r"^\d\d:\d\d$")
+DATE = re.compile(r"2027-\d{2}-\d{2}")
+TIME = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
 FILES = {"/": H / "out" / "app.html", "/index.html": H / "out" / "app.html",
          "/slides": H.parent / "presentacion" / "index.html"}
 counter = [0]
@@ -27,15 +28,17 @@ counter = [0]
 
 def build(b):
     """Traduce el formulario de la web a un escenario como los de incidencies.csv (validando todo)."""
+    if not isinstance(b, dict):
+        raise ValueError("se espera un objeto con los datos del imprevisto")
     typ, tgt = b.get("type"), str(b.get("target", ""))
     counter[0] += 1
     inc = dict(scenario_id=f"N{counter[0]}", type=typ, target_id=tgt, data_o_periode="", inici="", fi="",
                reference="", trigger_at="2027-01-31T08:00", accio="")
     if typ == "BLOCK_RESOURCE":
-        if tgt not in D.free or not DATE.match(b.get("date", "")):
+        if tgt not in D.free or not DATE.fullmatch(str(b.get("date", ""))):
             raise ValueError("recurso o fecha no válidos")
         s, f = b.get("start", "08:00"), b.get("end", "14:00")
-        if not (TIME.match(s) and TIME.match(f) and s < f):
+        if not (TIME.fullmatch(str(s)) and TIME.fullmatch(str(f)) and s < f):
             raise ValueError("horas no válidas")
         day = dt.date.fromisoformat(b["date"])
         prev = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(18, 0))
@@ -43,13 +46,17 @@ def build(b):
                    trigger_at=max(prev, dt.datetime(2027, 1, 31)).strftime("%Y-%m-%dT%H:%M"),
                    accio=f"{tgt} no disponible el {b['date']} de {s} a {f}")
     elif typ == "PARTICIPANT_UNAVAILABLE":
-        if tgt not in BASE or not DATE.match(b.get("date", "")):
+        if tgt not in BASE or not DATE.fullmatch(str(b.get("date", ""))):
             raise ValueError("participante o fecha no válidos")
+        dt.date.fromisoformat(b["date"])
         inc.update(data_o_periode=b["date"], accio=f"{tgt} no puede venir el {b['date']}")
     elif typ == "RESULT_DELAY":
         act, visit, days = b.get("act", "A05"), b.get("visit", "S"), int(b.get("days", 3))
         if tgt not in BASE or act not in D.acts or not 1 <= days <= 14:
             raise ValueError("datos no válidos")
+        reports = e.proto(D, tgt)["cfg"].get("informes_abans", {}).get(visit, {})
+        if act not in reports.get("requereix", ()):
+            raise ValueError("ese informe no es un requisito de la visita indicada")
         inc.update(reference=act, visit=visit, dies=days,
                    accio=f"El informe de {act} de {tgt} ({visit}) se retrasa {days} días")
     else:
@@ -84,12 +91,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "prohibido"})
         if not self.headers.get("Content-Type", "").startswith("application/json"):
             return self._send(415, {"error": "se espera JSON"})
-        n = int(self.headers.get("Content-Length", 0))
-        if n > 10_000:
-            return self._send(413, {"error": "demasiado grande"})
         try:
+            n = int(self.headers.get("Content-Length", 0))
+            if n < 1:
+                raise ValueError("falta el contenido de la solicitud")
+            if n > 10_000:
+                return self._send(413, {"error": "demasiado grande"})
             inc = build(json.loads(self.rfile.read(n)))
-        except (ValueError, json.JSONDecodeError) as ex:
+        except (ValueError, TypeError) as ex:
             return self._send(400, {"error": str(ex)})
         print(f"→ {inc['accio']}", flush=True)
         res = run.run_incident(D, BASE, inc, time_limit=6)

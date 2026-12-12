@@ -4,33 +4,55 @@ from collections import defaultdict
 from pathlib import Path
 
 import engine as e
+import extras
+import run
 
 H = Path(__file__).parent
 OUT = H / "out"
-data = json.loads((OUT / "plan.json").read_text())
-ex = OUT / "extras.json"
-data["extras"] = json.loads(ex.read_text()) if ex.exists() else None
-days = {b["start"][:10] for bs in data["plan"].values() for b in bs}
-cal = defaultdict(lambda: defaultdict(list))
-free_month = defaultdict(lambda: defaultdict(float))
-for r in e.rd("calendaris_2027.csv"):
-    s, t = e.hm(r["inici"]), e.hm(r["fi"])
-    if r["status"] == "FREE" and r["resource_id"] in ("PET01", "RM01"):
-        free_month[r["resource_id"]][r["data"][:7]] += (t - s) / 60
-    if r["data"] in days:
-        cal[r["data"]][r["resource_id"]].append([s, t, r["status"][0]])
-data["cal"] = cal
-data["free_month"] = free_month
-data["resnames"] = {r["resource_id"]: r["nom"] for r in e.rd("recursos.csv")}
-html = (H / "app.html").read_text().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
-(OUT / "app.html").write_text(html)
-print(f"→ out/app.html ({len(html) // 1024} KB)")
+
+
+def verify_presets(D, data):
+    """Vuelve a verificar las alternativas precalculadas antes de empaquetar la web."""
+    plan = extras.load_plan(data)
+    data["violations"] = run.verify(D, plan)
+    for sid, study in data["studies"].items():
+        anchor = D.studies[sid]["cfg"]["d0"]
+        study["d0"] = dict(visit=anchor["visita"], act=anchor["activitat"])
+    definitions = {inc["scenario_id"]: inc for inc in D.incidents}
+    for r in data["incidents"]:
+        context = run.incident_context(D, plan, definitions[r["id"]])
+        r["blocked"] = [(res, e.fmt(s), e.fmt(en)) for res, s, en in context.blocked]
+        r["affected"] = sorted(context.affected)
+        for option in r["options"]:
+            if r["infeasible"]:
+                option["ok"] = False
+                continue
+            proposed = run.apply_saved_changes(D, plan, option["changes"])
+            option["changes"] = run.plan_changes(plan, proposed)
+            option["moved"] = sorted({c["pid"] for c in option["changes"]})
+            option["violations"] = run.verify_incident(D, plan, proposed, context)
+            option["ok"] = not option["violations"]
+            metrics = run.metrics(D, proposed)
+            option["wait_delta"] = round(metrics["wait_hours"] - data["metrics"]["wait_hours"], 1)
+        first = r["options"][0]
+        r.update(ok=first["ok"], changes=first["changes"], moved=first["moved"], violations=first["violations"])
+    for pid, available in (data["extras"] or {}).get("alternatives", {}).items():
+        for day, option in available.items():
+            if not option["ok"]:
+                continue
+            changes = [dict(c, pid=pid) for c in option["changes"]]
+            proposed = run.apply_saved_changes(D, plan, changes)
+            context = run.incident_context(D, plan, extras.unavailable(pid, day))
+            violations = run.verify_incident(D, plan, proposed, context)
+            if violations:
+                available[day] = dict(ok=False, cause="; ".join(violations))
+            else:
+                option["changes"] = run.plan_changes(plan, proposed)
 
 
 # ---------------------------------------------------------------- presentación (cifras reales)
-def summary():
+def summary(D, data):
     import math
-    D = e.load()
     m = data["metrics"]
     p2 = [p for p in D.parts if D.parts[p].get("study_id") == "NEURO-RUTA-02"]
     pid, lo = "P002", None
@@ -47,19 +69,50 @@ def summary():
     incs = []
     for r in data["incidents"]:
         opts = r.get("options") or [dict(changes=r["changes"], moved=r["moved"], days_delta=0)]
-        incs.append(dict(id=r["id"], ok=r["ok"], cause=(r["infeasible"][0]["cause"] if r["infeasible"] else ""),
+        cause = r["infeasible"][0]["cause"] if r["infeasible"] else (r["violations"] or [""])[0]
+        incs.append(dict(id=r["id"], ok=any(o["ok"] for o in opts), cause=cause,
                          options=[dict(changes=len(o["changes"]), moved=len(o["moved"]), days=o.get("days_delta", 0))
-                                  for o in opts]))
+                                  for o in opts if o["ok"]]))
     cap = {k: [x["ok"] for x in v["rows"]] for k, v in (data["extras"] or {}).get("capacity", {}).items()}
     return dict(visits=8, acts_pp=round(sum(len(e.required(D, p)) for p in p2) / len(p2)), space=round(space),
                 violations=len(data["violations"]), sched=m["participants"], npart=len(D.parts),
                 nstudies=len(D.studies), activities=m["activities"],
-                avg_days=round(sum(len({x["start"][:10] for x in data["plan"][p]}) for p in p2) / len(p2), 1),
+                avg_days=round(sum(len({x["start"][:10] for x in data["plan"].get(p, [])}) for p in p2) / len(p2), 1),
+                wait_before=data["metrics_before"]["wait_hours"], wait_after=m["wait_hours"],
+                wait_saved=round(data["metrics_before"]["wait_hours"] - m["wait_hours"], 1),
                 funnel=[len(rm), len(rm2), len(rm3), 1], incidents=incs, capacity=cap)
 
 
-P = H.parent / "presentacion"
-if (P / "template.html").exists():
-    (P / "index.html").write_text((P / "template.html").read_text().replace(
-        "/*__SUM__*/null", json.dumps(summary(), ensure_ascii=False)))
-    print("→ presentacion/index.html")
+def embed(template, placeholder, data):
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return template.read_text().replace(placeholder, payload)
+
+
+def main():
+    D = e.load()
+    data = json.loads((OUT / "plan.json").read_text())
+    ex = OUT / "extras.json"
+    data["extras"] = json.loads(ex.read_text()) if ex.exists() else None
+    verify_presets(D, data)
+    cal = defaultdict(lambda: defaultdict(list))
+    free_month = defaultdict(lambda: defaultdict(float))
+    for r in e.rd("calendaris_2027.csv"):
+        s, t = e.hm(r["inici"]), e.hm(r["fi"])
+        if r["status"] == "FREE" and r["resource_id"] in ("PET01", "RM01"):
+            free_month[r["resource_id"]][r["data"][:7]] += (t - s) / 60
+        cal[r["data"]][r["resource_id"]].append([s, t, r["status"][0]])
+    data["cal"] = cal
+    data["free_month"] = free_month
+    data["resnames"] = {r["resource_id"]: r["nom"] for r in e.rd("recursos.csv")}
+    html = embed(H / "app.html", "/*__DATA__*/null", data)
+    (OUT / "app.html").write_text(html)
+    print(f"→ out/app.html ({len(html) // 1024} KB)")
+
+    P = H.parent / "presentacion"
+    if (P / "template.html").exists():
+        (P / "index.html").write_text(embed(P / "template.html", "/*__SUM__*/null", summary(D, data)))
+        print("→ presentacion/index.html")
+
+
+if __name__ == "__main__":
+    main()

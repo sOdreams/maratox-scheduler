@@ -210,7 +210,7 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     """Planifica todas las visitas de un participante sobre `free` (ya sin lo ocupado por otros).
 
     fixed: reservas que no se pueden mover (completadas o confirmadas).
-    previous: {(visit, act): start} para penalizar cambios (replanificación estable, R10).
+    previous: {(visit, act): (start, recursos)} para penalizar cambios (R10).
     Devuelve (bookings, info) o (None, causa).
     """
     p = D.parts[pid]
@@ -231,6 +231,7 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     on_day = defaultdict(list)       # d -> [(lit, dur)]
     vwin = {v: (lo, hi) for v, lo, hi in VIS}
     for v, a in req:
+        key = v, a
         dur = D.acts[a]["dur"]
         if (v, a) in fixed_by:
             b = fixed_by[(v, a)]
@@ -241,6 +242,8 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
             m.Add(D0 >= d - vwin[v][1]); m.Add(D0 <= d - vwin[v][0])
             CANDS[v, a] = [(None, d, b.res)]
             on_day[d].append((1, dur))
+            for r in b.res:
+                res_iv[r].append(m.NewFixedSizeIntervalVar(b.start, dur + MARGIN, ""))
             continue
         cs = candidates(D, free, pid, v, a, d0lo + vwin[v][0], d0hi + vwin[v][1], ctx)
         if not cs:
@@ -248,12 +251,22 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
             return None, (f"{a} ({D.acts[a]['name']}) de la visita {v}: no hay ninguna franja libre de "
                           f"{g} compatible con la disponibilidad de {pid} dentro de la ventana "
                           f"{fmt((d0lo + vwin[v][0]) * DAY)[:10]} – {fmt((d0hi + vwin[v][1]) * DAY)[:10]}")
-        st = m.NewIntVar(min(c[2] for c in cs), max(c[3] for c in cs), f"s{v}{a}")
+        lo_start, hi_start = min(c[2] for c in cs), max(c[3] for c in cs)
+        st = m.NewIntVar(lo_start, hi_start, f"s{v}{a}")
         S[v, a], E[v, a] = st, st + dur
+        preferred_start, preferred_resources = (previous or {}).get(key, (None, ()))
+        preferred_start = (hint or {}).get(key, preferred_start)
+        if preferred_start is not None and lo_start <= preferred_start <= hi_start:
+            m.AddHint(st, preferred_start)
+        candidate_hint = next((i for i, (_, rs, lo, hi) in enumerate(cs)
+                               if rs == preferred_resources and preferred_start is not None
+                               and lo <= preferred_start <= hi), None)
         lits = []
-        for d, rs, lo, hi in cs:
+        for i, (d, rs, lo, hi) in enumerate(cs):
             x = m.NewBoolVar("")
             lits.append(x)
+            if candidate_hint is not None:
+                m.AddHint(x, int(i == candidate_hint))
             m.Add(st >= lo).OnlyEnforceIf(x); m.Add(st <= hi).OnlyEnforceIf(x)
             m.Add(D0 >= d - vwin[v][1]).OnlyEnforceIf(x); m.Add(D0 <= d - vwin[v][0]).OnlyEnforceIf(x)
             for r in rs:
@@ -266,9 +279,6 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
         m.AddNoOverlap(ivs)
 
     # precedencias dentro de la visita (R01, R03, R04, R05, R06) y gap R08
-    def rs_of(k):  # recursos posibles (para el edificio basta el grupo)
-        return D.acts[k[1]]["groups"]
-
     def bgap(a, b):
         ga, gb = D.acts[a]["groups"], D.acts[b]["groups"]
         ba = "B" if set(ga) & BUILDING_B_GROUPS else "A"
@@ -351,11 +361,6 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
                 changes.append(c)
                 reswap += [x for x, d, rs in CANDS[k] if tuple(rs) != tuple(ores)]
     m.Minimize(4000 * sum(present) + 600 * dev + sum(span) + 20000 * sum(changes) + 200 * sum(reswap))
-    hints = {k: o for k, (o, _) in (previous or {}).items()}
-    hints.update(hint or {})
-    for k, old in hints.items():   # pista: el plan anterior
-        if k in S and k not in fixed_by:
-            m.AddHint(S[k], old)
     sol = cp_model.CpSolver()
     sol.parameters.max_time_in_seconds = time_limit
     sol.parameters.num_workers = 8

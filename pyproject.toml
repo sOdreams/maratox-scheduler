@@ -27,4 +27,4 @@ where = ["src"]
 maratox = ["static/*.html"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "neuro_ruta"]
