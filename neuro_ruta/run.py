@@ -7,6 +7,7 @@ import html
 import json
 import sys
 from collections import defaultdict
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import engine as e
@@ -16,54 +17,75 @@ OUT = Path(__file__).parent / "out"
 
 
 # ------------------------------------------------------ verificador
-def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
+def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since=None):
     """Comprobación independiente del solver. Devuelve lista de violaciones (texto)."""
-    free0 = free0 or D.free
-    avail = avail or D.avail
+    free0 = D.free if free0 is None else free0
+    avail = D.avail if avail is None else avail
     report_extra = report_extra or {}
     errs = []
     use = defaultdict(list)
+    confirmed = {b.appt: b for bs in e.initial_fixed(D).values() for b in bs}
     for pid, bs in plan.items():
+        if pid not in D.parts:
+            errs.append(f"{pid}: participante desconocido")
+            continue
         p = D.parts[pid]
         by = {(b.visit, b.act): b for b in bs}
+        if len(by) != len(bs):
+            errs.append(f"{pid}: hay actividades duplicadas")
         req = set(e.required(D, pid))
         if set(by) != req:
             errs.append(f"{pid}: faltan {sorted(req - set(by))} / sobran {sorted(set(by) - req)}")
         SD = e.proto(D, pid)
         cfg = SD["cfg"]
         d0v, d0a = cfg["d0"]["visita"], cfg["d0"]["activitat"]
-        d0 = by[(d0v, d0a)].start // DAY
-        if not dnum(p["d0_min"]) <= d0 <= dnum(p["d0_max"]):
+        anchor = by.get((d0v, d0a))
+        d0 = anchor.start // DAY if anchor else None
+        if d0 is None:
+            errs.append(f"{pid}: falta la actividad que fija D0 (R02)")
+        elif not dnum(p["d0_min"]) <= d0 <= dnum(p["d0_max"]):
             errs.append(f"{pid}: D0 fuera de rango (R02)")
         win = {v: (lo, hi) for v, lo, hi in SD["visits"]}
         for b in bs:
+            if b.pid != pid:
+                errs.append(f"{pid} {b.visit}/{b.act}: la cita pertenece a {b.pid}")
+            if (b.visit, b.act) not in req:
+                continue
             d = b.start // DAY
             lo, hi = win[b.visit]
-            if not d0 + lo <= d <= d0 + hi:
+            active = since is None or b.end > since
+            if d0 is not None and not d0 + lo <= d <= d0 + hi:
                 errs.append(f"{pid} {b.visit}/{b.act}: fuera de ventana (R02)")
             if b.end - b.start != D.acts[b.act]["dur"]:
                 errs.append(f"{pid} {b.act}: duración incorrecta")
             if b.start < e.START and not b.appt:
                 errs.append(f"{pid} {b.act}: antes del punto de partida")
             w = e.ddate(d).isoweekday()
-            av = avail.get(pid, D.avail[pid]).get(w)
+            calendar = avail if active else D.avail
+            av = calendar.get(pid, D.avail[pid]).get(w)
             if not av or not (d * DAY + av[0] <= b.start and b.end <= d * DAY + av[1]):
                 errs.append(f"{pid} {b.visit}/{b.act} {fmt(b.start)}: fuera de disponibilidad (R09)")
             if d in D.closed:
                 errs.append(f"{pid} {b.act}: día de cierre")
-            for g, r in zip(D.acts[b.act]["groups"], b.res):
+            groups = D.acts[b.act]["groups"]
+            if len(groups) != len(b.res) or len(set(b.res)) != len(b.res):
+                errs.append(f"{pid} {b.visit}/{b.act}: número de recursos incorrecto (R07)")
+            is_confirmed = bool(b.appt and confirmed.get(b.appt) == b)
+            if b.fixed != bool(b.appt) or (b.appt and not is_confirmed):
+                errs.append(f"{pid} {b.visit}/{b.act}: la reserva confirmada no coincide con el calendario (R10)")
+            for g, r in zip(groups, b.res):
                 if r not in D.groups[g]:
                     errs.append(f"{pid} {b.act}: recurso {r} no es del grupo {g}")
-                use[r].append((b.start, b.end + MARGIN, f"{pid}/{b.visit}/{b.act}", b.appt))
-                if not b.appt and not any(s <= b.start and b.end + MARGIN <= en
-                                          for s, en in free0[r].get(d, [])):
+                use[r].append((b.start, b.end + MARGIN, f"{pid}/{b.visit}/{b.act}"))
+                if not is_confirmed and not any(s <= b.start and b.end + MARGIN <= en
+                                               for s, en in free0.get(r, {}).get(d, [])):
                     errs.append(f"{pid} {b.visit}/{b.act} {fmt(b.start)}: {r} no está FREE (R07)")
                 for (rr, s, en) in blocked:
-                    if rr == r and b.start < en and s < b.end + MARGIN:
+                    if active and rr == r and b.start < en and s < b.end + MARGIN:
                         errs.append(f"{pid} {b.act}: usa {r} bloqueado")
         # precedencias
         for v, *_ in SD["visits"]:
-            va = {a: by[(v, a)] for (vv, a) in by if vv == v}
+            va = {a: b for (vv, a), b in by.items() if vv == v and (v, a) in req}
             if not va:
                 continue
             def before(x, y):
@@ -85,17 +107,15 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
             for x, y in cfg.get("dies_diferents", []):
                 if x in va and y in va and va[x].start // DAY == va[y].start // DAY:
                     errs.append(f"{pid}: {x} y {y} el mismo día (R06)")
-            if v == d0v and va[d0a].start // DAY != d0:
-                errs.append(f"{pid}: {d0a} de {v} no es D0")
         # R12, solapes del participante con gap R08, máximo diario
         vorder = [v for v, *_ in SD["visits"]]
-        bs_sorted = sorted(bs, key=lambda b: b.start)
+        bs_sorted = sorted((b for b in bs if (b.visit, b.act) in req), key=lambda b: b.start)
         for x, y in zip(bs_sorted, bs_sorted[1:]):
             if vorder.index(y.visit) < vorder.index(x.visit):
                 errs.append(f"{pid}: visitas fuera de orden (R12)")
             if x.start // DAY == y.start // DAY:
-                bx = "B" if any(D.building[r] == "B" for r in x.res) else "A"
-                byy = "B" if any(D.building[r] == "B" for r in y.res) else "A"
+                bx = "B" if any(D.building.get(r) == "B" for r in x.res) else "A"
+                byy = "B" if any(D.building.get(r) == "B" for r in y.res) else "A"
                 g = max(cfg.get("descans_posterior", {}).get(x.act, 0), 5 if bx == byy else 15)
                 if y.start < x.end + g:
                     errs.append(f"{pid} {fmt(x.start)}: {x.act}->{y.act} sin descanso/traslado (R08)")
@@ -107,8 +127,7 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
                 errs.append(f"{pid} {e.ddate(d)}: {mins} min activos > máximo (R08)")
     for r, iv in use.items():
         iv.sort()
-        for (s1, e1, n1, a1), (s2, e2, n2, a2) in zip(iv, iv[1:]):
-            # entre confirmadas el margen ya va en RESERVED
+        for (_, e1, n1), (s2, _, n2) in zip(iv, iv[1:]):
             if s2 < e1:
                 errs.append(f"{r}: solape {n1} / {n2} (R07)")
     return errs
@@ -130,16 +149,25 @@ def metrics(D, plan):
 
 
 # --------------------------------------------------------- escenarios
-def run_incident(D, base, inc, time_limit):
-    sid, typ, tgt = inc["scenario_id"], inc["type"], inc["target_id"]
+@dataclass
+class IncidentContext:
+    solver: Ctx
+    available: dict
+    participant_availability: dict
+    blocked: list[tuple[str, int, int]]
+    affected: set[str]
+    released: set[str]
+    notice: int
+
+
+def incident_context(D, plan, inc):
+    typ, tgt = inc["type"], inc["target_id"]
     now = dt.datetime.fromisoformat(inc["trigger_at"])
     now_m = (now.date() - e.Y0).days * DAY + now.hour * 60 + now.minute
-    free = e.copy_free(D.free)
     ctx = Ctx(not_before=max(e.START, now_m))
     blocked, affected = [], set()
-    plan = {p: list(bs) for p, bs in base.items()}
     avail = dict(D.avail)
-    cancel, uday = None, None
+    uday = None
     if typ in ("BLOCK_RESOURCE", "BLOCK_GROUP"):
         res = D.groups[tgt] if typ == "BLOCK_GROUP" else [tgt]
         per = inc["data_o_periode"].split("/")
@@ -148,10 +176,7 @@ def run_incident(D, base, inc, time_limit):
             for d in range(d1, d2 + 1):
                 s, en = d * DAY + hm(inc["inici"]), d * DAY + hm(inc["fi"])
                 blocked.append((r, s, en))
-        if inc.get("reference"):
-            cancel = inc["reference"]
     elif typ == "CANCEL_APPOINTMENT":
-        cancel = inc["reference"]
         affected.add(tgt)
     elif typ == "RESULT_DELAY":
         ctx.report_extra[(tgt, inc.get("visit") or "S", inc["reference"] or "A05")] = int(inc.get("dies") or 3)
@@ -161,28 +186,82 @@ def run_incident(D, base, inc, time_limit):
         affected.add(tgt)
         for b in plan[tgt]:
             ctx.forbid[(tgt, b.visit, b.act)] = {uday}
-            if b.appt and b.start // DAY == uday:
-                for r in b.res:
-                    e.add_free(free, r, b.start, b.end + MARGIN)
     elif typ == "LIMIT_AVAILABILITY":
         avail[tgt] = {2: (480, 720), 5: (480, 720)}
         ctx.avail = {tgt: avail[tgt]}
         affected.add(tgt)
-    # cancelación de cita confirmada: liberar su RESERVED
-    if cancel:
-        for p, bs in plan.items():
-            for b in bs:
-                if b.appt == cancel:
-                    affected.add(p)
+    released = set()
+    free = e.copy_free(D.free)
+    for pid, bookings in plan.items():
+        for b in bookings:
+            if b.end <= now_m:
+                continue
+            hit = any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
+            canceled = (typ in {"BLOCK_RESOURCE", "BLOCK_GROUP", "CANCEL_APPOINTMENT"}
+                        and b.appt == inc.get("reference"))
+            unavailable = pid == tgt and uday == b.start // DAY
+            if hit or unavailable or (b.appt and canceled):
+                affected.add(pid)
+                if b.appt:
+                    released.add(b.appt)
                     for r in b.res:
                         e.add_free(free, r, b.start, b.end + MARGIN)
-                    if typ == "CANCEL_APPOINTMENT":
-                        ctx.forbid[(p, b.visit, b.act)] = {b.start // DAY}
-    for r, s, en in blocked:
+            if b.appt and canceled and typ == "CANCEL_APPOINTMENT":
+                ctx.forbid[(pid, b.visit, b.act)] = {b.start // DAY}
+    return IncidentContext(ctx, free, avail, blocked, affected, released, now_m)
+
+
+def verify_incident(D, base, plan, context):
+    errs = verify(D, plan, free0=context.available, avail=context.participant_availability,
+                  report_extra=context.solver.report_extra, blocked=context.blocked, since=context.notice)
+    for pid, bookings in plan.items():
+        by = {(b.visit, b.act): b for b in bookings}
+        for b in base[pid]:
+            keep = b.end <= context.notice or (b.appt and b.appt not in context.released)
+            if keep and by.get((b.visit, b.act)) != b:
+                errs.append(f"{pid} {b.visit}/{b.act}: se ha movido una cita protegida (R10)")
+        for b in bookings:
+            forbidden = context.solver.forbid.get((pid, b.visit, b.act), ())
+            if b.appt in context.released or (b.end > context.notice and b.start // DAY in forbidden):
+                errs.append(f"{pid} {b.visit}/{b.act}: la cita no respeta el imprevisto")
+    return errs
+
+
+def plan_changes(before, after):
+    """Incluye cambios de sala o profesional aunque se conserve la hora."""
+    changes = []
+    for pid in sorted(after):
+        old = {(b.visit, b.act): b for b in before[pid]}
+        for b in after[pid]:
+            o = old[(b.visit, b.act)]
+            if o != b:
+                changes.append(dict(pid=pid, visit=b.visit, act=b.act, old=fmt(o.start),
+                                    new=fmt(b.start), new_end=fmt(b.end), confirmed=o.fixed,
+                                    old_res=list(o.res), res=list(b.res), appt=b.appt))
+    return changes
+
+
+def apply_saved_changes(D, base, changes):
+    """Reconstruye una alternativa guardada, incluidos los artefactos de la demo anteriores."""
+    by = {pid: {(b.visit, b.act): b for b in bs} for pid, bs in base.items()}
+    for c in changes:
+        key = c["visit"], c["act"]
+        b = by[c["pid"]][key]
+        start = dnum(c["new"][:10]) * DAY + hm(c["new"][11:])
+        appt = c.get("appt", "")
+        by[b.pid][key] = replace(b, start=start, end=start + D.acts[b.act]["dur"],
+                                res=tuple(c["res"]), fixed=bool(appt), appt=appt)
+    return {pid: list(bs.values()) for pid, bs in by.items()}
+
+
+def run_incident(D, base, inc, time_limit):
+    plan = {p: list(bs) for p, bs in base.items()}
+    context = incident_context(D, plan, inc)
+    ctx, affected, released = context.solver, context.affected, context.released
+    free = e.copy_free(context.available)
+    for r, s, en in context.blocked:
         e.subtract(free, r, s, en)
-        for p, bs in plan.items():
-            if any(r in b.res and b.start < en and s < b.end + MARGIN and b.start >= now_m for b in bs):
-                affected.add(p)
+
     def attempt(group, stable=True, base=None):
         bp = base or plan
         fr = e.copy_free(free)
@@ -193,12 +272,23 @@ def run_incident(D, base, inc, time_limit):
         for p in sorted(group, key=lambda p: (p not in affected, p)):  # afectados primero
             old = bp[p]
             # R10: se conservan las completadas y las confirmadas que el imprevisto no toca
-            hit = lambda b: (any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
-                             or (p == tgt and uday is not None and b.start // DAY == uday))
-            fixed = [b for b in old if b.appt != cancel and (b.end <= now_m or (b.appt and not hit(b)))]
-            prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt != cancel}
+            protected = {(b.visit, b.act): b for b in plan[p]
+                         if b.end <= context.notice or (b.appt and b.appt not in released)}
+            fixed = list(protected.values())
+            prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt not in released}
             if stable:
-                new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
+                new = None
+                if p in affected and context.blocked:
+                    quick = dict(protected)
+                    for b in old:
+                        hit = any(r in b.res and b.start < en and s < b.end + MARGIN
+                                  for r, s, en in context.blocked)
+                        if not hit and b.appt not in released:
+                            quick[b.visit, b.act] = b
+                    new, _ = e.solve_participant(D, fr, p, ctx, list(quick.values()), prev,
+                                                 time_limit=min(time_limit, 1.0))
+                if new is None:
+                    new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
             else:   # alternativa: reoptimizar libremente (menos días), partiendo del plan actual
                 new, info = e.solve_participant(D, fr, p, ctx, fixed, None, time_limit=time_limit,
                                                 hint={k: v[0] for k, v in prev.items()})
@@ -215,52 +305,35 @@ def run_incident(D, base, inc, time_limit):
         newp2, notes2 = attempt(set(plan))
         if len(notes2) < len(notes):
             newp, notes = newp2, notes2
-    ok = not notes
     ndays = lambda bs: len({b.start // DAY for b in bs})
+    failed = {n["pid"] for n in notes}
+    baseline = metrics(D, plan)
 
     def option(key, label, newp):
         pl = {**plan, **newp}
-        for n in notes:
-            pl[n["pid"]] = [b for b in plan[n["pid"]] if b.appt != cancel]
-        ch = []
-        for p in sorted(newp):
-            oldk = {(b.visit, b.act): b for b in plan[p]}
-            for b in newp[p]:
-                o = oldk.get((b.visit, b.act))
-                if o is None or o.start != b.start or o.appt == cancel:
-                    ch.append(dict(pid=p, visit=b.visit, act=b.act, old=fmt(o.start) if o else "—",
-                                   new=fmt(b.start), confirmed=bool(o and o.appt), res=list(b.res)))
+        ch = plan_changes(plan, newp)
         moved = sorted({c["pid"] for c in ch})
-        errs = verify(D, {p: pl[p] for p in pl if not any(n["pid"] == p for n in notes)},
-                      free0=_free_with(D, cancel, pl), avail=avail, report_extra=ctx.report_extra,
-                      blocked=list(blocked))
+        errs = verify_incident(D, plan, {p: bs for p, bs in pl.items() if p not in failed}, context)
+        total = metrics(D, pl)
         return dict(key=key, label=label, changes=ch, moved=moved, violations=errs,
+                    ok=not failed and not errs,
                     days_delta=sum(ndays(newp[p]) - ndays(plan[p]) for p in moved),
-                    days_after={p: ndays(newp[p]) for p in moved}, metrics=metrics(D, pl))
+                    wait_delta=round(total["wait_hours"] - baseline["wait_hours"], 1),
+                    days_after={p: ndays(newp[p]) for p in moved}, metrics=total)
 
     opts = [option("estable", "Mover lo mínimo", newp)]
-    if ok and newp:   # R10 / P01: comparar con la alternativa que reoptimiza a los afectados
+    if opts[0]["ok"] and opts[0]["moved"]:   # R10 / P01
         # solo se reoptimiza a quien ya se movía; el resto queda como en la opción A
         newpB, notesB = attempt(set(opts[0]["moved"]), stable=False, base={**plan, **newp})
         if not notesB:
             b = option("compacta", "Menos días en el hospital", {**newp, **newpB})
-            if b["days_delta"] < opts[0]["days_delta"]:   # solo si de verdad ahorra días
+            if b["ok"] and b["days_delta"] < opts[0]["days_delta"]:
                 opts.append(b)
     A = opts[0]
-    return dict(id=sid, type=typ, action=inc["accio"], trigger=inc["trigger_at"], affected=sorted(affected),
-                moved=A["moved"], changes=A["changes"], infeasible=notes, ok=ok, violations=A["violations"],
+    return dict(id=inc["scenario_id"], type=inc["type"], action=inc["accio"], trigger=inc["trigger_at"],
+                affected=sorted(affected), blocked=[(r, fmt(s), fmt(en)) for r, s, en in context.blocked],
+                moved=A["moved"], changes=A["changes"], infeasible=notes, ok=A["ok"], violations=A["violations"],
                 metrics=A["metrics"], options=opts)
-
-
-def _free_with(D, cancel, plan):
-    free = e.copy_free(D.free)
-    if cancel:
-        for r in D.initial:
-            if r["appointment_id"] == cancel:
-                d = dnum(r["data"])
-                for res in r["resource_ids"].split(";"):
-                    e.add_free(free, res, d * DAY + hm(r["inici"]), d * DAY + hm(r["fi"]) + MARGIN)
-    return free
 
 
 def capacity_alerts(D, plan):
@@ -328,9 +401,7 @@ def main():
                         f"{fmt(b.start)[11:]},{fmt(b.end)[11:]},{';'.join(b.res)},"
                         f"{'CONFIRMED' if b.appt else 'PROPOSED'}\n")
     (OUT / "informe.html").write_text(render(D, data))
-    tpl = (Path(__file__).parent / "app.html").read_text()
-    (OUT / "app.html").write_text(tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)))
-    print("→ out/informe.html, out/plan.json, out/agenda.csv")
+    print("→ out/informe.html, out/plan.json, out/agenda.csv · build.py genera la web")
 
 
 WD = "dl dt dc dj dv ds dg".split()

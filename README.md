@@ -9,10 +9,23 @@ genera un plan que minimiza viajes y tiempo en el hospital, respeta todas las
 reglas obligatorias y, cuando hay imprevistos, **replanifica cambiando lo mínimo**
 y genera la lista de llamadas.
 
-> Estado: núcleo funcional sin el dataset oficial. Todo funciona con un esquema
-> interno propio; el día del evento solo hace falta un adaptador del dataset.
+## Demo del reto
 
-## Uso rápido
+**Hilván** usa los datos sintéticos de Sant Pau y un segundo estudio de ejemplo.
+La demo incluye la agenda de 554 citas, los seis imprevistos del reto y el flujo
+de validación que actualiza la agenda de coordinación, salas y participantes.
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python neuro_ruta/serve.py
+```
+
+Abre [la demo](http://127.0.0.1:8765/?reset) o [la presentación](http://127.0.0.1:8765/slides).
+También puedes abrir `neuro_ruta/out/app.html` directamente para usar los casos precalculados.
+El [guion del jurado](GUION_DEMO.md) recoge el recorrido corto y las cifras que se pueden comprobar.
+
+## Uso rápido del planificador general
 
 ```bash
 python -m venv .venv && source .venv/bin/activate

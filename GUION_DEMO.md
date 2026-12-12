@@ -1,5 +1,10 @@
 # Guion de la presentación · Hilván
 
+Este guion documenta también un prototipo local de referencia. Para el jurado,
+usad la versión desarrollada por el equipo y demostrad únicamente la
+funcionalidad que hayáis incorporado conforme a las
+[bases de bitsxLaMarató](https://bitsxlamarato.fib.upc.edu/mybits/terms_and_conditions/).
+
 Duración objetivo: **8 minutos** (presentación + demo) y **3 minutos de preguntas**.
 Si os dan solo 5 minutos, usad la versión corta del final.
 
@@ -27,7 +32,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
    - Demo, empezando limpia: `http://127.0.0.1:8765/?reset`
 3. En la demo, arriba a la derecha, comprobad que pone **«Ver como: Coordinación»**.
 4. Pantalla completa en la presentación con **F**. Se avanza con **→** y se retrocede con **←**.
-5. **Plan B:** si el servidor falla, abrid `neuro_ruta/out/app.html` con doble clic. Todo funciona menos «Nuevo imprevisto»; usad entonces E01 y E03, que ya están calculados.
+5. Si el servidor falla, abrid `neuro_ruta/out/app.html` con doble clic. El recorrido principal (E03, E05 y asistente) funciona con el archivo local.
 
 ---
 
@@ -53,15 +58,13 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 ## Persona 2 · Tecnología (2:00)
 
 **Slide 4 · Nuestra respuesta**
-> «Tres ideas: válido primero, óptimo después, y una persona cose.»
+> «El motor busca una agenda, el verificador la comprueba y coordinación decide si se aplica.»
 >
-> → «Un **motor de restricciones**, CP-SAT de Google OR-Tools, que solo propone agendas que cumplen todas las reglas.»
+> → «Un **motor de restricciones**, CP-SAT de Google OR-Tools, busca agendas que encajen con el protocolo y los recursos.»
 >
 > → «Un **verificador independiente**, escrito aparte, que revisa cita a cita las reglas R01 a R12. Si el motor se equivocase, lo detectaría.»
 >
-> → «Y **una persona en el bucle**: nada cambia sin que coordinación lo valide.»
->
-> *Frase clave:* «No usamos IA generativa para planificar porque puede inventarse una cita que rompe el protocolo. Un optimizador lo garantiza, y además demuestra cuándo algo es imposible.»
+> → «Si una propuesta tiene infracciones, queda bloqueada. Cuando coordinación aprueba una alternativa verificada, el itinerario y las salas muestran la misma agenda actualizada.»
 
 **Slide 5 · Arquitectura** (→ para cada caja)
 > «Entran los CSV del hospital y el protocolo como fichero. El motor planifica, replanifica y diagnostica. El verificador comprueba. Y la web lo muestra a cada rol. Todo en local: ningún dato sale del hospital.»
@@ -69,10 +72,10 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 **Slide 6 · Cómo piensa el motor** (pulsad R02, R04 y R07)
 > «Cada regla es una restricción. R02: la administración cae exactamente el día D0. R04: la validación espera al informe, a las 8 del día siguiente. R07: cada sala y cada profesional, una prueba a la vez, con 10 minutos de preparación.»
 >
-> «El objetivo va por prioridades: primero, menos días en el hospital; después, el D0 que prefiere el participante; después, menos esperas. Y al replanificar, mover lo mínimo.»
+> «El motor pondera los días en el hospital, la fecha de D0 y la duración de las visitas. Al replanificar penaliza los cambios de hora y de recursos.»
 
 **Slide 7 · Resultado**
-> «Con sus datos: los 14 participantes de los dos estudios tienen todas sus visitas, 554 citas, y cero reglas incumplidas. Cada participante de NEURO-RUTA 02 viene unos 15 días; el mínimo teórico ronda los 12, por la espera de los informes.»
+> «En la demo, 14 participantes de dos estudios tienen 554 citas con cero infracciones detectadas. Las rondas de mejora redujeron la espera acumulada de 81 a 76,6 horas frente a la agenda inicial de nuestro motor, con las mismas citas.»
 
 *Paso de turno:* «Pero lo interesante es cuando algo se rompe. [Persona 3].»
 
@@ -86,21 +89,24 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
    > «Esto es lo que ve coordinación al entrar: participantes programados, reglas incumplidas y asuntos pendientes. La carga de la unidad semana a semana (*pasad el ratón por una barra*). El recorrido de cada participante a lo largo del año. Y lo que necesita una decisión.»
 2. **Un participante (0:30–1:00)**: pulsad la fila de **P003**.
    > «Su selección, hora a hora.» *Pasad el ratón por la RM:* «Cada prueba explica dónde es, con qué profesional y sala, y por qué está a esa hora: aquí, porque el informe tiene que estar antes de la validación.»
-3. **Avería en directo (1:00–2:15)**: pestaña **Salas y equipos** → filtro **Imagen (RM y PET)** → en el calendario, **martes 27 de abril** → pulsad en la fila **Equipo RM** → en el formulario poned **Desde 08:00, Hasta 14:00**. *(Caso probado: afecta a P006 y a Q004, uno de cada estudio; tarda unos 3–5 s y da dos alternativas: 7 citas y +2 días, o unas 30 citas y ningún día más. La segunda cifra puede variar un poco entre ejecuciones.)*
-   > «Simulamos que la resonancia se estropea todo el día. Antes de calcular nada, ya vemos qué citas se ven afectadas: una de cada estudio.» → **Recalcular con el motor**.
+3. **Avería y decisión (1:00–2:00)**: pestaña **Imprevistos** → **E03 (PET fuera de servicio)**. Mostrad las dos tarjetas y desplegad **Horarios y recursos por cita**.
+   > «Con el PET bloqueado, podemos tocar 9 citas y sumar 4 días de hospital, o cambiar 51 citas y ahorrar un día frente al plan inicial. También vemos cuánto cambia la espera. Las dos opciones pasaron el verificador. En este caso elegimos la de 9 cambios para limitar las llamadas.»
    >
-   > *Mientras calcula (unos segundos):* «Ahora está cruzando ventanas, orden de pruebas, informes, salas y profesionales de todo el estudio.»
-   >
-   > *Al acabar:* «Dos alternativas: mover 7 citas, aunque los participantes vengan 2 días más, o mover unas 30 y que no vengan ni un día más. No hay una respuesta única: coordinación elige.» → elegid una → **Validar** → aparece la lista de llamadas con el guion → marcad un participante.
-4. **El paciente (2:15–2:45)**: pestaña **Asistente** → seleccionad **P002** → escribid **«no puedo el miércoles»**.
-   > «El asistente entiende la petición; el motor encuentra una alternativa válida; coordinación la aprueba aquí al lado.» → **Aprobar y avisar** → el paciente recibe la confirmación.
-5. **Capacidad (2:45–3:00)**: pestaña **Capacidad** (empieza con 20 participantes nuevos) → pulsad **«Abrir también los lunes»** una sola vez.
-   > «Si reclutamos 20 participantes nuevos, caben 13. La intuición dice que falta PET, pero abriéndolo un día más solo ganamos dos: el límite real es la resonancia de seguimiento, que ahora comparten dos estudios. Coordinación lo sabe antes de reclutar, y no invierte en el equipo equivocado.»
+   > Pulsad **Mover lo mínimo** → **Validar y actualizar agenda** → mostrad el guion de llamada → **Ver agenda actualizada**.
+4. **Una decisión que el sistema no toma (2:00–2:30)**: **Imprevistos → E05**.
+   > «P003 solo puede venir dos mañanas. El sistema muestra qué visita falla y por qué. Coordinación puede contactar con la persona o buscar una franja adicional.»
+5. **Impacto (2:30–3:00)**: **Capacidad** → **Abrir también los lunes**.
+   > «Para 20 personas nuevas, el escenario precalculado pasa de 13 a 15 agendas completas al abrir el PET otro día. La resonancia de seguimiento sigue limitando el reclutamiento. Esta es la decisión que puede tomar el equipo antes de invitar a más personas.»
+
+**Si el jurado quiere probar otro flujo:**
+
+- **Avería en directo:** Salas y equipos → Imagen → 27 de abril → Equipo RM, de 08:00 a 14:00. El caso afecta a dos estudios. Mostrad las cifras que devuelva el motor.
+- **Asistente:** tras validar **Mover lo mínimo** en E03, elegid **P003** y escribid **«No puedo el 18 de febrero»**. Aprobada la solicitud, pulsad **«¿Cuándo es mi próxima cita?»** y contrastad el resultado con Participantes. El chat y los avisos se simulan dentro de la demo.
 
 Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como resumen:
-> «Los seis imprevistos del reto: los cuatro que tienen solución se resuelven moviendo pocas citas. Los dos imposibles (E05 y E06) se detectan y se explica la causa, sin hacer trampas.»
+> «Cuatro de los seis imprevistos tienen al menos una propuesta verificada. En E05 y E06 mostramos qué impide ofrecer una agenda.»
 
-*Si algo falla en la demo:* pestaña **Imprevistos** → **E01** (precalculado) → comparar → validar. Seguid con el guion.
+*Para una demostración de 30 segundos:* pestaña **Imprevistos** → **E01** → **Validar y actualizar agenda** → **Ver agenda actualizada**.
 
 ---
 
@@ -115,9 +121,7 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 > «El participante entra en el circuito: consulta, pide cambios y recibe confirmación. Las dudas médicas siempre pasan a una persona. Y para la vía 03, la plantilla de visita sale del Schedule of Activities: recupera el efecto adverso activo y genera el borrador del curso clínico para que el profesional lo valide.»
 
 **Slide 13 · Impacto**
-> «Con los antiamiloides aprobados, estos circuitos llegarán a la práctica asistencial, a mayor escala. Lo que hoy resuelve un ensayo, mañana puede servir a la consulta.»
->
-> *Honestidad:* «En la demo, el asistente usa reglas sencillas, y no hemos demostrado el óptimo global. Lo que sí garantizamos es que todas las citas cumplen el protocolo.»
+> «Concentrar las pruebas y anticipar los cuellos de botella reduce la carga del equipo y de los participantes. La demo conserva las decisiones dentro del navegador y permite ver el efecto antes de implantar el flujo en un hospital.»
 
 **Slide 14 · Cierre** (todos delante)
 > «Menos gestiones. Más tiempo para los pacientes. Gracias.»
@@ -128,9 +132,9 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 
 | Pregunta | Quién | Respuesta corta |
 |---|---|---|
-| ¿Por qué no IA o machine learning? | P2 | Un modelo de IA no garantiza las reglas y puede inventar citas. CP-SAT sí las garantiza y demuestra la inviabilidad. La IA tiene sentido alrededor: leer protocolos y entender mensajes. |
-| ¿Es la solución óptima? | P2 | Óptima por participante y mejorada en rondas conjuntas. No hemos demostrado el óptimo global, pero el resultado queda a unos 2–3 días del mínimo teórico. |
-| ¿Escala a 12 ensayos? | P2 | 12 ensayos con menos de 10 participantes es un tamaño pequeño para CP-SAT. El plan completo tarda minutos y un imprevisto, segundos. |
+| ¿Por qué CP-SAT? | P2 | Permite expresar requisitos explícitos y buscar una asignación factible. Una segunda implementación comprueba las citas antes de aprobarlas. |
+| ¿Qué habéis medido? | P2 | Espera entre pruebas, días en el hospital y citas modificadas. La mejora de 4,4 horas compara dos ejecuciones del propio planificador. |
+| ¿Escala a 12 ensayos? | P2 | La demo prueba dos protocolos que comparten recursos. Para estimar 12 mediríamos tiempo y porcentaje de agendas completas con datos representativos. |
 | ¿Cómo se añade un estudio nuevo? | P4 | Con una carpeta: visitas, Schedule of Activities, participantes y `protocol.json`. Lo hicimos con NEURO-PREV 03. |
 | ¿Qué pasa si no hay solución? | P3 | No relaja nada (R11). Dice qué visita es imposible y qué recurso o regla lo bloquea, y propone opciones a coordinación. |
 | ¿Cómo sabéis que cumple las reglas? | P2 | Por el verificador independiente y los tests automáticos. El resultado actual es 0 reglas incumplidas. |
@@ -144,5 +148,24 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 
 - **P1** · slides 1 y 3 (1 min).
 - **P2** · slides 4 y 7 (1 min).
-- **P3** · demo: pasos 1, 3 y 5 (2 min).
+- **P3** · demo: E03, agenda actualizada y E05 (2 min).
 - **P4** · slides 11 y 14 (1 min).
+
+## Ensayo con la versión del equipo
+
+1. **E03**. Enseñad las dos alternativas precalculadas y preguntad al jurado cuál
+   elegiría. Son 9 citas modificadas y 4 días adicionales o 51 cambios y un día
+   menos frente al plan inicial. Mostrad el guion de llamada que prepara la
+   aplicación después de validar.
+2. **E05**. Mostrad la causa de la inviabilidad de P003. Explicad qué cambio
+   podría solicitar coordinación y qué restricciones se mantendrían.
+3. **Capacidad**. Comparad 13 y 15 agendas completas de 20 personas al ampliar el
+   horario de PET. Es un resultado de simulación, con la misma agenda inicial.
+4. **Aprendizaje técnico**. Explicad con un ejemplo cómo se cruza la
+   disponibilidad con los informes y cómo comprobáis la propuesta resultante.
+   Reservad el resto de la presentación para las preguntas del jurado.
+
+Para validar una implementación propia del flujo de aprobación, comprobad que
+una cita nueva aparece en el itinerario y en salas tras recargar, que un cambio
+de sala cuenta aunque conserve la hora, y que dos propuestas que usan el mismo
+PET a la misma hora no se pueden aprobar juntas.

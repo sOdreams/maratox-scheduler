@@ -1,9 +1,12 @@
 """Tests rápidos del planificador NEURO-RUTA 02 (≈1 min).  uso: pytest neuro_ruta"""
 import dataclasses
+import json
 
 import pytest
 
 import engine as e
+import build
+from extras import load_plan
 import run
 
 
@@ -13,11 +16,15 @@ def D():
 
 
 @pytest.fixture(scope="module")
-def p001(D):
-    bs, info = e.solve_participant(D, e.copy_free(D.free), "P001", e.Ctx(), e.initial_fixed(D)["P001"],
-                                   time_limit=10)
-    assert bs is not None
-    return bs, info
+def snapshot():
+    data = json.loads((build.OUT / "plan.json").read_text())
+    data["extras"] = json.loads((build.OUT / "extras.json").read_text())
+    return data
+
+
+@pytest.fixture(scope="module")
+def p001(snapshot):
+    return load_plan(snapshot)["P001"], snapshot["infos"]["P001"]
 
 
 def test_protocol_is_read_from_data(D):
@@ -45,6 +52,53 @@ def test_verifier_catches_violations(D, p001):
     assert any("informe" in x for x in errs)
 
 
+def test_verifier_rejects_missing_resources_and_anchor(D, p001):
+    bookings, _ = p001
+    with_no_room = [dataclasses.replace(b, res=b.res[:-1]) if b.visit == "B" and b.act == "A10" else b
+                    for b in bookings]
+    without_d0 = [b for b in with_no_room if (b.visit, b.act) != ("B", "A09")]
+    violations = run.verify(D, {"P001": without_d0})
+    assert any("número de recursos" in error for error in violations)
+    assert any("fija D0" in error for error in violations)
+
+
+def test_incident_includes_room_only_change(D, snapshot, monkeypatch):
+    plan = load_plan(snapshot)
+    incident = dict(scenario_id="room", type="BLOCK_RESOURCE", target_id="CON01",
+                    data_o_periode="2027-02-16", inici="10:00", fi="10:30",
+                    trigger_at="2027-02-15T18:00", accio="Bloqueo de sala")
+    moved = [dataclasses.replace(b, res=("NEU01", "CON02")) if (b.visit, b.act) == ("B", "A10") else b
+             for b in plan["P001"]]
+    monkeypatch.setattr(e, "solve_participant", lambda *args, **kwargs: (moved, {}))
+    result = run.run_incident(D, plan, incident, time_limit=1)
+    assert result["ok"] and result["moved"] == ["P001"]
+    change, = result["changes"]
+    assert change["old"] == change["new"] == "2027-02-16 10:00"
+    assert change["old_res"] == ["NEU01", "CON01"]
+    assert change["res"] == ["NEU01", "CON02"]
+
+
+def test_incident_rejects_proposal_with_violations(D, snapshot):
+    plan = load_plan(snapshot)
+    plan["P001"][0] = dataclasses.replace(plan["P001"][0], res=())
+    incident = dict(scenario_id="check", type="BLOCK_RESOURCE", target_id="CON01",
+                    data_o_periode="2027-12-31", inici="10:00", fi="10:30",
+                    trigger_at="2027-12-30T18:00", accio="Bloqueo de sala")
+    result = run.run_incident(D, plan, incident, time_limit=1)
+    assert not result["ok"] and not result["options"][0]["ok"]
+    assert result["violations"]
+
+
+def test_demo_snapshots_replay_as_verified_choices(D, snapshot):
+    build.verify_presets(D, snapshot)
+    assert snapshot["violations"] == []
+    assert [r["ok"] for r in snapshot["incidents"]] == [True, True, True, True, False, False]
+    e03 = snapshot["incidents"][2]
+    assert [o["days_delta"] for o in e03["options"] if o["ok"]] == [4, -1]
+    request = snapshot["extras"]["alternatives"]["P003"]["2027-02-17"]
+    assert request["ok"] and all(c["pid"] == "P003" and c["new_end"] for c in request["changes"])
+
+
 def test_e05_explains_cause(D):
     ctx = e.Ctx(avail={"P003": {2: (480, 720), 5: (480, 720)}}, not_before=e.START + 1440 + 480)
     msg = e.diagnose(D, e.copy_free(D.free), "P003", ctx, [], None)
@@ -60,10 +114,12 @@ def test_e06_pet_block_makes_selection_impossible(D):
     assert bs is None
 
 
-def test_second_study_is_only_configuration(D):
+def test_second_study_is_only_configuration(D, snapshot):
     """E11: un estudio nuevo se añade con CSV + protocol.json, sin tocar el motor."""
     assert set(D.studies) == {"NEURO-RUTA-02", "NEURO-PREV-03"}
-    bs, info = e.solve_participant(D, e.copy_free(D.free), "Q001", e.Ctx(), time_limit=8)
+    old = load_plan(snapshot)["Q001"]
+    fixed = [b for b in old if (b.visit, b.act) != ("V0", "A10")]
+    bs, info = e.solve_participant(D, e.copy_free(D.free), "Q001", e.Ctx(), fixed, time_limit=3)
     assert bs is not None and run.verify(D, {"Q001": bs}) == []
     by = {(b.visit, b.act): b for b in bs}
     assert by[("V0", "A02")].start // e.DAY == e.dnum(info["D0"])      # ancla D0 de su protocolo

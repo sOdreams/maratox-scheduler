@@ -89,10 +89,10 @@ tr.hl td{background:#fff}
  <div class="kicker">Nuestra respuesta</div>
  <h2 style="font-size:56px">Válido primero.<br>Óptimo después.<br>Y una persona cose.</h2>
  <div class="row" style="margin-top:20px">
-  <div class="stat f"><b style="font-size:30px">Motor de restricciones</b><span>CP-SAT (Google OR-Tools): encuentra agendas que cumplen todas las reglas y elige la mejor.</span></div>
+  <div class="stat f"><b style="font-size:30px">Motor de restricciones</b><span>CP-SAT busca agendas viables y mejora el resultado en rondas conjuntas.</span></div>
   <div class="stat f"><b style="font-size:30px">Verificador independiente</b><span>Revisa R01–R12 cita a cita sin fiarse del motor. Hoy: <b data-sum="violations">0</b> reglas incumplidas.</span></div>
   <div class="stat f"><b style="font-size:30px">Humano en el bucle</b><span>Nada cambia sin validación de coordinación. Las dudas médicas, siempre a una persona.</span></div></div>
- <aside class="notes">Esta es la tesis técnica. No usamos IA generativa para planificar porque puede inventarse una cita que rompe el protocolo; en un ensayo eso es inaceptable. Usamos un optimizador que garantiza las reglas y además puede demostrar cuándo algo es imposible.</aside>
+ <aside class="notes">El motor trata el protocolo como restricciones. El verificador revisa cada propuesta antes de que coordinación pueda actualizar la agenda.</aside>
 </section>
 
 <section class="slide" data-who="Persona 2">
@@ -112,8 +112,8 @@ tr.hl td{background:#fff}
  <h2>Cada regla del protocolo es una restricción</h2>
  <div class="rules" id="rules"></div>
  <div class="row"><div class="expl col" id="rexpl"></div><div class="code col" id="rcode"></div></div>
- <p class="small mute" style="margin-top:16px">Objetivo, por prioridades: <b>1</b> menos días en el hospital · <b>2</b> D0 cerca del preferido · <b>3</b> menos esperas · al replanificar, <b>0</b> mover las mínimas citas posibles.</p>
- <aside class="notes">Pulsad dos o tres reglas, no todas: R02 (A09 exactamente el D0), R04 (esperar informes) y R07 (recursos sin solapes con 10 min de margen). Decid que el objetivo es lexicográfico: primero días de hospital, luego D0, luego esperas.</aside>
+ <p class="small mute" style="margin-top:16px">El motor pondera días en el hospital, proximidad al D0 preferido y duración de las visitas. Al replanificar, penaliza los cambios de hora y de recursos.</p>
+ <aside class="notes">Mostrad R02, R04 y R07. El objetivo combina prioridades mediante pesos. La opción de menos días permite comparar el coste de flexibilizar los cambios.</aside>
 </section>
 
 <section class="slide" data-who="Persona 2">
@@ -124,8 +124,8 @@ tr.hl td{background:#fff}
   <div class="stat"><b data-sum="activities">500</b><span>citas propuestas en 18 recursos</span></div>
   <div class="stat"><b data-sum="violations">0</b><span>reglas duras incumplidas</span></div>
   <div class="stat"><b data-sum="avg_days">14,7</b><span>días en el hospital por participante (mínimo ≈ 12)</span></div></div>
- <p class="f" style="margin-top:30px">El mínimo no es 8 días: la selección necesita esperar los informes de analítica, RM y PET, y las semanas 8 y 16 esperan la RM. El motor se queda a 2–3 días de ese mínimo teórico.</p>
- <aside class="notes">Si preguntan por el tiempo de cálculo: unos 2–3 minutos el plan completo; un imprevisto, 10–40 segundos. Si preguntan por optimalidad: es óptimo por participante y se mejora en rondas conjuntas; no hemos demostrado el óptimo global, y lo decimos.</aside>
+ <p class="f" style="margin-top:30px"><b><span data-sum="wait_saved">4,4</span> horas menos de espera entre pruebas</b> tras mejorar la agenda inicial del motor (<span data-sum="wait_before">81</span> → <span data-sum="wait_after">76,6</span> h). Se mantienen las <span data-sum="activities">554</span> citas.</p>
+ <aside class="notes">La referencia es nuestro propio plan antes de las rondas de mejora. La espera se suma entre las pruebas de cada participante en cada día. El resultado depende del tiempo de cálculo.</aside>
 </section>
 
 <section class="slide dark" data-who="Persona 3">
@@ -134,10 +134,10 @@ tr.hl td{background:#fff}
  <ol style="font-size:28px;line-height:1.7">
   <li>Coordinación: el estado del ensayo en una pantalla</li>
   <li>Un participante, hora a hora, y por qué cada prueba está donde está</li>
-  <li>Una avería en directo: el motor recalcula, comparamos alternativas y validamos</li>
-  <li>El paciente escribe «no puedo el miércoles»</li></ol>
+  <li>El PET se bloquea: comparamos dos alternativas y validamos una</li>
+  <li>Abrimos la agenda actualizada y mostramos un caso sin solución</li></ol>
  <a class="demo" id="demolink" href="#" target="_blank">Abrir la demo →</a>
- <aside class="notes">Persona 3 conduce la demo; seguid el guion de DEMO.md. Si el jurado quiere proponer una avería, dejadle elegir recurso y día desde «Salas y equipos».</aside>
+ <aside class="notes">La demo principal usa E03 y E05. El guion está en GUION_DEMO.md. Si el jurado propone una avería, puede elegir recurso y día desde Salas y equipos.</aside>
 </section>
 
 <section class="slide" data-who="Persona 3">

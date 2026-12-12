@@ -14,7 +14,8 @@ import sys
 from dataclasses import replace
 
 import engine as e
-from engine import DAY, Ctx, dnum, fmt, hm
+from engine import DAY, Ctx, dnum, hm
+from run import incident_context, plan_changes, verify_incident
 
 OUT = e.Path(__file__).parent / "out"
 
@@ -23,8 +24,9 @@ def parse(s):
     return dnum(s[:10]) * DAY + hm(s[11:16])
 
 
-def load_plan():
-    data = json.loads((OUT / "plan.json").read_text())
+def load_plan(data=None):
+    if data is None:
+        data = json.loads((OUT / "plan.json").read_text())
     return {p: [e.Booking(p, b["visit"], b["act"], parse(b["start"]), parse(b["end"]), tuple(b["res"]),
                           b["confirmed"], b["appt"]) for b in bs] for p, bs in data["plan"].items()}
 
@@ -52,13 +54,18 @@ def alternatives(D, plan, tl):
             if new is None:
                 out[p][key] = dict(ok=False, cause=info)
                 continue
-            old = {(b.visit, b.act): b for b in plan[p]}
-            out[p][key] = dict(ok=True, changes=[
-                dict(visit=b.visit, act=b.act, old=fmt(old[b.visit, b.act].start), new=fmt(b.start),
-                     res=list(b.res), confirmed=bool(old[b.visit, b.act].appt))
-                for b in new if old[b.visit, b.act].start != b.start])
+            candidate = {**plan, p: new}
+            incident = unavailable(p, key)
+            errs = verify_incident(D, plan, candidate, incident_context(D, plan, incident))
+            out[p][key] = (dict(ok=False, cause="; ".join(errs)) if errs
+                           else dict(ok=True, changes=plan_changes(plan, {p: new})))
         print("alternativas", p, len(out[p]), flush=True)
     return out
+
+
+def unavailable(pid, day):
+    return dict(type="PARTICIPANT_UNAVAILABLE", target_id=pid, data_o_periode=day,
+                trigger_at="2027-01-31T08:00")
 
 
 def hours(free, r, d1, d2):
