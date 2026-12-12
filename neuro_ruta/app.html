@@ -227,7 +227,7 @@ margin-left:12px;flex:none;transition:background .2s,transform .2s}
 </style>
 <header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
-<div id="tip"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
+<div id="tip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
 <script>
 /* ============ datos y utilidades ============ */
@@ -286,43 +286,44 @@ const save=()=>{try{LS?.setItem(STORAGE_KEY,JSON.stringify(ST))}catch(e){}};
 const log=what=>{ST.log.unshift({when:new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}),what});save()};
 const incidentApproval=id=>ST.approved['incident:'+id];
 const stamp=s=>dnum(s)*1440+mins(s);
-let P,ALL,DAYS;
+let P,ALL,DAYS,agendaError;
 
 function agendaWith(entries){
- const patches=new Map(),claimed=new Set(),blocks=[];
+ const agenda=new Map(),claimed=new Set(),blocks=[];
  const key=b=>[b.pid,b.visit,b.act].join('/');
+ Object.values(DATA.plan).flat().forEach(b=>agenda.set(key(b),b));
+ let cutoff=0;
  for(const entry of entries){
   const people=new Set([...entry.affected,...entry.changes.map(c=>c.pid)]);
   for(const p of people){
-   if(claimed.has(p))return {error:`${p} ya tiene un cambio aprobado que afecta a esta propuesta.`};
+   if(entry.revision==null&&claimed.has(p))return {error:`${p} ya tiene un cambio aprobado. Recalcula la propuesta sobre la agenda vigente.`};
    claimed.add(p);
   }
-  for(const c of entry.changes)patches.set(key(c),c);
+  if(entry.cutoff||entry.trigger)cutoff=Math.max(cutoff,stamp(entry.cutoff||entry.trigger));
+  for(const c of entry.changes){
+   const original=agenda.get(key(c));
+   if(!original||c.old!==original.start||c.old_res?.join(';')!==original.res.join(';')||!c.new_end||
+      (c.old_appt!=null&&c.old_appt!==original.appt)){
+    return {error:`La cita de ${c.pid} ya no coincide con la propuesta.`};
+   }
+   if(stamp(original.end)<=cutoff||stamp(c.new)<cutoff)return {error:`La cita de ${c.pid} es anterior al último aviso y está protegida.`};
+   agenda.set(key(c),{...original,start:c.new,end:c.new_end,res:c.res,appt:c.appt,confirmed:!!c.appt,approved:true});
+  }
   for(const [resource,start,end] of entry.blocked){
    blocks.push({resource,start:stamp(start),end:stamp(end),trigger:stamp(entry.trigger)});
   }
  }
- const plan={},usage={};
- for(const [pid,bookings] of Object.entries(DATA.plan)){
-  plan[pid]=[];
-  for(const original of bookings){
-   const c=patches.get(key(original));
-   if(c&&(c.old!==original.start||c.old_res?.join(';')!==original.res.join(';')||!c.new_end)){
-    return {error:`La cita de ${pid} ya no coincide con la propuesta.`};
-   }
-   patches.delete(key(original));
-   const b=c?{...original,start:c.new,end:c.new_end,res:c.res,appt:c.appt,confirmed:!!c.appt,approved:true}:original;
+ const plan=Object.fromEntries(Object.keys(DATA.plan).map(pid=>[pid,[]])),usage={};
+ for(const b of agenda.values()){
    const start=stamp(b.start),end=stamp(b.end);
    for(const resource of b.res){
     if(blocks.some(x=>x.resource===resource&&end>x.trigger&&start<x.end&&x.start<end+10)){
-     return {error:`${rn(resource)} está bloqueado para una cita de ${pid}.`};
+     return {error:`${rn(resource)} está bloqueado para una cita de ${b.pid}.`};
     }
-    (usage[resource]??=[]).push({start,end:end+10,pid});
+    (usage[resource]??=[]).push({start,end:end+10,pid:b.pid});
    }
-   plan[pid].push(b);
-  }
+   plan[b.pid].push(b);
  }
- if(patches.size)return {error:'Hay citas de la propuesta que ya no están en la agenda.'};
  for(const [resource,slots] of Object.entries(usage)){
   slots.sort((a,b)=>a.start-b.start);
   const i=slots.findIndex((s,index)=>index>0&&slots[index-1].end>s.start);
@@ -332,22 +333,54 @@ function agendaWith(entries){
 }
 
 function refreshAgenda(){
- P=agendaWith(Object.values(ST.approved)).plan||DATA.plan;
+ const restored=agendaWith(Object.values(ST.approved));
+ agendaError=restored.error;
+ P=restored.plan||DATA.plan;
  ALL=Object.values(P).flat();
  DAYS=[...new Set(ALL.map(b=>b.start.slice(0,10)))].sort();
 }
 
 function approve(key,entry){
  if(!can('validate')||ST.approved[key])return false;
- const {error}=agendaWith([...Object.values(ST.approved),entry]);
+ const outdated=entry.revision!=null&&entry.revision!==ST.version;
+ const error=agendaError||(outdated?'La agenda ha cambiado. Recalcula la propuesta antes de aprobarla.':
+  agendaWith([...Object.values(ST.approved),entry]).error);
  if(error){
   modal(`<h2>La propuesta entra en conflicto con la agenda vigente</h2><p>${esc(error)}</p><button class="btn pri" onclick="closeModal()">Volver</button>`);
   return false;
  }
- ST.approved[key]=entry;
+ ST.approved[key]=entry.revision==null?entry:{...entry,dependsOn:Object.keys(ST.approved)};
  ST.version++;
  refreshAgenda();
  return true;
+}
+
+function incidentSource(r){
+ return r?.source||(r&&/^E0[1-6]$/.test(r.id)?{preset:r.id}:null);
+}
+
+function approvalHistory(){
+ return Object.entries(ST.approved).map(([key,entry])=>{
+  let source=entry.source;
+  if(!source&&key.startsWith('incident:'))source=incidentSource(DATA.incidents.find(r=>r.id===key.slice(9)));
+  if(!source&&key.startsWith('request:')){
+   const q=ST.reqs.find(q=>String(q.id)===key.slice(8));
+   if(q)source={type:'PARTICIPANT_UNAVAILABLE',target:q.pid,date:q.day};
+  }
+  if(!source)throw new Error('Una aprobación guardada procede de una versión anterior. Deshaz ese cambio o abre la demo con ?reset para recalcular en vivo.');
+  return {source,changes:entry.changes};
+ });
+}
+
+async function requestAgenda(source,onlyParticipant=false){
+ if(agendaError)throw new Error(agendaError);
+ const revision=ST.version;
+ const response=await fetch('/api/incident',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({...source,onlyParticipant,history:approvalHistory()})});
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error||response.status);
+ if(revision!==ST.version)throw new Error('La agenda cambió durante el cálculo. Vuelve a intentarlo.');
+ return {...result,source,revision};
 }
 
 const d0Of=pid=>{
@@ -361,8 +394,28 @@ document.addEventListener('mousemove',ev=>{const t=ev.target.closest&&ev.target.
  if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';
  const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(ev.clientX+14,innerWidth-w-10)+'px';
  tip.style.top=(ev.clientY+18+h>innerHeight?ev.clientY-h-12:ev.clientY+18)+'px'});
-function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
-function closeModal(){$('#modal').style.display='none'}
+let modalOpener;
+function modal(h){
+ const dialog=$('#modal'),box=$('#mbox');
+ if(dialog.style.display!=='flex')modalOpener=document.activeElement;
+ box.innerHTML=h;dialog.style.display='flex';box.focus();
+}
+function closeModal(){
+ $('#modal').style.display='none';
+ if(modalOpener?.isConnected)modalOpener.focus();
+}
+document.addEventListener('keydown',event=>{
+ if($('#modal').style.display!=='flex')return;
+ if(event.key==='Escape'){event.preventDefault();closeModal();return}
+ if(event.key!=='Tab')return;
+ const box=$('#mbox');
+ const elements=[...box.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href]')];
+ const first=elements[0],last=elements.at(-1),active=document.activeElement;
+ const wrap=event.shiftKey?(active===first||active===box):active===last;
+ if(!first||wrap){
+  event.preventDefault();(event.shiftKey?last:first)?.focus();
+ }
+});
 
 const ROLES={coord:['Coordinación',['panel','part','res','inc','cap','chat']],seccion:['Resp. de sección',['res','inc','part']],prof:['Profesional',['res','part']],pac:['Participante',['chat']]};
 const can=what=>({validate:ST.role==='coord',create:ST.role==='coord'||ST.role==='seccion'})[what];
@@ -375,7 +428,9 @@ function nav(){$('#role').innerHTML=Object.entries(ROLES).map(([k,[l]])=>`<optio
  $('#nav').innerHTML=TABS.filter(([k])=>ROLES[ST.role][1].includes(k)).map(([k,l])=>`<button class="${k==view?'on':''}" onclick="go('${k}')">${l}${k=='inc'&&n?`<span class="n">${n}</span>`:''}${k=='chat'&&q?`<span class="n">${q}</span>`:''}</button>`).join('')}
 function go(v,extra){view=v;Object.assign(cur,extra||{});try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)}
 function set(extra){Object.assign(cur,extra);render()}
-function render(){if(!ROLES[ST.role][1].includes(view))view=ROLES[ST.role][1][0];nav();tip.style.display='none';$('#app').innerHTML=({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
+function render(){if(!ROLES[ST.role][1].includes(view))view=ROLES[ST.role][1][0];nav();tip.style.display='none';
+ const warning=agendaError?`<div class="note bad" role="alert">La agenda guardada no se pudo cargar. Se muestra la agenda inicial. ${esc(agendaError)}</div>`:'';
+ $('#app').innerHTML=warning+({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
 
 /* ============ COORDINACIÓN ============ */
 function panel(){
@@ -563,19 +618,23 @@ function inc(){
  r={...r,changes:O.changes,moved:O.moved,violations:O.violations};
  const byp={};r.changes.forEach(c=>(byp[c.pid]??=[]).push(c));const ppl=Object.keys(byp);
  const done=ppl.filter(p=>ST.calls[r.id+p]).length,val=!!approval;
+ const stale=!val&&r.revision!=null&&r.revision!==ST.version;
+ const recalc=!val&&LIVE&&can('create')&&incidentSource(r)&&(stale||r.revision==null&&ST.version>1);
+ const recalcButton=recalc?`<button class="btn ${stale?'pri':''}" onclick="recalculateIncident('${r.id}')">Recalcular sobre agenda v${ST.version}</button>`:'';
  const flow=!hasOption(r)?`<div class="done">1 · Qué ha pasado</div><div class="bad">2 · Sin propuesta verificable</div><div class="now">3 · Decide coordinación</div>`
   :`<div class="done">1 · Qué ha pasado</div><div class="${val?'done':'now'}">2 · Propuesta del motor</div><div class="${val?'done':''}">3 · Validación</div><div class="${val?(done===ppl.length?'done':'now'):''}">4 · Avisar (${done}/${ppl.length})</div>`;
- let body=`<div class="card"><div class="flow">${flow}</div><h2>${esc(INC[r.id][0])}</h2><p class="sub">${esc(INC[r.id][1])}<br>Aviso recibido el ${dL(r.trigger)} a las ${r.trigger.slice(11)}. Las citas realizadas se conservan.</p>`;
+ let body=`<div class="card"><div class="flow">${flow}</div><h2>${esc(INC[r.id][0])}</h2><p class="sub">${esc(INC[r.id][1])}<br>Aviso recibido el ${dL(r.trigger)} a las ${r.trigger.slice(11)}. ${r.revision!=null?`Cálculo sobre agenda v${r.revision}.`:'Escenario precalculado.'}</p>
+ ${stale?'<div class="note warn">La agenda ha cambiado desde este cálculo.</div>':''}`;
  if(!hasOption(r)&&r.infeasible.length){const f=r.infeasible[0];
   body+=`<div class="note bad"><b>El motor no encontró una agenda para ${r.infeasible.length>1?pl(r.infeasible.length,'participante','participantes'):f.pid}.</b> Coordinación debe resolver el imprevisto respetando el protocolo (R11).</div>
   <h3>Por qué</h3><p>${esc(f.cause)}</p>${r.infeasible.length>1?`<details><summary>Ver los ${r.infeasible.length} participantes</summary><ul>${r.infeasible.map(n=>`<li class="small"><b>${n.pid}</b>: ${esc(n.cause)}</li>`).join('')}</ul></details>`:''}
-  <h3>Qué puede hacer coordinación</h3><div class="chips">${r.type.startsWith('BLOCK')?`<button class="btn pri" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:`<button class="btn pri" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
+  <h3>Qué puede hacer coordinación</h3><div class="chips">${recalcButton}${r.type.startsWith('BLOCK')?`<button class="btn" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:`<button class="btn" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
   return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`}
  body+=`<div class="opts">${OPTS.map(o=>`<button class="opt ${o.key===O.key?'on':''}" ${val?'disabled':''} onclick="ST.opt['${r.id}']='${o.key}';save();render()"><b>${o.label}</b><div class="k"><span><b>${o.changes.length}</b> cambios</span><span><b>${delta(o.days_delta,'días')}</b> en el hospital</span><span><b>${delta(o.wait_delta,'h')}</b> de espera</span></div></button>`).join('')}</div>
   ${O.ok?`<div class="note ok"><b>0 reglas incumplidas.</b> ${pl(r.changes.length,'cita modificada','citas modificadas')}${ppl.length?' · '+ppl.join(', '):''}.</div>`:`<div class="note bad"><b>Propuesta bloqueada por el verificador.</b><ul>${O.violations.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`}
   ${r.changes.length?`<h3>Qué cambia en la agenda</h3>${moves(r)}
   <details ${r.changes.length<=4?'open':''}><summary>Horarios y recursos por cita</summary><table><tr><th>Participante</th><th>Prueba</th><th>Antes</th><th>Propuesta</th></tr>${r.changes.map(c=>`<tr><td>${c.pid}</td><td>${AN[c.act]} (${VN[c.visit]})${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</td><td>${when(c.old)}<br><span class="small">${resources(c.old_res||[])}</span></td><td><b>${when(c.new)}</b><br><span class="small">${resources(c.res)}</span></td></tr>`).join('')}</table></details>`:''}
-  <div class="chips" style="margin-top:16px">${val?`<span class="badge b-ok">Aplicada en la agenda v${approval.version}</span>${ppl.length?`<button class="btn sm" onclick="go('part',{pid:'${ppl[0]}',visit:'${byp[ppl[0]][0].visit}',prep:false})">Ver agenda actualizada</button>`:''}${can('validate')?`<button class="btn ghost sm" onclick="unval('${r.id}')">Deshacer</button>`:''}`:O.ok?(can('validate')?`<button class="btn pri" onclick="valid('${r.id}','${O.key}')">Validar y actualizar agenda</button>`:'<span class="badge b-warn">Pendiente de coordinación</span>'):''}</div></div>`;
+  <div class="chips" style="margin-top:16px">${recalcButton}${val?`<span class="badge b-ok">Aplicada en la agenda v${approval.version}</span>${ppl.length?`<button class="btn sm" onclick="go('part',{pid:'${ppl[0]}',visit:'${byp[ppl[0]][0].visit}',prep:false})">Ver agenda actualizada</button>`:''}${can('validate')?`<button class="btn ghost sm" onclick="unval('${r.id}')">Deshacer</button>`:''}`:O.ok&&!stale?(can('validate')?`<button class="btn pri" onclick="valid('${r.id}','${O.key}')">Validar y actualizar agenda</button>`:'<span class="badge b-warn">Pendiente de coordinación</span>'):''}</div></div>`;
  if(val&&ppl.length)body+=`<div class="card"><h2>Avisar a los participantes</h2><p class="sub">Guion preparado para cada llamada. Marca a quién ya has avisado.</p><div class="meter"><i style="width:${done/ppl.length*100}%"></i></div><p class="small mute">${done} de ${ppl.length} avisados</p>
   ${ppl.map(p=>{const l=byp[p];return `<div class="call"><input type="checkbox" ${ST.calls[r.id+p]?'checked':''} onchange="ST.calls['${r.id+p}']=this.checked;save();render()"><div><b>${p}</b>${DATA.parts[p].acompanyant_nps==='YES'?' · avisar también a su acompañante':''}<div class="script">«Hola, le llamamos de la Unidad de Memoria de Sant Pau. Por ${MOT[r.type]||'un imprevisto'} tenemos que actualizar ${l.length>1?'algunas citas':'una cita'}: ${l.slice(0,3).map(callChange).join('; ')}${l.length>3?`; y ${l.length-3} más que le enviaremos por escrito`:''}. ¿Le va bien?»</div></div></div>`}).join('')}</div>`;
  return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`;
@@ -597,7 +656,8 @@ function moves(r){
 function valid(id,key){
  const r=DATA.incidents.find(x=>x.id===id),o=r?.options.find(o=>o.key===key);
  if(!o?.ok||o.violations.length)return;
- const entry={option:key,version:ST.version+1,affected:r.affected,changes:o.changes,blocked:r.blocked,trigger:r.trigger};
+ const entry={option:key,version:ST.version+1,affected:r.affected,changes:o.changes,blocked:r.blocked,
+  trigger:r.trigger,cutoff:r.cutoff,source:incidentSource(r),revision:r.revision};
  if(!approve('incident:'+id,entry))return;
  log(`Agenda v${ST.version} · ${INC[id][0]} · ${pl(o.changes.length,'cita modificada','citas modificadas')}`);
  render();
@@ -618,19 +678,51 @@ function formInc(){const f=cur.nf,aff=affectedBy(f),allRes=Object.values(DATA.re
  :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" min="1" max="14" value="${f.days}" onchange="cur.nf.days=+this.value"></label>`}</div>
  ${f.type!=='RESULT_DELAY'?`<div class="note ${aff.length?'warn':'ok'}" style="margin-top:14px">${aff.length?`<b>Citas afectadas (${aff.length}):</b> ${aff.map(b=>`${b.pid} · ${AN[b.act]} ${hm(b.start)}`).join(' · ')}`:'Ninguna cita del estudio se ve afectada: se puede registrar sin replanificar.'}</div>`:''}
  <div class="chips" style="margin-top:16px">${LIVE?`<button class="btn pri" onclick="submitInc()">Recalcular con el motor</button>`:`<span class="small">Para recalcular en vivo, arranca <code>python serve.py</code> y abre <b>http://127.0.0.1:8765</b>.</span>`}<button class="btn" onclick="closeModal()">Cancelar</button></div>`)}
-async function submitInc(){const f=cur.nf,body={type:f.type,target:f.target,date:f.date,start:f.start,end:f.end,act:f.act,visit:'S',days:f.days};
- modal(`<p style="font-size:16px"><span class="spin"></span>El motor está buscando la mejor solución…</p><p class="small mute">Comprueba ventanas, orden de pruebas, informes, salas y profesionales, y compara dos alternativas. Suele tardar entre 10 y 40 segundos.</p>`);
- try{const res=await fetch('/api/incident',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const r=await res.json();if(!res.ok)throw new Error(r.error||res.status);
-  r.id='V'+(ST.live.length+1);r.title=f.type==='BLOCK_RESOURCE'?`${rn(f.target)} no disponible (${dl(f.date)})`:f.type==='PARTICIPANT_UNAVAILABLE'?`${f.target} no puede el ${dl(f.date)}`:`Informe de ${AN[f.act].toLowerCase()} de ${f.target}: ${f.days} días de retraso`;
-  ST.live.push(r);DATA.incidents.push(r);INC_LIVE(r);save();log(`Imprevisto nuevo: ${r.title}`);closeModal();go('inc',{inc:r.id})}
- catch(e){modal(`<p><b>No se ha podido recalcular:</b> ${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}}
+function submitInc(){
+ const f=cur.nf;
+ const title=f.type==='BLOCK_RESOURCE'?`${rn(f.target)} no disponible (${dl(f.date)})`:f.type==='PARTICIPANT_UNAVAILABLE'?`${f.target} no puede el ${dl(f.date)}`:`Informe de ${AN[f.act].toLowerCase()} de ${f.target}: ${f.days} días de retraso`;
+ return calculateIncident(f,title);
+}
 
-function unval(id){
- if(!can('validate')||!incidentApproval(id))return;
- delete ST.approved['incident:'+id];
- for(const p of PIDS)delete ST.calls[id+p];
+function recalculateIncident(id){
+ const current=DATA.incidents.find(r=>r.id===id);
+ const source=incidentSource(current);
+ if(source&&!incidentApproval(id))return calculateIncident(source,INC[id][0],id.startsWith('V')?id:null);
+}
+
+async function calculateIncident(source,title,existingId){
+ if(!LIVE||!can('create'))return;
+ modal(`<p style="font-size:16px"><span class="spin"></span>El motor está buscando la mejor solución…</p><p class="small mute">Calculando sobre la agenda v${ST.version} y sus imprevistos aprobados.</p>`);
+ try{
+  const r=await requestAgenda(source);
+  r.id=existingId||'V'+(ST.live.length+1);
+  r.title=title;
+  for(const collection of [ST.live,DATA.incidents]){
+   const i=collection.findIndex(previous=>previous.id===r.id);
+   if(i<0)collection.push(r);else collection[i]=r;
+  }
+  delete ST.opt[r.id];INC_LIVE(r);save();closeModal();go('inc',{inc:r.id});
+ }catch(e){modal(`<p><b>No se ha podido recalcular:</b> ${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
+}
+
+function removeApproval(key){
+ if(!can('validate')||!ST.approved[key])return false;
+ const retained=Object.entries(ST.approved).filter(([k])=>k!==key).map(([,entry])=>entry);
+ const dependency=retained.find(entry=>entry.dependsOn?.includes(key));
+ const error=dependency?'Una aprobación posterior utilizó esta versión. Deshaz primero los cambios que dependen de ella.':agendaWith(retained).error;
+ if(error){
+  modal(`<h2>No se puede deshacer este cambio</h2><p>${esc(error)}</p><button class="btn" onclick="closeModal()">Volver</button>`);
+  return false;
+ }
+ delete ST.approved[key];
  ST.version++;
  refreshAgenda();
+ return true;
+}
+
+function unval(id){
+ if(!removeApproval('incident:'+id))return;
+ for(const p of PIDS)delete ST.calls[id+p];
  log(`Agenda v${ST.version} · ${INC[id][0]} · validación deshecha`);
  render();
 }
@@ -665,7 +757,9 @@ function upcoming(p){const bs=sorted(P[p]||[]);return bs.filter(b=>b.visit===bs[
 function chatInit(p){if(!ST.chats[p])ST.chats[p]=[{f:'bot',h:`Hola 👋 Soy el asistente de la Unidad de Memoria de Sant Pau. Puedo decirle sus próximas citas, cómo llegar o ayudarle a cambiar una cita. Para dudas médicas le pongo en contacto con el equipo.`}];return ST.chats[p]}
 function say(p,f,h){chatInit(p).push({f,h});save()}
 function bot(p,text){
- const t=norm(text),alts=(X.alternatives||{})[p]||{},keys=Object.keys(alts).sort();
+ const t=norm(text),alts=(X.alternatives||{})[p]||{};
+ const visits=STUDIES[studyOf(p)].visits.slice(0,2);
+ const keys=[...new Set((P[p]||[]).filter(b=>visits.includes(b.visit)).map(b=>b.start.slice(0,10)))].sort();
  if(/dolor|mare|medica|pastilla|efecto|sintoma|fiebre|ayun|sangr|vomit|duda medica/.test(t)){
   ST.reqs.push({id:Date.now(),pid:p,type:'clin',text,status:'pendiente'});
   return `Es una consulta médica, así que no la respondo yo: se la paso ahora al equipo de enfermería del ensayo y le llamarán hoy. Si es urgente, llame al 112.`}
@@ -677,9 +771,9 @@ function bot(p,text){
   if(month>=0)cand=cand.filter(k=>dt(k).getMonth()===month);
   if(!(n||w)||!cand.length)return `¿Qué día no puede venir? Estas son sus próximas citas:<ul>${keys.map(k=>`<li>${dL(k)}</li>`).join('')}</ul><i data-q="${keys.map(k=>'No puedo el '+dL(k)).join('|')}"></i>`;
   if(cand.length>1)return `Tengo más de una cita que coincide. Elija una fecha:<ul>${cand.map(k=>`<li>${dL(k)}</li>`).join('')}</ul><i data-q="${cand.map(k=>'No puedo el '+dL(k)).join('|')}"></i>`;
-  const k=cand[0],a=alts[k];
+  const k=cand[0],a=alts[k]||{ok:false,cause:'Hay que calcular una alternativa para esta fecha.'};
   if(ST.reqs.some(q=>q.pid===p&&q.day===k&&q.status==='pendiente'))return `Ya tenemos su petición para el ${dL(k)}; el equipo la está revisando.`;
-  const error=a.ok?agendaWith([...Object.values(ST.approved),patientEntry(p,a.changes)]).error:a.cause;
+  const error=a.ok?agendaWith([...Object.values(ST.approved),patientEntry(p,k,a.changes)]).error:a.cause;
   ST.reqs.push({id:Date.now(),pid:p,type:'move',day:k,ok:a.ok&&!error,changes:a.changes||[],cause:error||'',status:'pendiente'});
   if(!a.ok||error)return `Entendido, no puede el ${dL(k)}. Coordinación tiene que revisar otra fecha. De momento su cita se mantiene.`;
   return `Entendido, no puede el ${dL(k)}. He encontrado esta alternativa que respeta el protocolo:<ul>${a.changes.slice(0,5).map(c=>`<li>${AN[c.act]}: <b>${dL(c.new)} a las ${hm(c.new)}</b></li>`).join('')}${a.changes.length>5?`<li>y ${a.changes.length-5} cambio(s) más</li>`:''}</ul>${a.changes.length>1?'<span style="font-size:13px;color:#66757B">Al mover una prueba, otras de la misma visita se reajustan para respetar el orden y la espera de los informes.</span><br>':''}Se la paso al equipo para que la confirme. <b>Hasta entonces su cita actual se mantiene.</b>`}
@@ -693,14 +787,42 @@ function bot(p,text){
  return `Puedo ayudarle con sus próximas citas, cómo llegar o cambiar una cita si no puede venir. Para dudas médicas le paso con el equipo.`;
 }
 function send(text){const p=cur.chat;text=(text||'').trim();if(!text)return;chatInit(p);say(p,'me',esc(text));say(p,'bot',bot(p,text));render()}
-const patientEntry=(pid,changes)=>({affected:[pid],changes,blocked:[]});
+const patientSource=(pid,day)=>({type:'PARTICIPANT_UNAVAILABLE',target:pid,date:day});
+function patientEntry(pid,day,changes,proposal={}){
+ return {affected:[pid],changes,blocked:[],source:patientSource(pid,day),
+  revision:proposal.revision,cutoff:proposal.cutoff};
+}
+
+async function recalculateRequest(id){
+ const q=ST.reqs.find(r=>r.id===id);
+ if(!LIVE||!can('validate')||q?.type!=='move'||q.status!=='pendiente')return;
+ modal(`<p><span class="spin"></span> Buscando una alternativa para ${q.pid} en la agenda v${ST.version}…</p>`);
+ try{
+  const result=await requestAgenda(patientSource(q.pid,q.day),true);
+  if(q.status!=='pendiente'){closeModal();return}
+  const option=result.options.find(o=>o.ok);
+  q.ok=!!option;q.changes=option?.changes||[];
+  q.cause=option?'':result.infeasible[0]?.cause||result.violations[0]||'El motor no encontró una alternativa.';
+  q.revision=result.revision;q.cutoff=result.cutoff;
+  save();closeModal();render();
+ }catch(e){modal(`<p>${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}
+}
+
+function undoRequest(id){
+ const q=ST.reqs.find(r=>r.id===id);
+ if(q?.status!=='aprobada'||!removeApproval('request:'+id))return;
+ q.status='pendiente';q.ok=false;q.cause='La aprobación se deshizo. Coordinación puede buscar una nueva alternativa.';
+ say(q.pid,'bot','Coordinación ha reabierto la solicitud. Puede consultar las citas vigentes en su agenda.');
+ log(`Agenda v${ST.version} · ${q.pid} · aprobación deshecha`);render();
+}
+
 function decide(id,ok){const q=ST.reqs.find(r=>r.id===id);
  if(!q||q.status!=='pendiente'||!can('validate'))return;
  if(q.type==='clin'){q.status='derivada';say(q.pid,'bot','El equipo de enfermería ha recibido su consulta y le llamará en breve.');log(`${q.pid}: consulta médica derivada a enfermería`)}
  else if(ok){
-  if(!q.ok||!approve('request:'+id,patientEntry(q.pid,q.changes)))return;
+  if(!q.ok||!approve('request:'+id,patientEntry(q.pid,q.day,q.changes,q)))return;
   q.status='aprobada';
-  say(q.pid,'bot',`✅ Confirmado. Sus citas actualizadas:<ul>${q.changes.map(c=>`<li>${AN[c.act]}: <b>${dL(c.new)} a las ${hm(c.new)}</b></li>`).join('')}</ul>`);
+  say(q.pid,'bot',q.changes.length?`✅ Confirmado. Sus citas actualizadas:<ul>${q.changes.map(c=>`<li>${AN[c.act]}: <b>${dL(c.new)} a las ${hm(c.new)}</b></li>`).join('')}</ul>`:'Coordinación confirmó su aviso. Su agenda vigente ya respeta ese día.');
   log(`Agenda v${ST.version} · ${q.pid} · ${pl(q.changes.length,'cita modificada','citas modificadas')}`);
  }
  else{q.status='rechazada';say(q.pid,'bot',`El equipo le llamará para buscar una solución. De momento su cita del ${dL(q.day)} se mantiene.`);log(`${q.pid}: cambio no aceptado, se le llamará`)}
@@ -718,11 +840,23 @@ function chat(){
   <div class="qr">${quick.map(q=>`<button onclick="send(this.textContent)">${esc(q)}</button>`).join('')}</div>
   <form class="ph-in" onsubmit="send(this.q.value);return false"><input name="q" placeholder="Escriba un mensaje…" autocomplete="off"><button aria-label="Enviar">➤</button></form></div></div>
  <div ${ST.role==='pac'?'style="display:none"':''}><div class="card"><h2>Lo que ve coordinación</h2><p class="sub">Peticiones que llegan por el asistente, con la alternativa ya calculada y comprobada.</p>
-  ${reqs.length?reqs.map(q=>`<div class="req"><div class="phead" style="align-items:center"><b>${q.pid} · ${q.type==='clin'?'Consulta médica':'No puede venir el '+dL(q.day)}</b><span class="badge ${q.status==='pendiente'?'b-warn':q.status==='rechazada'?'b-bad':'b-ok'}">${q.status}</span></div>
-   ${q.type==='clin'?`<p class="small">«${esc(q.text)}»</p>`:q.ok?`<ul>${q.changes.map(c=>`<li>${AN[c.act]} (${VN[c.visit]}): <s class="mute">${dl(c.old)} ${hm(c.old)}</s> → <b>${dl(c.new)} ${hm(c.new)}</b>${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</li>`).join('')}</ul>`:`<p class="small">Sin alternativa automática: ${esc(q.cause)}</p>`}
-   ${q.status==='pendiente'&&can('validate')?(q.type==='clin'?`<button class="btn pri sm" onclick="decide(${q.id},true)">Derivar a enfermería</button>`:`${q.ok?`<button class="btn pri sm" onclick="decide(${q.id},true)">Aprobar y avisar</button> `:''}<button class="btn sm" onclick="decide(${q.id},false)">${q.ok?'No aceptar y llamar':'Llamar al participante'}</button>`):''}</div>`).join(''):'<p class="mute">Todavía no hay peticiones. Prueba a escribir «no puedo el martes» en el móvil.</p>'}</div>
+  ${reqs.length?reqs.map(requestCard).join(''):'<p class="mute">Todavía no hay peticiones. Prueba a escribir «no puedo el martes» en el móvil.</p>'}</div>
   <div class="card"><h2>Cómo funciona</h2><p class="small">El asistente reconoce qué pide la persona: su próxima cita, un cambio, cómo llegar o una duda médica. En esta demo lo hace con reglas sencillas; en producción lo haría un modelo de lenguaje que solo usa información autorizada. Las fechas alternativas no las inventa: las calcula el mismo motor que el resto del plan, respetando todas las reglas del protocolo.</p>
-  <button class="btn ghost sm" onclick="ST.chats={};ST.reqs=[];save();render()">Reiniciar las conversaciones</button></div></div></div>`;
+  <button class="btn ghost sm" onclick="ST.chats={};ST.reqs=ST.reqs.filter(q=>q.status==='aprobada');save();render()">Reiniciar las conversaciones</button></div></div></div>`;
+}
+
+function requestCard(q){
+ const clinical=q.type==='clin',pending=q.status==='pendiente';
+ const stale=pending&&q.revision!=null&&q.revision!==ST.version;
+ const ready=q.ok&&!stale;
+ const canCalculate=LIVE&&pending&&!clinical&&(q.revision==null||stale);
+ return `<div class="req"><div class="phead" style="align-items:center"><b>${q.pid} · ${clinical?'Consulta médica':'No puede venir el '+dL(q.day)}</b><span class="badge ${pending?'b-warn':q.status==='rechazada'?'b-bad':'b-ok'}">${q.status}</span></div>
+  ${clinical?`<p class="small">«${esc(q.text)}»</p>`:stale?`<p class="small">Esta propuesta se calculó sobre la agenda v${q.revision}. La agenda vigente es la v${ST.version}.</p>`:ready?(q.changes.length?`<ul>${q.changes.map(c=>`<li>${AN[c.act]} (${VN[c.visit]}): <s class="mute">${when(c.old)}</s> → <b>${when(c.new)}</b>${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</li>`).join('')}</ul>`:'<p class="small">La agenda vigente ya respeta ese día.</p>'):`<p class="small">${esc(q.cause)}</p>`}
+  ${pending&&can('validate')?(clinical?`<button class="btn pri sm" onclick="decide(${q.id},true)">Derivar a enfermería</button>`:`<div class="chips">
+    ${canCalculate?`<button class="btn ${ready?'':'pri'} sm" onclick="recalculateRequest(${q.id})">Recalcular sobre agenda v${ST.version}</button>`:''}
+    ${ready?`<button class="btn pri sm" onclick="decide(${q.id},true)">Aprobar y avisar</button>`:''}
+    <button class="btn sm" onclick="decide(${q.id},false)">${ready?'No aceptar y llamar':'Llamar al participante'}</button></div>`):''}
+  ${q.status==='aprobada'&&can('validate')?`<button class="btn ghost sm" onclick="undoRequest(${q.id})">Deshacer aprobación</button>`:''}</div>`;
 }
 const SUN_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',MOON_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
 /* ---------- modo oscuro con onda desde el botón ---------- */

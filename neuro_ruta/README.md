@@ -19,10 +19,15 @@ pulsa **Validar y actualizar agenda** y abre **Ver agenda actualizada**.
 El cambio queda guardado en el navegador y se refleja en las vistas, la citación
 y la exportación de calendario. `?reset` vuelve a la agenda inicial.
 
-El simulador de capacidad y las alternativas precalculadas parten de la agenda
-inicial. Si dos propuestas afectan a la misma persona, solapan un recurso o
-contradicen un bloqueo aprobado, la demo avisa a coordinación antes de aplicar
-la segunda. El selector de roles simula la experiencia de cada perfil.
+Los imprevistos en vivo se calculan sobre la agenda vigente, incluidas las
+citas movidas, los bloqueos y las indisponibilidades aprobadas. En el asistente,
+coordinación puede usar **Recalcular sobre agenda** para buscar una alternativa
+sin mover citas de otros participantes. Si cambia la versión durante el cálculo,
+hay que actualizar la propuesta antes de aprobarla.
+
+El simulador de capacidad y los casos precalculados parten de la agenda
+inicial. Los casos precalculados se pueden recalcular con el servidor cuando
+ya hay cambios activos. El selector de roles simula la experiencia de cada perfil.
 
 ## Qué hay
 

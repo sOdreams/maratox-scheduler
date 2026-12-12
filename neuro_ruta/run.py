@@ -160,13 +160,18 @@ class IncidentContext:
     notice: int
 
 
-def incident_context(D, plan, inc):
+def incident_context(D, plan, inc, prior=None):
     typ, tgt = inc["type"], inc["target_id"]
     now = dt.datetime.fromisoformat(inc["trigger_at"])
     now_m = (now.date() - e.Y0).days * DAY + now.hour * 60 + now.minute
+    if prior:
+        now_m = max(now_m, prior.notice)
     ctx = Ctx(not_before=max(e.START, now_m))
     blocked, affected = [], set()
-    avail = dict(D.avail)
+    avail = dict(prior.participant_availability if prior else D.avail)
+    if prior:
+        ctx.report_extra = dict(prior.solver.report_extra)
+        ctx.forbid = {key: set(days) for key, days in prior.solver.forbid.items()}
     uday = None
     if typ in ("BLOCK_RESOURCE", "BLOCK_GROUP"):
         res = D.groups[tgt] if typ == "BLOCK_GROUP" else [tgt]
@@ -179,19 +184,20 @@ def incident_context(D, plan, inc):
     elif typ == "CANCEL_APPOINTMENT":
         affected.add(tgt)
     elif typ == "RESULT_DELAY":
-        ctx.report_extra[(tgt, inc.get("visit") or "S", inc["reference"] or "A05")] = int(inc.get("dies") or 3)
+        key = tgt, inc.get("visit") or "S", inc["reference"] or "A05"
+        ctx.report_extra[key] = max(ctx.report_extra.get(key, 0), int(inc.get("dies") or 3))
         affected.add(tgt)
     elif typ == "PARTICIPANT_UNAVAILABLE":   # el participante avisa de que no puede venir un día
         uday = dnum(inc["data_o_periode"])
         affected.add(tgt)
         for b in plan[tgt]:
-            ctx.forbid[(tgt, b.visit, b.act)] = {uday}
+            ctx.forbid.setdefault((tgt, b.visit, b.act), set()).add(uday)
     elif typ == "LIMIT_AVAILABILITY":
         avail[tgt] = {2: (480, 720), 5: (480, 720)}
-        ctx.avail = {tgt: avail[tgt]}
         affected.add(tgt)
-    released = set()
-    free = e.copy_free(D.free)
+    ctx.avail = avail
+    released = set(prior.released) if prior else set()
+    free = e.copy_free(prior.available if prior else D.free)
     for pid, bookings in plan.items():
         for b in bookings:
             if b.end <= now_m:
@@ -207,7 +213,9 @@ def incident_context(D, plan, inc):
                     for r in b.res:
                         e.add_free(free, r, b.start, b.end + MARGIN)
             if b.appt and canceled and typ == "CANCEL_APPOINTMENT":
-                ctx.forbid[(pid, b.visit, b.act)] = {b.start // DAY}
+                ctx.forbid.setdefault((pid, b.visit, b.act), set()).add(b.start // DAY)
+    if prior:
+        blocked = prior.blocked + blocked
     return IncidentContext(ctx, free, avail, blocked, affected, released, now_m)
 
 
@@ -217,8 +225,9 @@ def verify_incident(D, base, plan, context):
     for pid, bookings in plan.items():
         by = {(b.visit, b.act): b for b in bookings}
         for b in base[pid]:
+            replacement = by.get((b.visit, b.act))
             keep = b.end <= context.notice or (b.appt and b.appt not in context.released)
-            if keep and by.get((b.visit, b.act)) != b:
+            if replacement != b and (keep or replacement and replacement.start < context.solver.not_before):
                 errs.append(f"{pid} {b.visit}/{b.act}: se ha movido una cita protegida (R10)")
         for b in bookings:
             forbidden = context.solver.forbid.get((pid, b.visit, b.act), ())
@@ -237,16 +246,22 @@ def plan_changes(before, after):
             if o != b:
                 changes.append(dict(pid=pid, visit=b.visit, act=b.act, old=fmt(o.start),
                                     new=fmt(b.start), new_end=fmt(b.end), confirmed=o.fixed,
-                                    old_res=list(o.res), res=list(b.res), appt=b.appt))
+                                    old_res=list(o.res), old_appt=o.appt, res=list(b.res), appt=b.appt))
     return changes
 
 
-def apply_saved_changes(D, base, changes):
+def apply_saved_changes(D, base, changes, *, check_source=False):
     """Reconstruye una alternativa guardada, incluidos los artefactos de la demo anteriores."""
     by = {pid: {(b.visit, b.act): b for b in bs} for pid, bs in base.items()}
+    seen = set()
     for c in changes:
         key = c["visit"], c["act"]
         b = by[c["pid"]][key]
+        booking_id = (b.pid, *key)
+        if check_source and (booking_id in seen or c["old"] != fmt(b.start) or tuple(c["old_res"]) != b.res
+                             or c.get("old_appt", b.appt) != b.appt):
+            raise ValueError(f"{b.pid} {b.visit}/{b.act}: la cita original ha cambiado")
+        seen.add(booking_id)
         start = dnum(c["new"][:10]) * DAY + hm(c["new"][11:])
         appt = c.get("appt", "")
         by[b.pid][key] = replace(b, start=start, end=start + D.acts[b.act]["dur"],
@@ -254,9 +269,9 @@ def apply_saved_changes(D, base, changes):
     return {pid: list(bs.values()) for pid, bs in by.items()}
 
 
-def run_incident(D, base, inc, time_limit):
+def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True):
     plan = {p: list(bs) for p, bs in base.items()}
-    context = incident_context(D, plan, inc)
+    context = incident_context(D, plan, inc, prior)
     ctx, affected, released = context.solver, context.affected, context.released
     free = e.copy_free(context.available)
     for r, s, en in context.blocked:
@@ -278,7 +293,7 @@ def run_incident(D, base, inc, time_limit):
             prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt not in released}
             if stable:
                 new = None
-                if p in affected and context.blocked:
+                if p in affected and inc["type"] in {"BLOCK_RESOURCE", "BLOCK_GROUP"}:
                     quick = dict(protected)
                     for b in old:
                         hit = any(r in b.res and b.start < en and s < b.end + MARGIN
@@ -301,7 +316,7 @@ def run_incident(D, base, inc, time_limit):
 
     # 1) mover solo a los afectados; 2) si no cabe, permitir recolocar a todos (cascada mínima)
     newp, notes = attempt(set(affected))
-    if notes and len(affected) < len(plan):
+    if allow_cascade and notes and len(affected) < len(plan):
         newp2, notes2 = attempt(set(plan))
         if len(notes2) < len(notes):
             newp, notes = newp2, notes2
@@ -330,8 +345,10 @@ def run_incident(D, base, inc, time_limit):
             if b["ok"] and b["days_delta"] < opts[0]["days_delta"]:
                 opts.append(b)
     A = opts[0]
+    new_blocks = context.blocked[len(prior.blocked):] if prior else context.blocked
     return dict(id=inc["scenario_id"], type=inc["type"], action=inc["accio"], trigger=inc["trigger_at"],
-                affected=sorted(affected), blocked=[(r, fmt(s), fmt(en)) for r, s, en in context.blocked],
+                affected=sorted(affected), blocked=[(r, fmt(s), fmt(en)) for r, s, en in new_blocks],
+                cutoff=fmt(context.notice),
                 moved=A["moved"], changes=A["changes"], infeasible=notes, ok=A["ok"], violations=A["violations"],
                 metrics=A["metrics"], options=opts)
 
