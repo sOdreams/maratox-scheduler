@@ -25,3 +25,41 @@ data["resnames"] = {r["resource_id"]: r["nom"] for r in e.rd("recursos.csv")}
 html = (H / "app.html").read_text().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
 (OUT / "app.html").write_text(html)
 print(f"→ out/app.html ({len(html) // 1024} KB)")
+
+
+# ---------------------------------------------------------------- presentación (cifras reales)
+def summary():
+    import math
+    D = e.load()
+    m = data["metrics"]
+    p2 = [p for p in D.parts if D.parts[p].get("study_id") == "NEURO-RUTA-02"]
+    pid, lo = "P002", None
+    rm = [d for d in range(365) if D.free["RM01"].get(d) and D.free["RM_SALA"].get(d)]
+    rm2 = [d for d in rm if e.ddate(d).isoweekday() in D.avail[pid]]
+    lo, hi = e.dnum(D.parts[pid]["d0_min"]) - 28, e.dnum(D.parts[pid]["d0_max"]) - 1
+    rm3 = [d for d in rm2 if lo <= d <= hi and d >= 30]
+    space = 0.0
+    for q in D.parts:
+        pp, vw = D.parts[q], {v: (a, b) for v, a, b in e.proto(D, q)["visits"]}
+        for v, a in e.required(D, q):
+            c = e.candidates(D, D.free, q, v, a, e.dnum(pp["d0_min"]) + vw[v][0], e.dnum(pp["d0_max"]) + vw[v][1], e.Ctx())
+            space += math.log10(max(1, sum((h - l) // 5 + 1 for _, _, l, h in c)))
+    incs = []
+    for r in data["incidents"]:
+        opts = r.get("options") or [dict(changes=r["changes"], moved=r["moved"], days_delta=0)]
+        incs.append(dict(id=r["id"], ok=r["ok"], cause=(r["infeasible"][0]["cause"] if r["infeasible"] else ""),
+                         options=[dict(changes=len(o["changes"]), moved=len(o["moved"]), days=o.get("days_delta", 0))
+                                  for o in opts]))
+    cap = {k: [x["ok"] for x in v["rows"]] for k, v in (data["extras"] or {}).get("capacity", {}).items()}
+    return dict(visits=8, acts_pp=round(sum(len(e.required(D, p)) for p in p2) / len(p2)), space=round(space),
+                violations=len(data["violations"]), sched=m["participants"], npart=len(D.parts),
+                nstudies=len(D.studies), activities=m["activities"],
+                avg_days=round(sum(len({x["start"][:10] for x in data["plan"][p]}) for p in p2) / len(p2), 1),
+                funnel=[len(rm), len(rm2), len(rm3), 1], incidents=incs, capacity=cap)
+
+
+P = H.parent / "presentacion"
+if (P / "template.html").exists():
+    (P / "index.html").write_text((P / "template.html").read_text().replace(
+        "/*__SUM__*/null", json.dumps(summary(), ensure_ascii=False)))
+    print("→ presentacion/index.html")

@@ -29,10 +29,13 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
         req = set(e.required(D, pid))
         if set(by) != req:
             errs.append(f"{pid}: faltan {sorted(req - set(by))} / sobran {sorted(set(by) - req)}")
-        d0 = by[("B", "A09")].start // DAY
+        SD = e.proto(D, pid)
+        cfg = SD["cfg"]
+        d0v, d0a = cfg["d0"]["visita"], cfg["d0"]["activitat"]
+        d0 = by[(d0v, d0a)].start // DAY
         if not dnum(p["d0_min"]) <= d0 <= dnum(p["d0_max"]):
             errs.append(f"{pid}: D0 fuera de rango (R02)")
-        win = {v: (lo, hi) for v, lo, hi in D.visits}
+        win = {v: (lo, hi) for v, lo, hi in SD["visits"]}
         for b in bs:
             d = b.start // DAY
             lo, hi = win[b.visit]
@@ -59,7 +62,7 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
                     if rr == r and b.start < en and s < b.end + MARGIN:
                         errs.append(f"{pid} {b.act}: usa {r} bloqueado")
         # precedencias
-        for v, *_ in D.visits:
+        for v, *_ in SD["visits"]:
             va = {a: by[(v, a)] for (vv, a) in by if vv == v}
             if not va:
                 continue
@@ -67,24 +70,25 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
                 if x in va and y in va and not va[x].end <= va[y].start:
                     errs.append(f"{pid} {v}: {x} debe ir antes que {y}")
             for a in va:
-                if a != "A01": before("A01", a)
-                if a != "A10": before(a, "A10")
-            before("A03", "A02"); before("A02", "A08"); before("A08", "A09")
-            def rep(a, days):
-                if a in va and "A08" in va:
-                    ready = (va[a].start // DAY + days + report_extra.get((pid, v, a), 0)) * DAY + 480
-                    if va["A08"].start < ready:
-                        errs.append(f"{pid} {v}: A08 antes del informe de {a} (R04/R05/R09)")
-            if v == "S":
-                rep("A03", 2); rep("A05", 1); rep("A06", 1)
-            if v in ("W8", "W16"):
-                rep("A05", 1)
-            if "A06" in va and "A07" in va and va["A06"].start // DAY == va["A07"].start // DAY:
-                errs.append(f"{pid}: PET amiloide y tau el mismo día (R06)")
-            if v == "B" and va["A09"].start // DAY != d0:
-                errs.append(f"{pid}: A09 de B no es D0")
+                if a != cfg["primera"]: before(cfg["primera"], a)
+                if a != cfg["ultima"]: before(a, cfg["ultima"])
+            for x, y in cfg.get("ordre", []):
+                before(x, y)
+            rb = cfg.get("informes_abans", {}).get(v)
+            if rb and rb["activitat"] in va:
+                for a in rb["requereix"]:
+                    if a in va:
+                        ready = (va[a].start // DAY + cfg["dies_informe"][a]
+                                 + report_extra.get((pid, v, a), 0)) * DAY + 480
+                        if va[rb["activitat"]].start < ready:
+                            errs.append(f"{pid} {v}: {rb['activitat']} antes del informe de {a} (R04/R05/R09)")
+            for x, y in cfg.get("dies_diferents", []):
+                if x in va and y in va and va[x].start // DAY == va[y].start // DAY:
+                    errs.append(f"{pid}: {x} y {y} el mismo día (R06)")
+            if v == d0v and va[d0a].start // DAY != d0:
+                errs.append(f"{pid}: {d0a} de {v} no es D0")
         # R12, solapes del participante con gap R08, máximo diario
-        vorder = [v for v, *_ in D.visits]
+        vorder = [v for v, *_ in SD["visits"]]
         bs_sorted = sorted(bs, key=lambda b: b.start)
         for x, y in zip(bs_sorted, bs_sorted[1:]):
             if vorder.index(y.visit) < vorder.index(x.visit):
@@ -92,7 +96,7 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=()):
             if x.start // DAY == y.start // DAY:
                 bx = "B" if any(D.building[r] == "B" for r in x.res) else "A"
                 byy = "B" if any(D.building[r] == "B" for r in y.res) else "A"
-                g = max(15 if x.act == "A04" else 0, 5 if bx == byy else 15)
+                g = max(cfg.get("descans_posterior", {}).get(x.act, 0), 5 if bx == byy else 15)
                 if y.start < x.end + g:
                     errs.append(f"{pid} {fmt(x.start)}: {x.act}->{y.act} sin descanso/traslado (R08)")
         per_day = defaultdict(int)
@@ -135,7 +139,7 @@ def run_incident(D, base, inc, time_limit):
     blocked, affected = [], set()
     plan = {p: list(bs) for p, bs in base.items()}
     avail = dict(D.avail)
-    cancel = None
+    cancel, uday = None, None
     if typ in ("BLOCK_RESOURCE", "BLOCK_GROUP"):
         res = D.groups[tgt] if typ == "BLOCK_GROUP" else [tgt]
         per = inc["data_o_periode"].split("/")
@@ -150,8 +154,16 @@ def run_incident(D, base, inc, time_limit):
         cancel = inc["reference"]
         affected.add(tgt)
     elif typ == "RESULT_DELAY":
-        ctx.report_extra[(tgt, "S", inc["reference"] or "A05")] = 3
+        ctx.report_extra[(tgt, inc.get("visit") or "S", inc["reference"] or "A05")] = int(inc.get("dies") or 3)
         affected.add(tgt)
+    elif typ == "PARTICIPANT_UNAVAILABLE":   # el participante avisa de que no puede venir un día
+        uday = dnum(inc["data_o_periode"])
+        affected.add(tgt)
+        for b in plan[tgt]:
+            ctx.forbid[(tgt, b.visit, b.act)] = {uday}
+            if b.appt and b.start // DAY == uday:
+                for r in b.res:
+                    e.add_free(free, r, b.start, b.end + MARGIN)
     elif typ == "LIMIT_AVAILABILITY":
         avail[tgt] = {2: (480, 720), 5: (480, 720)}
         ctx.avail = {tgt: avail[tgt]}
@@ -171,19 +183,25 @@ def run_incident(D, base, inc, time_limit):
         for p, bs in plan.items():
             if any(r in b.res and b.start < en and s < b.end + MARGIN and b.start >= now_m for b in bs):
                 affected.add(p)
-    def attempt(group):
+    def attempt(group, stable=True, base=None):
+        bp = base or plan
         fr = e.copy_free(free)
-        for p, bs in plan.items():
+        for p, bs in bp.items():
             if p not in group:
                 e.book(fr, bs)
         res, notes = {}, []
         for p in sorted(group, key=lambda p: (p not in affected, p)):  # afectados primero
-            old = plan[p]
+            old = bp[p]
             # R10: se conservan las completadas y las confirmadas que el imprevisto no toca
-            hit = lambda b: any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
+            hit = lambda b: (any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
+                             or (p == tgt and uday is not None and b.start // DAY == uday))
             fixed = [b for b in old if b.appt != cancel and (b.end <= now_m or (b.appt and not hit(b)))]
             prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt != cancel}
-            new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
+            if stable:
+                new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
+            else:   # alternativa: reoptimizar libremente (menos días), partiendo del plan actual
+                new, info = e.solve_participant(D, fr, p, ctx, fixed, None, time_limit=time_limit,
+                                                hint={k: v[0] for k, v in prev.items()})
             if new is None:
                 notes.append(dict(pid=p, cause=e.diagnose(D, fr, p, ctx, fixed, prev)))
                 continue
@@ -197,25 +215,41 @@ def run_incident(D, base, inc, time_limit):
         newp2, notes2 = attempt(set(plan))
         if len(notes2) < len(notes):
             newp, notes = newp2, notes2
-    changes, ok = [], not notes
-    for p in sorted(newp):
-        old = plan[p]
-        plan[p] = newp[p]
-        oldk = {(b.visit, b.act): b for b in old}
-        for b in newp[p]:
-            o = oldk.get((b.visit, b.act))
-            if o is None or o.start != b.start or o.appt == cancel:
-                changes.append(dict(pid=p, visit=b.visit, act=b.act,
-                                    old=fmt(o.start) if o else "—", new=fmt(b.start),
-                                    confirmed=bool(o and o.appt), res=list(b.res)))
-    for n in notes:
-        plan[n["pid"]] = [b for b in plan[n["pid"]] if b.appt != cancel]
-    errs = verify(D, {p: plan[p] for p in plan if not any(n["pid"] == p for n in notes)},
-                  free0=_free_with(D, cancel, plan), avail=avail, report_extra=ctx.report_extra,
-                  blocked=[x for x in blocked])
-    return dict(id=sid, type=typ, action=inc["accio"], trigger=inc["trigger_at"],
-                affected=sorted(affected), moved=sorted({c['pid'] for c in changes}), changes=changes, infeasible=notes, ok=ok,
-                violations=errs, metrics=metrics(D, plan))
+    ok = not notes
+    ndays = lambda bs: len({b.start // DAY for b in bs})
+
+    def option(key, label, newp):
+        pl = {**plan, **newp}
+        for n in notes:
+            pl[n["pid"]] = [b for b in plan[n["pid"]] if b.appt != cancel]
+        ch = []
+        for p in sorted(newp):
+            oldk = {(b.visit, b.act): b for b in plan[p]}
+            for b in newp[p]:
+                o = oldk.get((b.visit, b.act))
+                if o is None or o.start != b.start or o.appt == cancel:
+                    ch.append(dict(pid=p, visit=b.visit, act=b.act, old=fmt(o.start) if o else "—",
+                                   new=fmt(b.start), confirmed=bool(o and o.appt), res=list(b.res)))
+        moved = sorted({c["pid"] for c in ch})
+        errs = verify(D, {p: pl[p] for p in pl if not any(n["pid"] == p for n in notes)},
+                      free0=_free_with(D, cancel, pl), avail=avail, report_extra=ctx.report_extra,
+                      blocked=list(blocked))
+        return dict(key=key, label=label, changes=ch, moved=moved, violations=errs,
+                    days_delta=sum(ndays(newp[p]) - ndays(plan[p]) for p in moved),
+                    days_after={p: ndays(newp[p]) for p in moved}, metrics=metrics(D, pl))
+
+    opts = [option("estable", "Mover lo mínimo", newp)]
+    if ok and newp:   # R10 / P01: comparar con la alternativa que reoptimiza a los afectados
+        # solo se reoptimiza a quien ya se movía; el resto queda como en la opción A
+        newpB, notesB = attempt(set(opts[0]["moved"]), stable=False, base={**plan, **newp})
+        if not notesB:
+            b = option("compacta", "Menos días en el hospital", {**newp, **newpB})
+            if b["days_delta"] < opts[0]["days_delta"]:   # solo si de verdad ahorra días
+                opts.append(b)
+    A = opts[0]
+    return dict(id=sid, type=typ, action=inc["accio"], trigger=inc["trigger_at"], affected=sorted(affected),
+                moved=A["moved"], changes=A["changes"], infeasible=notes, ok=ok, violations=A["violations"],
+                metrics=A["metrics"], options=opts)
 
 
 def _free_with(D, cancel, plan):
@@ -270,7 +304,9 @@ def main():
         incs.append(r)
     data = dict(metrics=met, metrics_before=m0,
                 acts={a: dict(name=v["name"], dur=v["dur"], groups=v["groups"]) for a, v in D.acts.items()},
-                parts={p: {k: r[k] for k in ("d0_preferit", "d0_min", "d0_max", "accepta_tau", "elegible_tau",
+                studies={k: dict(nom=s["cfg"]["nom"], versio=s["cfg"]["versio"], descripcio=s["cfg"]["descripcio"],
+                                 visits=[v for v, *_ in s["visits"]]) for k, s in D.studies.items()},
+                parts={p: {k: r.get(k, "") for k in ("study_id", "d0_preferit", "d0_min", "d0_max", "accepta_tau", "elegible_tau",
                                               "max_min_actius_dia", "acompanyant_nps")}
                        for p, r in D.parts.items()},
                 avail={p: {w: [fmt(a)[11:] if False else f"{a // 60:02d}:{a % 60:02d}",

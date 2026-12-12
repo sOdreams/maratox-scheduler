@@ -21,7 +21,7 @@ def p001(D):
 
 
 def test_protocol_is_read_from_data(D):
-    assert len(D.parts) == 10 and len(D.acts) == 10
+    assert sum(p["study_id"] == "NEURO-RUTA-02" for p in D.parts.values()) == 10 and len(D.acts) == 10
     assert [v for v, *_ in D.visits] == ["S", "B", "W4", "W8", "W12", "W16", "W20", "W24"]
     # P001 acepta tau: A07 en S y W24
     assert ("S", "A07") in e.required(D, "P001") and ("W24", "A07") in e.required(D, "P001")
@@ -58,3 +58,13 @@ def test_e06_pet_block_makes_selection_impossible(D):
             e.subtract(free, r, d * e.DAY + 480, d * e.DAY + 840)
     bs, why = e.solve_participant(D, free, "P005", e.Ctx(), time_limit=5)
     assert bs is None
+
+
+def test_second_study_is_only_configuration(D):
+    """E11: un estudio nuevo se añade con CSV + protocol.json, sin tocar el motor."""
+    assert set(D.studies) == {"NEURO-RUTA-02", "NEURO-PREV-03"}
+    bs, info = e.solve_participant(D, e.copy_free(D.free), "Q001", e.Ctx(), time_limit=8)
+    assert bs is not None and run.verify(D, {"Q001": bs}) == []
+    by = {(b.visit, b.act): b for b in bs}
+    assert by[("V0", "A02")].start // e.DAY == e.dnum(info["D0"])      # ancla D0 de su protocolo
+    assert ("S", "A06") not in by                                       # sin PET en este estudio

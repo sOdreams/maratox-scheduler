@@ -1,15 +1,40 @@
-# NEURO-RUTA 02 — planificador sobre los datos del reto
+# NEURO-RUTA · planificador verificable de ensayos clínicos
 
-```
-.venv/bin/python neuro_ruta/run.py 10   # segundos por participante
+Solución al reto de Sant Pau (BitsxLaMarató 2026, «Plan Better, Research Better») sobre los datos oficiales de NEURO-RUTA 02.
+
+## Demo en 1 minuto
+
+```bash
+cd neuro_ruta
+../.venv/bin/python serve.py          # http://127.0.0.1:8765  ·  presentación en /slides
 ```
 
-- `data/`: CSV oficiales (más recursos, SoA e incidencias exportados del Excel). El protocolo es dato, no código.
-- `engine.py`: modelo CP-SAT por participante (D0 variable, ventanas, SoA, precedencias, informes 08:00 D+1/D+2,
-  10 min de margen por recurso dentro de FREE, descanso/traslado R08, máximo diario, R12). Objetivo P01:
-  días presenciales > desviación D0 > espera; en replanificación, mínimo de citas movidas.
-- `app.html` → `out/app.html`: web de un solo archivo (coordinación, participante, recursos, imprevistos con validación y llamadas, plantilla de visita). Ábrela con doble clic.
-- `run.py`: plan base, mejora conjunta por rondas, verificador independiente R01–R12, escenarios E01–E06 (mover solo al afectado y, si no cabe,
-  recolocar a todos), diagnóstico R11 y `out/informe.html`, `out/agenda.csv`, `out/plan.json`.
-- `extras.py` → `out/extras.json`: alternativas del asistente del paciente (para cada día de S y B, la agenda si el participante no puede venir) y simulador de capacidad (participantes nuevos con el PET actual o abriendo los lunes).
-- `build.py` → `out/app.html`: mete plan, extras y calendario en la web. Orden: `run.py`, `extras.py`, `build.py`.
+Sin servidor también funciona: abre `out/app.html` con doble clic. Lo único que no estará disponible es crear imprevistos nuevos en vivo.
+
+## Qué hay
+
+| Pieza | Qué hace |
+|---|---|
+| `data/` | CSV oficiales del reto, más recursos, SoA e incidencias exportados del Excel. `protocol.json` contiene las reglas del motor para NEURO-RUTA 02. |
+| `data/estudis/NEURO-PREV-03/` | Segundo estudio ficticio (E11): solo CSV y `protocol.json`, sin código. Comparte recursos con NEURO-RUTA 02. |
+| `engine.py` | Modelo CP-SAT por participante: D0 variable, ventanas, SoA, precedencias, informes, recursos con margen dentro de FREE, descansos y traslados, máximo diario y orden de visitas. Las reglas salen de `protocol.json`. Incluye el diagnóstico de inviabilidad (R11). |
+| `run.py` | Plan base y mejora conjunta por rondas. Verificador independiente de R01–R12. Escenarios E01–E06 con dos alternativas: «mover lo mínimo» y «menos días en el hospital». |
+| `extras.py` | Alternativas para el asistente del paciente y simulador de capacidad con el PET actual o abriéndolo también los lunes. |
+| `build.py` | Mete los datos en la web (`out/app.html`) y en la presentación (`../presentacion/index.html`). |
+| `serve.py` | Servidor local, solo en 127.0.0.1. Sirve la web y la presentación, y recalcula imprevistos nuevos en vivo. |
+| `app.html` | Web de un solo archivo con seis vistas: coordinación, participantes, salas y equipos, imprevistos, capacidad y asistente del paciente. Tiene roles: coordinación, responsable de sección, profesional y participante. |
+| `test_neuro.py` | Tests: protocolo leído de los datos, verificador, diagnóstico de E05 y E06, y segundo estudio. |
+
+## Regenerar todo
+
+Tarda unos 30 minutos de cálculo.
+
+```bash
+cd neuro_ruta
+../.venv/bin/python run.py 10 && ../.venv/bin/python extras.py 5 && ../.venv/bin/python build.py
+../.venv/bin/python -m pytest -q test_neuro.py
+```
+
+## Añadir un estudio
+
+Crea `data/estudis/<ID>/` con estos ficheros: `visites.csv`, `schedule_of_activities.csv`, `participants.csv`, `disponibilitat_participants.csv` y `protocol.json`. Toma como modelo los de `NEURO-PREV-03`. Después regenera el plan.

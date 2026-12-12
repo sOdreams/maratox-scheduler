@@ -1,0 +1,5 @@
+participant_id,study_id,d0_preferit,d0_min,d0_max,accepta_tau,elegible_tau,max_min_actius_dia,estat,acompanyant_nps,preferencia
+Q001,NEURO-PREV-03,2027-04-14,2027-04-12,2027-04-16,NO,NO,240,SCREENING_PENDING,NO,Preferir concentrar visites
+Q002,NEURO-PREV-03,2027-04-21,2027-04-19,2027-04-23,NO,NO,240,SCREENING_PENDING,YES,Preferir concentrar visites
+Q003,NEURO-PREV-03,2027-04-28,2027-04-26,2027-04-30,NO,NO,180,SCREENING_PENDING,NO,Preferir concentrar visites
+Q004,NEURO-PREV-03,2027-05-05,2027-05-03,2027-05-07,NO,NO,240,SCREENING_PENDING,NO,Preferir concentrar visites

@@ -1,0 +1,105 @@
+"""Servidor local de la demo: sirve la web y recalcula imprevistos nuevos en vivo con el motor.
+
+uso:  python serve.py [puerto]      →  http://127.0.0.1:8765  (web)   ·   /slides  (presentación)
+
+Solo escucha en 127.0.0.1 y solo acepta peticiones de la propia página (Host/Origin locales, JSON).
+"""
+import datetime as dt
+import json
+import re
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import engine as e
+import run
+from extras import load_plan
+
+H = Path(__file__).parent
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+D = e.load()
+BASE = load_plan()
+DATE, TIME = re.compile(r"^2027-\d\d-\d\d$"), re.compile(r"^\d\d:\d\d$")
+FILES = {"/": H / "out" / "app.html", "/index.html": H / "out" / "app.html",
+         "/slides": H.parent / "presentacion" / "index.html"}
+counter = [0]
+
+
+def build(b):
+    """Traduce el formulario de la web a un escenario como los de incidencies.csv (validando todo)."""
+    typ, tgt = b.get("type"), str(b.get("target", ""))
+    counter[0] += 1
+    inc = dict(scenario_id=f"N{counter[0]}", type=typ, target_id=tgt, data_o_periode="", inici="", fi="",
+               reference="", trigger_at="2027-01-31T08:00", accio="")
+    if typ == "BLOCK_RESOURCE":
+        if tgt not in D.free or not DATE.match(b.get("date", "")):
+            raise ValueError("recurso o fecha no válidos")
+        s, f = b.get("start", "08:00"), b.get("end", "14:00")
+        if not (TIME.match(s) and TIME.match(f) and s < f):
+            raise ValueError("horas no válidas")
+        day = dt.date.fromisoformat(b["date"])
+        prev = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(18, 0))
+        inc.update(data_o_periode=b["date"], inici=s, fi=f,
+                   trigger_at=max(prev, dt.datetime(2027, 1, 31)).strftime("%Y-%m-%dT%H:%M"),
+                   accio=f"{tgt} no disponible el {b['date']} de {s} a {f}")
+    elif typ == "PARTICIPANT_UNAVAILABLE":
+        if tgt not in BASE or not DATE.match(b.get("date", "")):
+            raise ValueError("participante o fecha no válidos")
+        inc.update(data_o_periode=b["date"], accio=f"{tgt} no puede venir el {b['date']}")
+    elif typ == "RESULT_DELAY":
+        act, visit, days = b.get("act", "A05"), b.get("visit", "S"), int(b.get("days", 3))
+        if tgt not in BASE or act not in D.acts or not 1 <= days <= 14:
+            raise ValueError("datos no válidos")
+        inc.update(reference=act, visit=visit, dies=days,
+                   accio=f"El informe de {act} de {tgt} ({visit}) se retrasa {days} días")
+    else:
+        raise ValueError("tipo de imprevisto no soportado")
+    return inc
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _local(self):
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        origin = self.headers.get("Origin")
+        return host in ("127.0.0.1", "localhost") and (
+            origin is None or origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"))
+
+    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+        data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        f = FILES.get(self.path.split("?")[0])
+        if not self._local() or f is None or not f.exists():
+            return self._send(404, {"error": "no encontrado"})
+        self._send(200, f.read_bytes(), "text/html; charset=utf-8")
+
+    def do_POST(self):
+        if not self._local() or self.path != "/api/incident":
+            return self._send(403, {"error": "prohibido"})
+        if not self.headers.get("Content-Type", "").startswith("application/json"):
+            return self._send(415, {"error": "se espera JSON"})
+        n = int(self.headers.get("Content-Length", 0))
+        if n > 10_000:
+            return self._send(413, {"error": "demasiado grande"})
+        try:
+            inc = build(json.loads(self.rfile.read(n)))
+        except (ValueError, json.JSONDecodeError) as ex:
+            return self._send(400, {"error": str(ex)})
+        print(f"→ {inc['accio']}", flush=True)
+        res = run.run_incident(D, BASE, inc, time_limit=6)
+        print(f"  {len(res['changes'])} cambios · {'OK' if res['ok'] else 'sin agenda'}", flush=True)
+        self._send(200, res)
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    print(f"NEURO-RUTA 02 · demo en http://127.0.0.1:{PORT}  (presentación en /slides)", flush=True)
+    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

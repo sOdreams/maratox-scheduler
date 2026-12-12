@@ -1,0 +1,18 @@
+{
+  "study_id": "NEURO-RUTA-02",
+  "nom": "NEURO-RUTA 02",
+  "versio": "2.1",
+  "descripcio": "Assaig fictici amb un anticòs antiamiloide, 24 setmanes",
+  "primera": "A01",
+  "ultima": "A10",
+  "ordre": [["A03", "A02"], ["A02", "A08"], ["A03", "A08"], ["A08", "A09"]],
+  "d0": {"visita": "B", "activitat": "A09"},
+  "dies_informe": {"A03": 2, "A05": 1, "A06": 1},
+  "informes_abans": {
+    "S": {"activitat": "A08", "requereix": ["A03", "A05", "A06"]},
+    "W8": {"activitat": "A08", "requereix": ["A05"]},
+    "W16": {"activitat": "A08", "requereix": ["A05"]}
+  },
+  "dies_diferents": [["A06", "A07"]],
+  "descans_posterior": {"A04": 15}
+}

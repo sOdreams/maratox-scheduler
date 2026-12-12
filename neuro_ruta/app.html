@@ -167,11 +167,25 @@ details summary{cursor:pointer;color:var(--pri);font-size:14px;margin:8px 0}
 .ae{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:var(--warn-l);margin:5px 0;font-size:14px}
 .ae select{width:auto;margin-left:auto}.ae.closed{background:#F2F4F3;color:var(--mute)}
 textarea.draft{width:100%;min-height:230px;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:12px}
+ .role{margin-left:14px;background:#ffffff14;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.role option{color:#000}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.opt{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;text-align:left}
+.opt.on{border-color:var(--pri);background:#F6FBF9}.opt b{display:block;font-size:15px;margin-bottom:6px}
+.opt .k{display:flex;gap:18px;font-size:13px;color:var(--mute);flex-wrap:wrap}.opt .k b{display:inline;font-size:20px;color:var(--ink);margin:0}
+.stag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.plist h4{margin:10px 12px 4px;font-size:12px;color:var(--mute);font-weight:600}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fgrid label{font-size:13px;color:var(--mute)}
+.fgrid select,.fgrid input{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin-top:3px}
+.spin{width:28px;height:28px;border:3px solid var(--pri-l);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{background:var(--info-l);color:var(--info);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.lane{cursor:crosshair}
 #modal{position:fixed;inset:0;background:#18262Ecc;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
 #modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:26px 28px;max-height:90vh;overflow:auto}
 @media print{body>*:not(#modal){display:none!important}#modal{position:static;display:block!important;background:none;padding:0}.noprint{display:none!important}}
 </style>
-<header><div class="hbar"><div class="brand">NEURO-RUTA 02 <span>· Unidad de Memoria</span></div><nav id="nav"></nav></div></header>
+<header><div class="hbar"><div class="brand">NEURO-RUTA <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select></div></header>
 <main id="app"></main>
 <div id="tip"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
@@ -182,11 +196,15 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const T=h=>`data-tip="${esc(h)}"`;
 const A=DATA.acts,P=DATA.plan,I=DATA.infos,X=DATA.extras||{};
 const PIDS=Object.keys(DATA.parts).sort();
+const STUDIES=DATA.studies||{'NEURO-RUTA-02':{nom:'NEURO-RUTA 02',versio:'2.1',descripcio:'',visits:DATA.visits}};
+const SCOL={'NEURO-RUTA-02':'#1F6F5C','NEURO-PREV-03':'#6A4C93'};
+const studyOf=p=>DATA.parts[p]?.study_id||'NEURO-RUTA-02',scol=sid=>SCOL[sid]||'#2F6F8F',snom=p=>STUDIES[studyOf(p)].nom;
+const LIVE=location.protocol.startsWith('http');
 const ALL=Object.values(P).flat();
 const SV={NEU:['Neurología','#2F6F8F'],ENF:['Enfermería','#4F8A5B'],NPS:['Neuropsicología','#7C5BA6'],RM:['Resonancia','#C46A1F'],PET:['PET','#B23A48']};
 const svc=a=>A[a].groups[0],col=a=>SV[svc(a)][1];
 const AN={A01:'Consentimiento informado',A02:'Visita neurológica',A03:'Constantes y extracción',A04:'Evaluación neuropsicológica',A05:'Resonancia (RM)',A06:'PET amiloide',A07:'PET tau',A08:'Validación / autorización',A09:'Administración y observación',A10:'Cierre de visita'};
-const VN={S:'Selección',B:'Basal',W4:'Semana 4',W8:'Semana 8',W12:'Semana 12',W16:'Semana 16',W20:'Semana 20',W24:'Semana 24'};
+const VN={V0:'Basal (V0)',M3:'Mes 3',M6:'Mes 6',S:'Selección',B:'Basal',W4:'Semana 4',W8:'Semana 8',W12:'Semana 12',W16:'Semana 16',W20:'Semana 20',W24:'Semana 24'};
 const WHY={A01:'El consentimiento va antes que cualquier otra prueba (R01).',A02:'Siempre después de constantes y extracción (R03).',
 A03:'La analítica tarda: el resultado está a las 08:00 del segundo día (R09).',A04:'Después se dejan 15 min de descanso (R08).',
 A05:'El informe de RM llega a las 08:00 del día siguiente (R09).',A06:'El informe del PET amiloide llega a las 08:00 del día siguiente (R09).',
@@ -199,6 +217,7 @@ E03:['PET fuera de servicio un día','El PET no funciona el miércoles 3 de febr
 E04:['El informe de RM de P001 se retrasa','El informe de la RM de selección de P001 llega 3 días más tarde de lo previsto.'],
 E05:['P003 solo puede martes y viernes','P003 avisa de que a partir de ahora solo puede venir martes y viernes de 8 a 12.'],
 E06:['PET bloqueado en febrero y marzo','Todas las franjas del PET quedan bloqueadas del 1 de febrero al 31 de marzo.']};
+function INC_LIVE(r){INC[r.id]=[r.title||r.action,r.action+'. Imprevisto creado en vivo y recalculado por el motor.']}
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const WD=['dom','lun','mar','mié','jue','vie','sáb'],WDL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -215,12 +234,14 @@ const sorted=bs=>bs.slice().sort((a,b)=>a.start<b.start?-1:1);
 const RNES={NEU01:'Neurólogo/a 1',NEU02:'Neurólogo/a 2',NPS01:'Neuropsicólogo/a 1',NPS02:'Neuropsicólogo/a 2',INF01:'Enfermera 1',INF02:'Enfermera 2',PET01:'Equipo PET',RM01:'Equipo RM',CON01:'Consulta 1',CON02:'Consulta 2',NPSALA01:'Sala de neuropsicología 1',NPSALA02:'Sala de neuropsicología 2',BOX01:'Box de enfermería 1',BOX02:'Box de enfermería 2',CAD01:'Sillón de administración 1',CAD02:'Sillón de administración 2',PET_SALA:'Sala PET',RM_SALA:'Sala RM'};
 const rn=r=>RNES[r]||DATA.resnames?.[r]||r;
 const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
-const tipB=(b,extra='')=>T(`<b>${b.pid} · ${AN[b.act]}</b><br>${dl(b.start)} · ${hm(b.start)}–${hm(b.end)} (${A[b.act].dur} min)<br><span class="t2">${b.res.map(rn).join(' · ')}</span><br>${PLACE[svc(b.act)]}<br><span class="t2">${WHY[b.act]}</span><br>${b.confirmed?'✔ Cita confirmada':'Propuesta del motor'}${extra}`);
+const tipB=(b,extra='')=>T(`<b>${b.pid} · ${AN[b.act]}</b> <span class="t2">${snom(b.pid)}</span><br>${dl(b.start)} · ${hm(b.start)}–${hm(b.end)} (${A[b.act].dur} min)<br><span class="t2">${b.res.map(rn).join(' · ')}</span><br>${PLACE[svc(b.act)]}<br><span class="t2">${WHY[b.act]}</span><br>${b.confirmed?'✔ Cita confirmada':'Propuesta del motor'}${extra}`);
 const legend=()=>`<div class="legend">${Object.values(SV).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
 
 let LS=null;try{LS=localStorage;LS.getItem('x')}catch(e){LS=null}
+if(location.search.includes('reset')){LS&&LS.removeItem('nr2v2');try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 const ST=JSON.parse((LS&&LS.getItem('nr2v2'))||'{}');
-ST.valid??={};ST.calls??={};ST.log??=[];ST.reqs??=[];ST.chats??={};
+ST.valid??={};ST.calls??={};ST.log??=[];ST.reqs??=[];ST.chats??={};ST.opt??={};ST.live??=[];ST.role??='coord';
+ST.live.forEach(r=>{if(!DATA.incidents.some(x=>x.id===r.id)){DATA.incidents.push(r);INC_LIVE(r)}});
 const save=()=>{try{LS&&LS.setItem('nr2v2',JSON.stringify(ST))}catch(e){}};
 const log=what=>{ST.log.unshift({when:new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}),what});save()};
 
@@ -232,25 +253,28 @@ document.addEventListener('mousemove',ev=>{const t=ev.target.closest&&ev.target.
 function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
 function closeModal(){$('#modal').style.display='none'}
 
-const TABS=[['panel','Coordinación'],['part','Participantes'],['res','Salas y equipos'],['inc','Imprevistos'],['cap','Capacidad'],['chat','Asistente del paciente']];
+const ROLES={coord:['Coordinación',['panel','part','res','inc','cap','chat']],seccion:['Responsable de sección',['res','inc','part']],prof:['Profesional (Neurólogo/a 1)',['res','part']],pac:['Participante',['chat']]};
+const can=what=>({validate:ST.role==='coord',create:ST.role==='coord'||ST.role==='seccion'})[what];
+function setRole(r){ST.role=r;save();const t=ROLES[r][1];if(!t.includes(view))view=t[0];render()}
+const TABS=[['panel','Coordinación'],['part','Participantes'],['res','Salas y equipos'],['inc','Imprevistos'],['cap','Capacidad'],['chat','Asistente']];
 let view=location.hash.slice(1)||'panel',cur={pid:'P001',visit:'S',day:null,flt:'todos',hl:null,inc:'E01',n:20,var:'actual',chat:'P001',prep:false};
 if(!TABS.some(t=>t[0]==view))view='panel';
 const pendingReqs=()=>ST.reqs.filter(r=>r.status==='pendiente');
-function nav(){const n=DATA.incidents.filter(r=>!r.ok||!ST.valid[r.id]).length,q=pendingReqs().length;
- $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==view?'on':''}" onclick="go('${k}')">${l}${k=='inc'&&n?`<span class="n">${n}</span>`:''}${k=='chat'&&q?`<span class="n">${q}</span>`:''}</button>`).join('')}
+function nav(){$('#role').innerHTML=Object.entries(ROLES).map(([k,[l]])=>`<option value="${k}" ${k===ST.role?'selected':''}>${l}</option>`).join('');const n=DATA.incidents.filter(r=>!r.ok||!ST.valid[r.id]).length,q=pendingReqs().length;
+ $('#nav').innerHTML=TABS.filter(([k])=>ROLES[ST.role][1].includes(k)).map(([k,l])=>`<button class="${k==view?'on':''}" onclick="go('${k}')">${l}${k=='inc'&&n?`<span class="n">${n}</span>`:''}${k=='chat'&&q?`<span class="n">${q}</span>`:''}</button>`).join('')}
 function go(v,extra){view=v;Object.assign(cur,extra||{});try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)}
 function set(extra){Object.assign(cur,extra);render()}
-function render(){nav();tip.style.display='none';$('#app').innerHTML=({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
+function render(){if(!ROLES[ST.role][1].includes(view))view=ROLES[ST.role][1][0];nav();tip.style.display='none';$('#app').innerHTML=({panel,part,res,inc,cap,chat})[view]();const m=$('#msgs');if(m)m.scrollTop=1e6}
 
 /* ============ COORDINACIÓN ============ */
 function panel(){
  const m=DATA.metrics,crit=DATA.incidents.filter(r=>!r.ok),toval=DATA.incidents.filter(r=>r.ok&&!ST.valid[r.id]);
  const pend=crit.length+toval.length+pendingReqs().length;
- return `<div class="lead"><h1>Estado del ensayo</h1><p>Agenda de 2027 calculada para los 10 participantes de NEURO-RUTA 02 y comprobada regla a regla. De un vistazo: carga de la unidad, recorrido de cada participante y lo que necesita tu decisión.</p></div>
+ return `<div class="lead"><h1>Estado del ensayo</h1><p>Agenda de 2027 calculada para todos los participantes de los estudios activos y comprobada regla a regla. De un vistazo: carga de la unidad, recorrido de cada participante y lo que necesita tu decisión.</p></div>
  <div class="kpis">
-  <div class="kpi ok"><b>${m.participants}/10</b><span>participantes con las 8 visitas programadas</span></div>
+  <div class="kpi ok"><b>${m.participants}/${PIDS.length}</b><span>participantes con todas sus visitas programadas · ${Object.keys(STUDIES).length} estudios</span></div>
   <div class="kpi ok"><b>${DATA.violations.length}</b><span>reglas del protocolo incumplidas</span></div>
-  <div class="kpi" ${T("Mínimo teórico ≈ 12: la selección necesita al menos 3 días por la espera de informes, la semana 8 y la 16 dos días por el informe de RM, y el resto de visitas uno cada una.")}><b>${n1(m.avg_days)}</b><span>días en el hospital por participante (mínimo posible ≈ 12 ⓘ)</span></div>
+  <div class="kpi" ${T("Mínimo teórico ≈ 12: la selección necesita al menos 3 días por la espera de informes, la semana 8 y la 16 dos días por el informe de RM, y el resto de visitas uno cada una.")}><b>${n1(avg02())}</b><span>días en el hospital por participante de NEURO-RUTA 02 (mínimo posible ≈ 12 ⓘ)</span></div>
   <div class="kpi ${pend?'warn':'ok'}"><b>${pend}</b><span>asuntos esperando tu decisión</span></div></div>
  <div class="grid g2">
   <div class="card"><h2>Carga de la unidad, semana a semana</h2><p class="sub">Horas de pruebas del estudio por servicio. Pasa el ratón por una semana para ver el detalle.</p>${weekly()}${legend()}</div>
@@ -262,8 +286,16 @@ function panel(){
  <div class="card"><h2>Recorrido de cada participante</h2><p class="sub">Cada bloque es una visita (de su primer a su último día); la marca ocre es el D0. Pasa el ratón para ver fechas y pulsa una fila para abrir su itinerario.</p>${journeys()}</div>
  <div class="grid g11">
   <div class="card"><h2>RM y PET: los equipos que no tienen sustituto</h2><p class="sub">Qué parte de sus horas libres usa el estudio cada mes. Solo hay uno de cada.</p>${heat()}</div>
-  <div class="card"><h2>Historial de cambios</h2><p class="sub">Qué se validó y cuándo.</p>${ST.log.length?`<div class="inbox">${ST.log.slice(0,6).map(l=>`<div class="item" style="grid-template-columns:1fr"><div><b>${esc(l.what)}</b><span>${l.when} · Coordinación</span></div></div>`).join('')}</div>`:'<p class="mute">Aún no se ha validado ningún cambio.</p>'}</div></div>`;
+  <div class="card"><h2>Estudios activos</h2><p class="sub">Cada estudio es una carpeta de datos: visitas, Schedule of Activities, participantes y <code>protocol.json</code> con sus reglas. Añadir uno no requiere tocar el motor (E11).</p>${studies()}</div></div>
+ <div class="grid g11"><div class="card"><h2>Historial de cambios</h2><p class="sub">Qué se validó y cuándo.</p>${ST.log.length?`<div class="inbox">${ST.log.slice(0,6).map(l=>`<div class="item" style="grid-template-columns:1fr"><div><b>${esc(l.what)}</b><span>${l.when} · Coordinación</span></div></div>`).join('')}</div>`:'<p class="mute">Aún no se ha validado ningún cambio.</p>'}</div>
+  <div class="card"><h2>Recursos compartidos entre estudios</h2><p class="sub">Horas de RM y PET que usa cada estudio en el año. Si dos estudios compiten por un equipo único, aquí se ve.</p>${shared()}</div></div>`;
 }
+function studies(){return Object.entries(STUDIES).map(([sid,s])=>{const ps=PIDS.filter(p=>studyOf(p)===sid);
+ return `<div class="item" style="margin-bottom:8px"><span class="dot" style="background:${scol(sid)}"></span><div><b>${s.nom} · v${s.versio}</b><span>${esc(s.descripcio)}<br>${ps.length} participantes · visitas ${s.visits.join(' → ')}</span></div><button class="btn sm" onclick="go('part',{pid:'${ps[0]}',visit:'${s.visits[0]}',prep:false})">Ver</button></div>`}).join('')}
+function shared(){const R={RM01:'RM',PET01:'PET'};let h='<table><tr><th>Equipo</th>'+Object.values(STUDIES).map(s=>`<th>${s.nom}</th>`).join('')+'</tr>';
+ for(const r of ['RM01','PET01']){h+=`<tr><td><b>${R[r]}</b></td>`+Object.keys(STUDIES).map(sid=>{const hh=ALL.filter(b=>b.res.includes(r)&&studyOf(b.pid)===sid).reduce((a,b)=>a+A[b.act].dur+10,0)/60;return `<td>${hh?n1(hh)+' h':'—'}</td>`}).join('')+'</tr>'}
+ return h+'</table>'}
+function avg02(){const ps=PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02');return Math.round(ps.reduce((a,p)=>a+new Set((P[p]||[]).map(b=>b.start.slice(0,10))).size,0)/ps.length*10)/10}
 function weekly(){
  const W0=+new Date('2027-02-01T12:00'),N=34,data=[...Array(N)].map(()=>({}));
  ALL.forEach(b=>{const w=Math.floor((+dt(b.start)-W0)/864e5/7);if(w>=0&&w<N){const k=svc(b.act);data[w][k]=(data[w][k]||0)+A[b.act].dur/60}});
@@ -278,14 +310,14 @@ function weekly(){
  return s+'</svg>';
 }
 function journeys(){
- const X0=+dt('2027-01-25'),X1=+dt('2027-09-20'),x=s=>((+dt(s)-X0)/(X1-X0)*100).toFixed(2)+'%';
- const axis=[2,3,4,5,6,7,8,9].map(m=>`2027-${String(m).padStart(2,'0')}-01`).map(s=>`<span style="left:${x(s)}">${MES[dt(s).getMonth()]}</span>`).join('');
+ const X0=+dt('2027-01-25'),X1=+dt('2027-11-15'),x=s=>((+dt(s)-X0)/(X1-X0)*100).toFixed(2)+'%';
+ const axis=[2,3,4,5,6,7,8,9,10,11].map(m=>`2027-${String(m).padStart(2,'0')}-01`).map(s=>`<span style="left:${x(s)}">${MES[dt(s).getMonth()]}</span>`).join('');
  return `<div class="jaxis"><div></div><div>${axis}</div></div>`+PIDS.map(p=>{
   const bs=sorted(P[p]||[]),byv={};bs.forEach(b=>(byv[b.visit]??=[]).push(b));
   const days=new Set(bs.map(b=>b.start.slice(0,10))).size,d0=I[p]?.D0;
   const pills=Object.entries(byv).map(([v,l])=>{const a=l[0].start,z=l[l.length-1].start,nd=new Set(l.map(b=>b.start.slice(0,10))).size;
-   return `<div class="pill ${v=='S'?'s':''}" style="left:${x(a)};width:calc(${x(z)} - ${x(a)} + 8px)" ${T(`<b>${p} · ${VN[v]}</b><br>${a.slice(0,10)==z.slice(0,10)?dL(a):dl(a)+' → '+dl(z)}<br>${l.length} pruebas en ${nd} día(s)`)}></div>`}).join('');
-  return `<div class="jrow" onclick="go('part',{pid:'${p}',visit:'S',prep:false})"><div class="lab">${p}<small>${days} días</small></div><div class="jtrack">${pills}${d0?`<div class="d0m" style="left:${x(d0)}" ${T(`<b>D0 de ${p}</b><br>${dL(d0)}: primera administración`)}></div>`:''}</div></div>`}).join('');
+   return `<div class="pill ${v=='S'?'s':''}" style="left:${x(a)};width:calc(${x(z)} - ${x(a)} + 8px);${studyOf(p)!=='NEURO-RUTA-02'?'background:'+scol(studyOf(p)):''}" ${T(`<b>${p} · ${VN[v]}</b><br>${a.slice(0,10)==z.slice(0,10)?dL(a):dl(a)+' → '+dl(z)}<br>${l.length} pruebas en ${nd} día(s)`)}></div>`}).join('');
+  return `<div class="jrow" onclick="go('part',{pid:'${p}',visit:STUDIES[studyOf('${p}')].visits[0],prep:false})"><div class="lab"><span class="stag" style="background:${scol(studyOf(p))}"></span>${p}<small>${days} días</small></div><div class="jtrack">${pills}${d0?`<div class="d0m" style="left:${x(d0)}" ${T(`<b>D0 de ${p}</b><br>${dL(d0)}: primera administración`)}></div>`:''}</div></div>`}).join('');
 }
 function heat(){
  const months=['02','03','04','05','06','07','08'],R={PET01:'PET',RM01:'RM'};
@@ -302,13 +334,13 @@ function heat(){
 function part(){
  const p=cur.pid,bs=sorted(P[p]||[]),info=I[p]||{},pr=DATA.parts[p],av=DATA.avail[p];
  const byv={};bs.forEach(b=>(byv[b.visit]??=[]).push(b));
- if(!byv[cur.visit])cur.visit='S';
+ const SVIS=STUDIES[studyOf(p)].visits;if(!byv[cur.visit])cur.visit=SVIS[0];
  const days=new Set(bs.map(b=>b.start.slice(0,10))).size,tau=pr.accepta_tau==='YES'&&pr.elegible_tau==='YES';
- const list=PIDS.map(q=>`<button class="${q==p?'on':''}" onclick="set({pid:'${q}',visit:'S',prep:false})"><b>${q}</b><span>D0 ${I[q]?dl(I[q].D0):'—'} · ${new Set((P[q]||[]).map(b=>b.start.slice(0,10))).size} días</span></button>`).join('');
- const steps=DATA.visits.map(v=>{const l=byv[v]||[];if(!l.length)return'';const a=l[0].start,z=l[l.length-1].start;
+ const list=Object.entries(STUDIES).map(([sid,st])=>`<h4><span class="stag" style="background:${scol(sid)}"></span>${st.nom}</h4>`+PIDS.filter(q=>studyOf(q)===sid).map(q=>`<button class="${q==p?'on':''}" onclick="set({pid:'${q}',visit:'${st.visits[0]}',prep:false})"><b>${q}</b><span>D0 ${I[q]?dl(I[q].D0):'—'} · ${new Set((P[q]||[]).map(b=>b.start.slice(0,10))).size} días</span></button>`).join('')).join('');
+ const steps=SVIS.map(v=>{const l=byv[v]||[];if(!l.length)return'';const a=l[0].start,z=l[l.length-1].start;
   return `<button class="step ${v==cur.visit?'on':''}" onclick="set({visit:'${v}'})"><div class="o">${v}</div><small>${VN[v]}</small><small>${a.slice(0,10)==z.slice(0,10)?dl(a):`${dt(a).getDate()}–${dl(z)}`}</small></button>`}).join('');
  return `<div class="split"><div class="plist">${list}</div><div>
-  <div class="card"><div class="phead"><div><h2>${p}</h2><div class="chips">
+  <div class="card"><div class="phead"><div><h2>${p} <span class="badge" style="background:${scol(studyOf(p))}22;color:${scol(studyOf(p))};vertical-align:middle">${snom(p)}</span></h2><div class="chips">
    <span class="chip">D0 ${dL(info.D0)}${info.d0_dev?` (prefería el ${dl(pr.d0_preferit)})`:' · su día preferido'}</span>
    <span class="chip">${days} días en el hospital</span><span class="chip">Puede venir ${Object.keys(av).map(w=>WD[w%7]).join(', ')} · ${Object.values(av)[0].join('–')}</span>
    <span class="chip">PET tau: ${tau?'sí':'no'}</span>${pr.acompanyant_nps==='YES'?'<span class="chip">Con acompañante</span>':''}</div></div>
@@ -370,7 +402,8 @@ const FLT={todos:['Todo',null],neu:['Neurología',['NEU','CONS']],enf:['Enfermer
 const GN={NEU:'Neurólogos',CONS:'Consultas',ENF:'Enfermeras',BOX:'Boxes de enfermería',CADIRA:'Sillones de administración',NPS:'Neuropsicólogos',SALA_NPS:'Salas de neuropsicología',RM:'Resonancia (equipo)',SALA_RM:'Sala de resonancia',PET:'PET (equipo)',SALA_PET:'Sala PET'};
 const DAYS=[...new Set(ALL.map(b=>b.start.slice(0,10)))].sort();
 function res(){
- const groups=FLT[cur.flt][1]||Object.keys(DATA.resources),rs=groups.flatMap(g=>DATA.resources[g]);
+ const PROF=ST.role==='prof';
+ const groups=PROF?['NEU']:(FLT[cur.flt][1]||Object.keys(DATA.resources)),rs=PROF?['NEU01']:groups.flatMap(g=>DATA.resources[g]);
  const day=cur.day&&DAYS.includes(cur.day)?cur.day:DAYS[0],i=DAYS.indexOf(day);
  const load={};ALL.forEach(b=>{if(b.res.some(r=>rs.includes(r))){const d=b.start.slice(0,10);load[d]=(load[d]||0)+A[b.act].dur}});
  const mx=Math.max(1,...Object.values(load));
@@ -380,16 +413,17 @@ function res(){
    cal+=v?`<i class="${s===day?'on':''}" style="background:rgba(31,111,92,${(.2+.8*v/mx).toFixed(2)})" onclick="set({day:'${s}',hl:null})" ${T(`<b>${dL(s)}</b><br>${dur(v)} de pruebas del estudio`)}></i>`:`<i style="cursor:default" ${T(`${dL(s)}: sin pruebas del estudio`)}></i>`}}
  const H0=480,H1=960,x=m=>((Math.max(H0,Math.min(H1,m))-H0)/(H1-H0)*100).toFixed(2)+'%';
  const todays=ALL.filter(b=>b.start.startsWith(day)&&b.res.some(r=>rs.includes(r))),cal0=(DATA.cal||{})[day]||{};
- let g='';groups.forEach(gr=>{g+=`<div class="gh">${GN[gr]||gr}</div>`;DATA.resources[gr].forEach(r=>{
+ let g='';groups.forEach(gr=>{const rr=DATA.resources[gr].filter(r=>rs.includes(r));if(!rr.length)return;g+=`<div class="gh">${GN[gr]||gr}</div>`;rr.forEach(r=>{
   const segs=(cal0[r]||[]).filter(s=>s[2]!=='R').map(([s,e,t])=>`<div class="seg ${t}" style="left:${x(s)};width:calc(${x(e)} - ${x(s)})" ${T(t==='F'?`${rn(r)}: libre de ${fm(s)} a ${fm(e)}`:`${rn(r)}: ocupado por otra actividad del hospital (${fm(s)}–${fm(e)})`)}></div>`).join('');
   const bl=todays.filter(b=>b.res.includes(r)).map(b=>{const s=mins(b.start),e=mins(b.end),pc=((e-s)/(e+10-s)*100).toFixed(0);
    return `<div class="blk ${cur.hl?(cur.hl===b.pid?'hl':'dim'):''}" style="left:${x(s)};width:calc(${x(e+10)} - ${x(s)});background:linear-gradient(90deg,${col(b.act)} ${pc}%,${col(b.act)}77 ${pc}%)" onclick="set({hl:${cur.hl===b.pid?'null':`'${b.pid}'`}})" ${tipB(b,'<br><span class="t2">La parte clara: 10 min de preparación del recurso</span><br>Pulsa para seguir a este participante')}>${b.pid} · ${AN[b.act]}</div>`}).join('');
-  g+=`<div class="gl">${rn(r)}<small>${r}</small></div><div class="lane">${segs}${bl}</div>`})});
+  g+=`<div class="gl">${rn(r)}<small>${r}</small></div><div class="lane" onclick="laneClick(event,'${r}','${day}')">${segs}${bl}</div>`})});
  const pts=[...new Set(todays.map(b=>b.pid))].sort();
  const route=cur.hl?sorted(ALL.filter(b=>b.pid===cur.hl&&b.start.startsWith(day))):[];
  return `<div class="lead"><h1>Salas y equipos</h1><p>La agenda de cada profesional, sala y equipo: lo que ve cada responsable de sección. Elige un servicio y un día; pulsa una cita para seguir a ese participante por el hospital.</p></div>
- <div class="card"><div class="filters">${Object.entries(FLT).map(([k,[n]])=>`<button class="${k==cur.flt?'on':''}" onclick="set({flt:'${k}',hl:null})">${n}</button>`).join('')}</div>
-  <p class="sub" style="margin:16px 0 6px">Días con pruebas del estudio en estos recursos (más oscuro = más carga):</p>
+ ${PROF?'<div class="banner">Vista de profesional: solo ves tu propia actividad (Neurólogo/a 1) y no puedes cambiar agendas.</div>':ST.role==='seccion'?'<div class="banner">Vista de responsable de sección: pulsa un hueco de tu recurso para marcarlo como no disponible. El sistema detecta qué citas se ven afectadas y propone cómo moverlas; solo coordinación valida (E07).</div>':''}
+ <div class="card"><div class="filters">${PROF?'':Object.entries(FLT).map(([k,[n]])=>`<button class="${k==cur.flt?'on':''}" onclick="set({flt:'${k}',hl:null})">${n}</button>`).join('')}</div>
+  <p class="sub" style="margin:16px 0 6px">${can('create')?'<b>Truco:</b> pulsa cualquier hueco de la agenda para simular que ese recurso deja de estar disponible. ':''}Días con pruebas del estudio en estos recursos (más oscuro = más carga):</p>
   <div class="calwrap"><div class="wd"><span></span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span></div><div class="cal">${cal}</div></div></div>
  <div class="card"><div class="dayh" style="margin-top:0"><button class="btn sm" onclick="set({day:'${DAYS[Math.max(0,i-1)]}',hl:null})" title="Día anterior con citas">←</button><h3>${dL(day)}</h3><button class="btn sm" onclick="set({day:'${DAYS[Math.min(DAYS.length-1,i+1)]}',hl:null})" title="Día siguiente con citas">→</button>
    <span class="mute small">${todays.length} pruebas · participantes: ${pts.map(q=>`<a href="#" onclick="set({hl:'${q}'});return false">${q}</a>`).join(', ')||'ninguno'}</span></div>
@@ -402,9 +436,12 @@ function res(){
 /* ============ IMPREVISTOS ============ */
 const MOT={BLOCK_RESOURCE:'una avería en un equipo',CANCEL_APPOINTMENT:'su cancelación',RESULT_DELAY:'un retraso en un informe',LIMIT_AVAILABILITY:'su nueva disponibilidad',BLOCK_GROUP:'un bloqueo del equipo'};
 function inc(){
- const r=DATA.incidents.find(x=>x.id===cur.inc)||DATA.incidents[0];
+ let r=DATA.incidents.find(x=>x.id===cur.inc)||DATA.incidents[0];
  const head=`<div class="lead"><h1>Imprevistos</h1><p>Cada escenario del reto se aplica por separado sobre el mismo plan. El motor propone el mínimo de cambios; nada cambia hasta que coordinación lo valida.</p></div>`;
- const list=DATA.incidents.map(x=>`<button class="inc ${x.id==r.id?'on':''}" onclick="set({inc:'${x.id}'})"><div class="r"><span>${x.id}</span>${!x.ok?'<span class="badge b-bad">sin agenda posible</span>':ST.valid[x.id]?'<span class="badge b-ok">validado</span>':'<span class="badge b-warn">propuesta lista</span>'}</div><b>${INC[x.id][0]}</b></button>`).join('');
+ const list=(can('create')?`<button class="btn pri" style="width:100%;margin-bottom:12px" onclick="newInc({})">+ Nuevo imprevisto</button>`:'')+DATA.incidents.map(x=>`<button class="inc ${x.id==r.id?'on':''}" onclick="set({inc:'${x.id}'})"><div class="r"><span>${x.id}</span>${!x.ok?'<span class="badge b-bad">sin agenda posible</span>':ST.valid[x.id]?'<span class="badge b-ok">validado</span>':'<span class="badge b-warn">propuesta lista</span>'}</div><b>${INC[x.id][0]}</b>${x.id[0]==='V'?'<span class="small mute">creado en vivo</span>':''}</button>`).join('');
+ const OPTS=r.options||[{key:'estable',label:'Mover lo mínimo',changes:r.changes,moved:r.moved,violations:r.violations,days_delta:0}];
+ const okey=ST.valid[r.id]||ST.opt[r.id]||OPTS[0].key,O=OPTS.find(o=>o.key===okey)||OPTS[0];
+ r={...r,changes:O.changes,moved:O.moved,violations:O.violations};
  const byp={};r.changes.forEach(c=>(byp[c.pid]??=[]).push(c));const ppl=Object.keys(byp);
  const done=ppl.filter(p=>ST.calls[r.id+p]).length,val=!!ST.valid[r.id];
  const flow=!r.ok?`<div class="done">1 · Qué ha pasado</div><div class="bad">2 · No hay agenda posible</div><div class="now">3 · Decide coordinación</div>`
@@ -416,9 +453,10 @@ function inc(){
   <h3>Qué puede hacer coordinación</h3><div class="chips">${r.type.startsWith('BLOCK')?`<button class="btn pri" onclick="go('cap',{var:'pet_lunes'})">Simular más capacidad de PET</button>`:`<button class="btn pri" onclick="go('chat',{chat:'${f.pid}'})">Contactar con ${f.pid}</button>`}<button class="btn" onclick="go('part',{pid:'${f.pid}',visit:'S',prep:false})">Ver su itinerario actual</button></div></div>`;
   return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`}
  body+=`<div class="note ok">Se mueven <b>${pl(r.changes.length,'cita','citas')}</b> de ${pl(ppl.length,'participante','participantes')}: ${ppl.join(', ')}. El resto del estudio no cambia. Verificación: ${r.violations.length} reglas incumplidas.</div>
+  ${OPTS.length>1?`<h3>Compara las alternativas</h3><p class="small mute" style="margin:0">El motor calcula dos propuestas válidas; elige cuál validar.</p><div class="opts">${OPTS.map(o=>`<button class="opt ${o.key===O.key?'on':''}" ${val?'disabled':''} onclick="ST.opt['${r.id}']='${o.key}';save();render()"><b>${o.key===O.key?'● ':'○ '}${o.label}</b><div class="k"><span><b>${o.changes.length}</b> citas movidas</span><span><b>${o.moved.length}</b> participante(s)</span><span><b>${o.days_delta>0?'+':''}${o.days_delta}</b> días en el hospital</span></div></button>`).join('')}</div>`:`<p class="small mute">Reoptimizar con más libertad da el mismo resultado: solo hay una alternativa razonable.</p>`}
   <h3>Cómo se mueven las citas</h3><p class="small mute" style="margin-top:0">○ fecha anterior → ● nueva fecha. Pasa el ratón por cada fila para ver el detalle.</p>${moves(r)}
   <details><summary>Ver como tabla</summary><table><tr><th>Participante</th><th>Prueba</th><th>Antes</th><th>Ahora</th></tr>${r.changes.map(c=>`<tr><td>${c.pid}</td><td>${AN[c.act]} (${VN[c.visit]})${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</td><td><s>${c.old==='—'?'—':dl(c.old)+' '+hm(c.old)}</s></td><td><b>${dl(c.new)} ${hm(c.new)}</b></td></tr>`).join('')}</table></details>
-  <div class="chips" style="margin-top:16px">${val?`<span class="badge b-ok">Validado por coordinación</span><button class="btn ghost sm" onclick="unval('${r.id}')">Deshacer</button>`:`<button class="btn pri" onclick="valid('${r.id}')">Validar y pasar a avisos</button><span class="small mute">Hasta validar, ninguna agenda cambia (R10).</span>`}</div></div>`;
+  <div class="chips" style="margin-top:16px">${val?`<span class="badge b-ok">Validado por coordinación: ${O.label}</span>${can('validate')?`<button class="btn ghost sm" onclick="unval('${r.id}')">Deshacer</button>`:''}`:`${can('validate')?`<button class="btn pri" onclick="valid('${r.id}','${O.key}')">Validar «${O.label}» y pasar a avisos</button><span class="small mute">Hasta validar, ninguna agenda cambia (R10).</span>`:`<span class="badge b-warn">Pendiente de validación por coordinación</span>`}`}</div></div>`;
  if(val)body+=`<div class="card"><h2>Avisar a los participantes</h2><p class="sub">Guion preparado para cada llamada. Marca a quién ya has avisado.</p><div class="meter"><i style="width:${done/ppl.length*100}%"></i></div><p class="small mute">${done} de ${ppl.length} avisados</p>
   ${ppl.map(p=>{const l=byp[p];return `<div class="call"><input type="checkbox" ${ST.calls[r.id+p]?'checked':''} onchange="ST.calls['${r.id+p}']=this.checked;save();render()"><div><b>${p}</b>${DATA.parts[p].acompanyant_nps==='YES'?' · avisar también a su acompañante':''}<div class="script">«Hola, le llamamos de la Unidad de Memoria de Sant Pau. Por ${MOT[r.type]} tenemos que cambiar ${l.length>1?'algunas citas':'una cita'}: ${l.slice(0,3).map(c=>`${AN[c.act].toLowerCase()}, ${c.old==='—'?'nueva cita':'que era el '+dL(c.old)+' a las '+hm(c.old)}, pasa al <b>${dL(c.new)} a las ${hm(c.new)}</b>`).join('; ')}${l.length>3?`; y ${l.length-3} más que le enviaremos por escrito`:''}. ¿Le va bien?»</div></div></div>`}).join('')}</div>`;
  return head+`<div class="inclay"><div>${list}</div><div>${body}</div></div>`;
@@ -437,7 +475,30 @@ function moves(r){
   ${o!==null?`<circle cx="${o}" cy="${y}" r="6" fill="#fff" stroke="#B23A48" stroke-width="2"/>`:''}<circle cx="${n}" cy="${y}" r="6" fill="#1F6F5C"/></g>`});
  return s+'</svg>';
 }
-function valid(id){const r=DATA.incidents.find(x=>x.id===id);ST.valid[id]=1;log(`${INC[id][0]}: validados ${r.changes.length} cambio(s) de ${[...new Set(r.changes.map(c=>c.pid))].join(', ')}`);render()}
+function valid(id,key){const r=DATA.incidents.find(x=>x.id===id),o=(r.options||[]).find(o=>o.key===key)||r;ST.valid[id]=key||'estable';log(`${INC[id][0]}: validado «${o.label||'Mover lo mínimo'}», ${o.changes.length} cambio(s) de ${[...new Set(o.changes.map(c=>c.pid))].join(', ')||'nadie'}`);render()}
+/* ---- imprevistos en vivo (servidor local) ---- */
+function laneClick(ev,r,day){if(!can('create')||ev.target.closest('.blk'))return;const lane=ev.currentTarget,f=(ev.clientX-lane.getBoundingClientRect().left)/lane.offsetWidth;
+ const m=Math.max(480,Math.min(900,Math.round((480+f*480)/30)*30));newInc({type:'BLOCK_RESOURCE',target:r,date:day,start:fm(m),end:fm(Math.min(960,m+120))})}
+function affectedBy(f){if(f.type==='BLOCK_RESOURCE'){const s=hmToM(f.start),e=hmToM(f.end);return ALL.filter(b=>b.start.startsWith(f.date)&&b.res.includes(f.target)&&mins(b.start)<e&&s<mins(b.end)+10)}
+ if(f.type==='PARTICIPANT_UNAVAILABLE')return ALL.filter(b=>b.pid===f.target&&b.start.startsWith(f.date));return []}
+function newInc(f){f={type:'BLOCK_RESOURCE',target:'RM01',date:DAYS.find(d=>d>='2027-02-15')||DAYS[0],start:'08:00',end:'14:00',act:'A05',visit:'S',days:3,...f};cur.nf=f;formInc()}
+function setNf(k,v){cur.nf[k]=v;if(k==='type'){cur.nf.target=v==='BLOCK_RESOURCE'?'RM01':'P001';if(v==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P.P001.map(b=>b.start.slice(0,10)))].sort()[0]}
+ if(k==='target'&&cur.nf.type==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P[v].map(b=>b.start.slice(0,10)))].sort()[0];formInc()}
+function formInc(){const f=cur.nf,aff=affectedBy(f),allRes=Object.values(DATA.resources).flat(),sel=(k,opts)=>`<select onchange="setNf('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(f[k])?'selected':''}>${l}</option>`).join('')}</select>`;
+ modal(`<h2 style="margin-top:0">Nuevo imprevisto</h2><p class="small mute">El motor recalcula con las mismas reglas del protocolo y propone alternativas. Nada cambia hasta que coordinación valida.</p>
+ <div class="fgrid"><label style="grid-column:1/-1">Qué pasa${sel('type',[['BLOCK_RESOURCE','Un recurso deja de estar disponible (avería, ausencia, cierre)'],['PARTICIPANT_UNAVAILABLE','Un participante no puede venir un día'],['RESULT_DELAY','Se retrasa un informe']])}</label>
+ ${f.type==='BLOCK_RESOURCE'?`<label>Recurso${sel('target',allRes.map(r=>[r,rn(r)]))}</label><label>Día<input type="date" value="${f.date}" onchange="setNf('date',this.value)"></label><label>Desde<input type="time" value="${f.start}" onchange="setNf('start',this.value)"></label><label>Hasta<input type="time" value="${f.end}" onchange="setNf('end',this.value)"></label>`
+ :f.type==='PARTICIPANT_UNAVAILABLE'?`<label>Participante${sel('target',PIDS.map(p=>[p,p]))}</label><label>Día que no puede${sel('date',[...new Set((P[f.target]||[]).map(b=>b.start.slice(0,10)))].sort().slice(0,12).map(d=>[d,dl(d)]))}</label>`
+ :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" min="1" max="14" value="${f.days}" onchange="cur.nf.days=+this.value"></label>`}</div>
+ ${f.type!=='RESULT_DELAY'?`<div class="note ${aff.length?'warn':'ok'}" style="margin-top:14px">${aff.length?`<b>Citas afectadas (${aff.length}):</b> ${aff.map(b=>`${b.pid} · ${AN[b.act]} ${hm(b.start)}`).join(' · ')}`:'Ninguna cita del estudio se ve afectada: se puede registrar sin replanificar.'}</div>`:''}
+ <div class="chips" style="margin-top:16px">${LIVE?`<button class="btn pri" onclick="submitInc()">Recalcular con el motor</button>`:`<span class="small">Para recalcular en vivo, arranca <code>python serve.py</code> y abre <b>http://127.0.0.1:8765</b>.</span>`}<button class="btn" onclick="closeModal()">Cancelar</button></div>`)}
+async function submitInc(){const f=cur.nf,body={type:f.type,target:f.target,date:f.date,start:f.start,end:f.end,act:f.act,visit:'S',days:f.days};
+ modal(`<p style="font-size:16px"><span class="spin"></span>El motor está buscando la mejor solución…</p><p class="small mute">Comprueba ventanas, orden de pruebas, informes, salas y profesionales, y compara dos alternativas. Suele tardar entre 10 y 40 segundos.</p>`);
+ try{const res=await fetch('/api/incident',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const r=await res.json();if(!res.ok)throw new Error(r.error||res.status);
+  r.id='V'+(ST.live.length+1);r.title=f.type==='BLOCK_RESOURCE'?`${rn(f.target)} no disponible (${dl(f.date)})`:f.type==='PARTICIPANT_UNAVAILABLE'?`${f.target} no puede el ${dl(f.date)}`:`Informe de ${AN[f.act].toLowerCase()} de ${f.target}: ${f.days} días de retraso`;
+  ST.live.push(r);DATA.incidents.push(r);INC_LIVE(r);save();log(`Imprevisto nuevo: ${r.title}`);closeModal();go('inc',{inc:r.id})}
+ catch(e){modal(`<p><b>No se ha podido recalcular:</b> ${esc(e.message)}</p><button class="btn" onclick="closeModal()">Cerrar</button>`)}}
+
 function unval(id){delete ST.valid[id];log(`${INC[id][0]}: validación deshecha`);render()}
 
 /* ============ CAPACIDAD ============ */
@@ -457,8 +518,9 @@ function cap(){
  <div class="grid g11"><div class="card"><h2>¿Dónde está el límite?</h2><p class="sub">Horas libres del PET en las ventanas de selección de los nuevos (15 de marzo – 31 de mayo).</p>
   <div class="sum"><div><b>${Math.round(V.pet_free_h)} h</b><span>libres al empezar</span></div><div><b>${Math.round(left)} h</b><span>libres tras programar a los que caben</span></div></div>
   <p class="small">${fc?'<b>Causa que da el motor:</b> '+esc(fc.cause):'Con este número no hay ningún participante que se quede fuera.'}</p></div>
-  <div class="card"><h2>Qué nos enseña</h2><p class="small">Con el horario actual se agota primero el <b>PET</b>: cada participante necesita un PET amiloide de 2 h antes de su D0 (y otro de tau si lo acepta), y el PET solo abre miércoles y viernes.</p>
-  <p class="small">Si se abre el PET también los lunes, sobran horas de PET pero el límite pasa a la <b>resonancia</b> de las semanas 8 y 16, que solo abre martes y jueves. Por eso abrir solo el PET apenas ayuda: hay que ampliar los dos.</p>
+  <div class="card"><h2>Qué nos enseña</h2>${/W8|W16/.test((fc||{}).cause||'')?`<p class="small">Con los dos estudios activos, el primer límite es la <b>resonancia</b> de las semanas 8 y 16: la RM solo abre martes y jueves y ahora la comparten NEURO-RUTA 02 y NEURO-PREV 03.</p>
+  <p class="small">El PET todavía tiene horas libres, así que abrirlo un día más ayuda poco (${ok2>ok&&cur.var==='actual'?'+'+(ok2-ok):'casi nada'}). La palanca buena es dar más horas de RM o repartir el reclutamiento en el tiempo.</p>`
+  :`<p class="small">Con el horario actual se agota primero el <b>PET</b>: cada participante necesita un PET amiloide de 2 h antes de su D0, y el PET solo abre miércoles y viernes.</p>`}
   <p class="small mute">Así coordinación ve la saturación antes de reclutar, no cuando ya no hay hueco (escenario E09).</p></div></div>`;
 }
 
@@ -507,10 +569,10 @@ function chat(){
   <div class="msgs" id="msgs">${msgs.map(m=>`<div class="m ${m.f}">${m.h}</div>`).join('')}</div>
   <div class="qr">${quick.map(q=>`<button onclick="send(this.textContent)">${esc(q)}</button>`).join('')}</div>
   <form class="ph-in" onsubmit="send(this.q.value);return false"><input name="q" placeholder="Escriba un mensaje…" autocomplete="off"><button aria-label="Enviar">➤</button></form></div></div>
- <div><div class="card"><h2>Lo que ve coordinación</h2><p class="sub">Peticiones que llegan por el asistente, con la alternativa ya calculada y comprobada.</p>
+ <div ${ST.role==='pac'?'style="display:none"':''}><div class="card"><h2>Lo que ve coordinación</h2><p class="sub">Peticiones que llegan por el asistente, con la alternativa ya calculada y comprobada.</p>
   ${reqs.length?reqs.map(q=>`<div class="req"><div class="phead" style="align-items:center"><b>${q.pid} · ${q.type==='clin'?'Consulta médica':'No puede venir el '+dL(q.day)}</b><span class="badge ${q.status==='pendiente'?'b-warn':q.status==='rechazada'?'b-bad':'b-ok'}">${q.status}</span></div>
    ${q.type==='clin'?`<p class="small">«${esc(q.text)}»</p>`:q.ok?`<ul>${q.changes.map(c=>`<li>${AN[c.act]} (${VN[c.visit]}): <s class="mute">${dl(c.old)} ${hm(c.old)}</s> → <b>${dl(c.new)} ${hm(c.new)}</b>${c.confirmed?' <span class="badge b-warn">era confirmada</span>':''}</li>`).join('')}</ul>`:`<p class="small">Sin alternativa automática: ${esc(q.cause)}</p>`}
-   ${q.status==='pendiente'?(q.type==='clin'?`<button class="btn pri sm" onclick="decide(${q.id},true)">Derivar a enfermería</button>`:`${q.ok?`<button class="btn pri sm" onclick="decide(${q.id},true)">Aprobar y avisar</button> `:''}<button class="btn sm" onclick="decide(${q.id},false)">${q.ok?'No aceptar y llamar':'Llamar al participante'}</button>`):''}</div>`).join(''):'<p class="mute">Todavía no hay peticiones. Prueba a escribir «no puedo el martes» en el móvil.</p>'}</div>
+   ${q.status==='pendiente'?(q.type==='clin'?`<button class="btn pri sm" onclick="decide(${q.id},true)">Derivar a enfermería</button>`:`${q.ok?`${can('validate')?`<button class="btn pri sm" onclick="decide(${q.id},true)">Aprobar y avisar</button> `:''}`:''}<button class="btn sm" onclick="decide(${q.id},false)">${q.ok?'No aceptar y llamar':'Llamar al participante'}</button>`):''}</div>`).join(''):'<p class="mute">Todavía no hay peticiones. Prueba a escribir «no puedo el martes» en el móvil.</p>'}</div>
   <div class="card"><h2>Cómo funciona</h2><p class="small">El asistente reconoce qué pide la persona: su próxima cita, un cambio, cómo llegar o una duda médica. En esta demo lo hace con reglas sencillas; en producción lo haría un modelo de lenguaje que solo usa información autorizada. Las fechas alternativas no las inventa: las calcula el mismo motor que el resto del plan, respetando todas las reglas del protocolo.</p>
   <button class="btn ghost sm" onclick="ST.chats={};ST.reqs=[];save();render()">Reiniciar las conversaciones</button></div></div></div>`;
 }

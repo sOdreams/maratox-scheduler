@@ -7,6 +7,7 @@ Tiempo: minutos desde 2027-01-01 00:00 (día d = d*1440).
 from __future__ import annotations
 
 import csv
+import json
 import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -25,7 +26,7 @@ REPORT_DAYS = {"A03": 2, "A05": 1, "A06": 1}
 
 
 def rd(name):
-    with open(DATA / name, encoding="utf-8-sig", newline="") as f:
+    with open(name if isinstance(name, Path) else DATA / name, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -49,6 +50,8 @@ class Data:
     closed: set
     initial: list           # cites_inicials
     incidents: list
+    studies: dict = field(default_factory=dict)   # study_id -> dict(cfg, visits, soa)
+    default: str = ""                             # estudio por defecto (participantes sin study_id)
 
 
 def load() -> Data:
@@ -64,6 +67,17 @@ def load() -> Data:
     avail = defaultdict(dict)
     for r in rd("disponibilitat_participants.csv"):
         avail[r["participant_id"]][int(r["dia_setmana_iso"])] = (hm(r["inici"]), hm(r["fi"]))
+    # cada estudio = protocolo como datos: visitas, SoA y reglas del motor (protocol.json)
+    cfg = json.loads((DATA / "protocol.json").read_text())
+    studies = {cfg["study_id"]: dict(cfg=cfg, visits=visits, soa=soa)}
+    for pj in sorted((DATA / "estudis").glob("*/protocol.json")):
+        c, base = json.loads(pj.read_text()), pj.parent
+        vv = [(r["visit_id"], int(r["dia_min"]), int(r["dia_max"])) for r in rd(base / "visites.csv")]
+        so = {(r["activity_id"], v): r[v] for r in rd(base / "schedule_of_activities.csv") for v, *_ in vv}
+        studies[c["study_id"]] = dict(cfg=c, visits=vv, soa=so)
+        parts.update({r["participant_id"]: r for r in rd(base / "participants.csv")})
+        for r in rd(base / "disponibilitat_participants.csv"):
+            avail[r["participant_id"]][int(r["dia_setmana_iso"])] = (hm(r["inici"]), hm(r["fi"]))
     closed = {dnum(r["data"]) for r in rd("tancaments.csv")}
     free = defaultdict(lambda: defaultdict(list))
     for r in rd("calendaris_2027.csv"):
@@ -79,7 +93,12 @@ def load() -> Data:
         else:
             iv.append((s, e))
     return Data(dict(groups), building, acts, visits, soa, parts, dict(avail), free, closed,
-                rd("cites_inicials.csv"), rd("incidencies.csv"))
+                rd("cites_inicials.csv"), rd("incidencies.csv"), studies, cfg["study_id"])
+
+
+def proto(D: Data, pid):
+    """Protocolo (visitas, SoA, reglas) del estudio del participante."""
+    return D.studies[D.parts[pid].get("study_id") or D.default]
 
 
 # ------------------------------------------------- ocupación de recursos
@@ -135,10 +154,11 @@ class Booking:
 def required(D: Data, pid):
     p = D.parts[pid]
     tau = p["accepta_tau"] == "YES" and p["elegible_tau"] == "YES"
+    s = proto(D, pid)
     out = []
-    for v, *_ in D.visits:
+    for v, *_ in s["visits"]:
         for a in D.acts:
-            m = D.soa[(a, v)]
+            m = s["soa"].get((a, v), "-")
             if m == "X" or (m == "O" and tau):
                 out.append((v, a))
     return out
@@ -196,8 +216,11 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     p = D.parts[pid]
     d0lo, d0hi, d0pref = dnum(p["d0_min"]), dnum(p["d0_max"]), dnum(p["d0_preferit"])
     req = required(D, pid)
+    SD = proto(D, pid)
+    cfg, VIS = SD["cfg"], SD["visits"]
+    FIRST, LAST = cfg["primera"], cfg["ultima"]
     if upto is not None:   # diagnóstico: solo las primeras `upto` visitas
-        keep = [v for v, *_ in D.visits][:upto]
+        keep = [v for v, *_ in VIS][:upto]
         req = [(v, a) for v, a in req if v in keep]
     fixed_by = {(b.visit, b.act): b for b in fixed}
     m = cp_model.CpModel()
@@ -206,7 +229,7 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     S, E, DAYX, CANDS = {}, {}, {}, {}
     res_iv = defaultdict(list)
     on_day = defaultdict(list)       # d -> [(lit, dur)]
-    vwin = {v: (lo, hi) for v, lo, hi in D.visits}
+    vwin = {v: (lo, hi) for v, lo, hi in VIS}
     for v, a in req:
         dur = D.acts[a]["dur"]
         if (v, a) in fixed_by:
@@ -250,27 +273,24 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
         ga, gb = D.acts[a]["groups"], D.acts[b]["groups"]
         ba = "B" if set(ga) & BUILDING_B_GROUPS else "A"
         bb = "B" if set(gb) & BUILDING_B_GROUPS else "A"
-        return max(15 if a == "A04" else 0, 5 if ba == bb else 15)
+        return max(cfg.get("descans_posterior", {}).get(a, 0), 5 if ba == bb else 15)
 
     def report(v, a):
         extra = ctx.report_extra.get((pid, v, a), 0)
-        return (DAYX[v, a] + REPORT_DAYS[a] + extra) * DAY + 8 * 60
+        return (DAYX[v, a] + cfg["dies_informe"][a] + extra) * DAY + 8 * 60
 
-    order = []  # pares (a, b) con a antes que b
-    for v, *_ in D.visits:
+    for v, *_ in VIS:
         va = [a for vv, a in req if vv == v]
         if not va:
             continue
         def has(x): return x in va
-        if has("A01"):
-            order += [("A01", b) for b in va if b != "A01"]
-        if has("A03") and has("A02"): order.append(("A03", "A02"))
-        if has("A08"):
-            if has("A02"): order.append(("A02", "A08"))
-            if has("A03") and v != "S": order.append(("A03", "A08"))
-        if has("A09") and has("A08"): order.append(("A08", "A09"))
-        if has("A10"):
-            order += [(b, "A10") for b in va if b != "A10"]
+        order = []  # pares (a, b) con a antes que b (protocol.json: primera, ordre, ultima)
+        if has(FIRST):
+            order += [(FIRST, b) for b in va if b != FIRST]
+        order += [(x, y) for x, y in cfg.get("ordre", []) if has(x) and has(y)]
+        if has(LAST):
+            order += [(b, LAST) for b in va if b != LAST]
+        order = list(dict.fromkeys(order))
         for x, y in order:
             if x in va and y in va:
                 m.Add(S[v, y] >= E[v, x] + bgap(x, y))
@@ -282,24 +302,23 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
                 o = m.NewBoolVar("")
                 m.Add(S[v, y] >= E[v, x] + bgap(x, y)).OnlyEnforceIf(o)
                 m.Add(S[v, x] >= E[v, y] + bgap(y, x)).OnlyEnforceIf(o.Not())
-        order = []
-        # informes (R04 / R05 / R09)
-        if v == "S" and has("A08"):
-            for a in ("A03", "A05", "A06"):
+        # informes que deben estar listos antes de una actividad (R04 / R05 / R09)
+        rb = cfg.get("informes_abans", {}).get(v)
+        if rb and has(rb["activitat"]):
+            for a in rb["requereix"]:
                 if has(a):
-                    m.Add(S[v, "A08"] >= report(v, a))
-        if v in ("W8", "W16") and has("A05") and has("A08"):
-            m.Add(S[v, "A08"] >= report(v, "A05"))
-        if has("A06") and has("A07"):  # R06: días distintos
-            m.Add(DAYX[v, "A06"] != DAYX[v, "A07"])
-        if has("A09") and v == "B":   # R02: A09 exactamente D0
-            m.Add(DAYX[v, "A09"] == D0)
-    # R12: visitas en orden; ninguna empieza antes del cierre (A10) de la anterior
-    vs = [v for v, *_ in D.visits if any(vv == v for vv, _ in req)]
+                    m.Add(S[v, rb["activitat"]] >= report(v, a))
+        for x, y in cfg.get("dies_diferents", []):   # R06: días distintos
+            if has(x) and has(y):
+                m.Add(DAYX[v, x] != DAYX[v, y])
+        if v == cfg["d0"]["visita"] and has(cfg["d0"]["activitat"]):   # R02: la actividad ancla es el D0
+            m.Add(DAYX[v, cfg["d0"]["activitat"]] == D0)
+    # R12: visitas en orden; ninguna empieza antes del cierre de la anterior
+    vs = [v for v, *_ in VIS if any(vv == v for vv, _ in req)]
     for v1, v2 in zip(vs, vs[1:]):
         for vv, a in req:
             if vv == v2:
-                m.Add(S[v2, a] >= E[v1, "A10"] + 5)
+                m.Add(S[v2, a] >= E[v1, LAST] + 5)
     # R08: máximo de minutos activos por día
     cap = int(p["max_min_actius_dia"])
     present = []
@@ -322,7 +341,7 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
         for vv, a in req:
             if vv == v:
                 m.Add(first <= S[v, a])
-        span.append(E[v, "A10"] - first)
+        span.append(E[v, LAST] - first)
     changes, reswap = [], []
     if previous:
         for k, (old, ores) in previous.items():
@@ -367,7 +386,9 @@ def diagnose(D, free, pid, ctx, fixed, previous):
         return why
     if r is not None:
         return "Con más tiempo de cálculo sí hay agenda: repetir el cálculo."
-    names = [v for v, *_ in D.visits]
+    SD = proto(D, pid)
+    d0v, d0a = SD["cfg"]["d0"]["visita"], SD["cfg"]["d0"]["activitat"]
+    names = [v for v, *_ in SD["visits"]]
     p = D.parts[pid]
     bad = None
     for k in range(1, len(names) + 1):
@@ -377,7 +398,7 @@ def diagnose(D, free, pid, ctx, fixed, previous):
             break
     if bad is None:
         return "No se encontró agenda en el tiempo disponible (no se ha demostrado inviable)."
-    lo, hi = next((lo, hi) for v, lo, hi in D.visits if v == bad)
+    lo, hi = next((lo, hi) for v, lo, hi in SD["visits"] if v == bad)
     d0lo, d0hi = dnum(p["d0_min"]), dnum(p["d0_max"])
     av = (ctx.avail or {}).get(pid, D.avail[pid])
     wd = "lun mar mié jue vie sáb dom".split()
@@ -395,17 +416,28 @@ def diagnose(D, free, pid, ctx, fixed, previous):
     if r is not None:
         extra = (f" Cabría si se superase el máximo diario de {p['max_min_actius_dia']} min (R08), "
                  "pero no hay días suficientes para repartir las pruebas.")
-    if bad == "B":
+    if bad == d0v:
         dd = [ddate(d) for d in range(d0lo, d0hi + 1)]
         ok = [x for x in dd if x.isoweekday() in av and (x - Y0).days not in D.closed]
         if not ok:
-            return (f"La visita basal es imposible: la administración (A09) debe ser exactamente el D0, "
+            return (f"La visita {bad} es imposible: {D.acts[d0a]['name']} ({d0a}) debe ser exactamente el D0, "
                     f"el D0 debe caer entre {ddate(d0lo)} y {ddate(d0hi)}, y {pid} solo puede venir "
                     f"{dias_part}. Ningún día del rango coincide.")
     alldays = sorted({c[0] for a in acts for c in candidates(D, free, pid, bad, a, d0lo + lo, d0hi + hi, ctx)})
-    if bad == "B":   # A09 fija el D0; el resto de B solo puede ir en días de la ventana D0-2..D0+2
-        d0s = sorted({c[0] for c in candidates(D, free, pid, bad, "A09", d0lo, d0hi, ctx)})
-        alldays = sorted({d for d in alldays if any(abs(d - x) <= 2 for x in d0s)})
+    if bad == d0v:   # la actividad ancla fija el D0; el resto de la visita va en su ventana alrededor
+        d0s = sorted({c[0] for c in candidates(D, free, pid, bad, d0a, d0lo, d0hi, ctx)})
+        alldays = sorted({d for d in alldays if any(x + lo <= d <= x + hi for x in d0s)})
+    for x, y in SD["cfg"].get("dies_diferents", []):   # R06: dos pruebas que deben ir en días distintos
+        if x in acts and y in acts:
+            dd = ({c[0] for c in candidates(D, free, pid, bad, x, d0lo + lo, d0hi + hi, ctx)}
+                  | {c[0] for c in candidates(D, free, pid, bad, y, d0lo + lo, d0hi + hi, ctx)})
+            if len(dd) < 2:
+                quedan = f"solo queda el {ddate(min(dd)).strftime('%d/%m/%Y')}" if dd else "no queda ningún día"
+                return (f"La visita {bad} es imposible para {pid}: {D.acts[x]['name']} y {D.acts[y]['name']} deben "
+                        f"hacerse en días distintos (R06), pero con su disponibilidad ({dias_part}) y las franjas "
+                        f"libres del equipo {quedan} para las dos. Opciones para coordinación: ampliar la "
+                        "disponibilidad del participante o habilitar una franja extraordinaria del equipo. "
+                        "No se omiten pruebas ni se amplía la ventana (R11).")
     need = sum(D.acts[a]["dur"] for a in acts)
     if len(alldays) == 1:
         d = alldays[0]

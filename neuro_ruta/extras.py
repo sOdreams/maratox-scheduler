@@ -37,7 +37,8 @@ def alternatives(D, plan, tl):
             if q != p:
                 e.book(free, bs)
         out[p] = {}
-        for d in sorted({b.start // DAY for b in plan[p] if b.visit in ("S", "B")}):
+        first2 = [v for v, *_ in e.proto(D, p)["visits"]][:2]
+        for d in sorted({b.start // DAY for b in plan[p] if b.visit in first2}):
             fr = e.copy_free(free)
             on_day = [b for b in plan[p] if b.appt and b.start // DAY == d]
             for b in on_day:  # una cita confirmada de ese día se libera

@@ -1,0 +1,14 @@
+{
+  "study_id": "NEURO-PREV-03",
+  "nom": "NEURO-PREV 03",
+  "versio": "1.0",
+  "descripcio": "Estudi observacional fictici de prevenció (sense administració), 6 mesos. Comparteix recursos amb NEURO-RUTA 02.",
+  "primera": "A01",
+  "ultima": "A10",
+  "ordre": [["A03", "A02"], ["A02", "A08"]],
+  "d0": {"visita": "V0", "activitat": "A02"},
+  "dies_informe": {"A03": 2, "A05": 1},
+  "informes_abans": {"S": {"activitat": "A08", "requereix": ["A03", "A05"]}},
+  "dies_diferents": [],
+  "descans_posterior": {"A04": 15}
+}
