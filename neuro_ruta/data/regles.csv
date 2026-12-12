@@ -1,0 +1,14 @@
+﻿rule_id,type,descripcio
+R01,HARD,Consentiment A01 abans de la resta de proves de selecció; cap activitat de recerca abans.
+R02,HARD,"S dins D0-28..D0-1; B dins D0-2..D0+2, amb A09 exactament D0; altres finestres segons visites. D0 dins rang participant."
+R03,HARD,A03 abans d A02 en cada visita; A08 després A02 i resultats requerits; A10 últim després de totes les activitats activades.
+R04,HARD,S: A08 després informes A03 A05 A06; PET amiloide obligatori. A10 tanca S abans de la primera activitat de B.
+R05,HARD,B W4 W8 W12 W16 W20: A08 després A02 i A03; A09 després A08; RM W8/W16 amb informe abans A08. A03 de la mateixa visita no necessita informe excepte S.
+R06,HARD,"A07 només si elegible i acceptat; si activat, es completa abans A10. PET amiloide i tau en dies diferents."
+R07,HARD,Cap solapament participant ni recurs. Reserva completa en FREE; afegir 10 min postactivitat a cada recurs.
+R08,HARD,"A04 descans posterior 15 min; trasllat mínim 5 min entre sales A/A o B/B, 15 min A/B; prendre màxim descans/trasllat, no sumar. Màxim actiu diari segons participant."
+R09,HARD,Respectar disponibilitat participant i acompanyant; totes les activitats són presencials. A03 informe 08:00 D+2; RM/PET amiloide informe 08:00 D+1.
+R10,HARD,"En reprogramació conservar completades, alliberar pendents cancel·lades, mantenir altres confirmades si és possible; canvis requereixen validació humana."
+R11,HARD,"Si no hi ha solució, informar causa, no ampliar finestres ni ometre obligatòries automàticament."
+R12,HARD,Les visites segueixen l’ordre del SoA; no iniciar una visita fins al tancament de l’anterior.
+P01,SOFT,"Minimitzar dies presencials, esperes, desplaçaments, canvis confirmats, i desviació D0 preferit; permetre comparar prioritats."

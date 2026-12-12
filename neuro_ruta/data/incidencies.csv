@@ -1,0 +1,7 @@
+scenario_id,trigger_at,type,target_id,data_o_periode,inici,fi,reference,accio
+E01,2027-02-01T12:00,BLOCK_RESOURCE,RM01,2027-02-02,09:00,13:00,AP002,"Avaria RM: anul·lar AP002, alliberar reserva a RM i sala, bloquejar equip; replanificar"
+E02,2027-01-31T12:00,CANCEL_APPOINTMENT,P001,2027-02-01,09:00,09:30,AP001,"Participant cancel·la consentiment: alliberar AP001, replanificar A01 abans de qualsevol altra prova"
+E03,2027-02-01T08:00,BLOCK_RESOURCE,PET01,2027-02-03,08:00,14:00,,PET fora de servei durant tota la jornada
+E04,2027-02-01T08:00,RESULT_DELAY,P001,,,,A05,Afegir 3 dies naturals a disponibilitat informe RM de selecció
+E05,2027-02-01T08:00,LIMIT_AVAILABILITY,P003,,,,,Substituir disponibilitat per dimarts i divendres 08:00-12:00; comprovar inviabilitat o replanificar
+E06,2027-02-01T08:00,BLOCK_GROUP,PET,2027-02-01/2027-03-31,08:00,14:00,,Bloquejar totes les franges PET del període inclusiu: detectar saturació obligatòria

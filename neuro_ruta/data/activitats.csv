@@ -1,0 +1,11 @@
+﻿activity_id,nom,durada_min,grups_simultanis,servei,nota
+A01,Consentiment informat,30,NEU;CONS,Neurologia,Presencial; abans de qualsevol activitat
+A02,Visita neurològica i revisió clínica,45,NEU;CONS,Neurologia,AE i medicació concomitant a partir de B
+A03,Constants i extracció,30,ENF;BOX,Infermeria,Resultat analític simulat a les 08:00 del segon dia natural posterior
+A04,Avaluació neuropsicològica,75,NPS;SALA_NPS,Neuropsicologia,Descans posterior de 15 min
+A05,RM cerebral,50,RM;SALA_RM,Imatge,Informe simulat a les 08:00 del dia natural posterior
+A06,PET amiloide,120,PET;SALA_PET,Imatge,Informe simulat a les 08:00 del dia natural posterior
+A07,PET tau,120,PET;SALA_PET,Imatge,Opcional; només si acceptat i elegible
+A08,Validació elegibilitat / autorització simulada,20,NEU;CONS,Neurologia,Revisió de resultats; presencial en aquest exercici
+A09,Administració i observació simulades,120,ENF;CADIRA,Infermeria,Reserva contínua de 120 min; sense dosi ni pauta clínica real
+A10,Tancament de visita i revisió,20,NEU;CONS,Neurologia,Última activitat obligatòria de la visita

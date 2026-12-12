@@ -1,0 +1,5 @@
+﻿participant_id,visit_id,tipus,record_id,valor_sintetic,estat
+P001,S,AE,AE01,Cefalea simulada,ACTIU
+P001,S,AE,AE02,Molèstia simulada,TANCAT
+P001,S,CONMED,CM01,Medicament fictici A,VIGENT
+P001,S,NPS,NPS01,Puntuació sintètica 23,REGISTRAT

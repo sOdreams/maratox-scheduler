@@ -1,0 +1,10 @@
+NEURO-RUTA 02 | BitsxLaMarató 2026
+Material 100% sintètic. No representa cap assaig real ni es pot utilitzar per decisions clíniques.
+
+Fitxers CSV UTF-8 amb BOM, separador coma, dates ISO YYYY-MM-DD, hores HH:MM locals Europe/Madrid, intervals [inici,fi). Els identificadors són claus estables. El punt de partida és 2027-01-31 00:00; les cites AP001/AP002 són confirmades però pendents.
+
+recursos: catàleg; cada group_id defineix alternatives equivalents. activitats: cada grup separat per ; és necessari simultàniament (triar exactament un recurs de cadascun). visites: offsets inclusius en dies naturals sobre D0 real. schedule_of_activities: X obligatori; O condicional; - no programat. participants: D0 dins del rang min/max; preferit és objectiu flexible. disponibilitat_participants: setmana ISO 1=lun, 7=diumenge; acompanyant NPS disponible en les mateixes franges.
+calendaris_2027: intervals FREE utilitzables; BUSY extern no movible; RESERVED correspon a cites_inicials i inclou marge posterior de 10 min. Absència de fila = no disponibilitat. La capacitat de tots els recursos és 1. Les reserves noves han de cabre dins d'un interval FREE incloent 10 min de preparació posterior per recurs. Cites inicials: durada clínica sense marge. El calendari no s'ha de modificar per a les incidències fins que es decideixi executar un escenari.
+incidencies: escenaris independents (restablir base entre proves); aplicar dates/hores i accions especificades; E06 bloqueja el grup PET tot el període. registre_clinic_demo: dades independents per provar generació de cursos clínics, no canvien l'estat de planificació inicial.
+
+No es proporciona una agenda resolta completa: els equips han de construir i validar la seva pròpia solució. E05 i E06 poden generar casos inviables intencionadament. La factibilitat conjunta dels 10 participants no s'ha certificat amb un solver.

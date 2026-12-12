@@ -1,0 +1,3 @@
+﻿appointment_id,participant_id,visit_id,activity_id,data,inici,fi,resource_ids,status
+AP001,P001,S,A01,2027-02-01,09:00,09:30,NEU01;CON01,CONFIRMED
+AP002,P001,S,A05,2027-02-02,09:00,09:50,RM01;RM_SALA,CONFIRMED

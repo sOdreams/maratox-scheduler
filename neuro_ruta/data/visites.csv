@@ -1,0 +1,9 @@
+﻿visit_id,nom,dia_min,dia_max,ancora
+S,Selecció,-28,-1,D0
+B,Basal,-2,2,D0
+W4,Setmana 4,24,32,D0
+W8,Setmana 8,52,60,D0
+W12,Setmana 12,77,91,D0
+W16,Setmana 16,105,119,D0
+W20,Setmana 20,133,147,D0
+W24,Setmana 24,158,178,D0
