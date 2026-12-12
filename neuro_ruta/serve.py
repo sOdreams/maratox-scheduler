@@ -101,5 +101,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"NEURO-RUTA 02 · demo en http://127.0.0.1:{PORT}  (presentación en /slides)", flush=True)
+    print(f"Hilván · demo en http://127.0.0.1:{PORT}  (presentación en /slides)", flush=True)
     HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

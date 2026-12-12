@@ -1,4 +1,4 @@
-# Guion de la presentación · NEURO-RUTA
+# Guion de la presentación · Hilván
 
 Duración objetivo: **8 minutos** (presentación + demo) y **3 minutos de preguntas**.
 Si os dan solo 5 minutos, usad la versión corta del final.
@@ -34,7 +34,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 ## Persona 1 · Apertura y problema (1:30)
 
 **Slide 1 · Portada**
-> «Somos [nombres]. Hemos construido NEURO-RUTA: un motor que planifica las visitas de los ensayos clínicos de la Unidad de Memoria sin romper nunca el protocolo y que, cuando algo es imposible, explica por qué.»
+> «Somos [nombres] y esto es **Hilván**. Un hilván es la puntada provisional que se da antes de coser. Nuestro motor hilvana la agenda de los ensayos clínicos sin romper nunca el protocolo, y coordinación la cose. Cuando algo es imposible, explica por qué.»
 
 **Slide 2 · El problema**
 > «La Unidad tiene unos doce ensayos, cada uno con menos de diez participantes y sus propias reglas. La información está repartida entre Outlook, Excel, REDCap, SAP y papel.»
@@ -53,7 +53,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 ## Persona 2 · Tecnología (2:00)
 
 **Slide 4 · Nuestra respuesta**
-> «Tres ideas: válido primero, óptimo después, y una persona decide.»
+> «Tres ideas: válido primero, óptimo después, y una persona cose.»
 >
 > → «Un **motor de restricciones**, CP-SAT de Google OR-Tools, que solo propone agendas que cumplen todas las reglas.»
 >

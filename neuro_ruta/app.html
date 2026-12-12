@@ -2,8 +2,9 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEURO-RUTA 02 · Unidad de Memoria</title>
+<title>Hilván · Unidad de Memoria</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('hilvan-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#F3F5F4;--card:#fff;--ink:#18262E;--mute:#66757B;--line:#E3E9E6;--pri:#1F6F5C;--pri-l:#E4F1EC;
 --warn:#A86A0C;--warn-l:#FCF2DE;--bad:#B23A48;--bad-l:#FBEDEF;--info:#2F6F8F;--info-l:#E6F0F5}
@@ -14,7 +15,7 @@ header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
 .hbar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:20px;padding:0 24px;height:60px}
 .brand{font-weight:800;font-size:17px;white-space:nowrap}.brand span{font-weight:400;opacity:.65}
 nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
-nav button{background:none;border:0;color:#C9D8D3;padding:8px 13px;border-radius:8px;white-space:nowrap}
+nav button{background:none;border:0;color:#C9D8D3;padding:8px 10px;font-size:14px;border-radius:8px;white-space:nowrap}
 nav button:hover{color:#fff}
 nav button.on{background:#ffffff1c;color:#fff;box-shadow:inset 0 -3px 0 #7FD1B6}
 nav .n{display:inline-block;min-width:20px;background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:6px}
@@ -181,11 +182,50 @@ textarea.draft{width:100%;min-height:230px;font:14px/1.5 ui-monospace,monospace;
 @keyframes sp{to{transform:rotate(360deg)}}
 .banner{background:var(--info-l);color:var(--info);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 .lane{cursor:crosshair}
+
+/* ---------- modo oscuro ---------- */
+:root{--empty:#EEF2F0;--grid:#E6ECE9;--soft:#F7F9F8;--surface:#fff;--hdr:#18262E;--chip:#F1F4F3}
+[data-theme=dark]{color-scheme:dark;--bg:#0E1518;--card:#162126;--ink:#E3ECE9;--mute:#93A6A0;--line:#25343A;--pri:#45B892;--pri-l:#173A31;
+--warn:#E3A848;--warn-l:#3A2D16;--bad:#E8707E;--bad-l:#3E1F25;--info:#72B6D9;--info-l:#17303C;
+--empty:#1D292E;--grid:#22313A;--soft:#1B272C;--surface:#1A262B;--hdr:#091013;--chip:#21303A}
+header{background:var(--hdr)}
+[data-theme=dark] .btn,[data-theme=dark] .filters button,[data-theme=dark] .inc,[data-theme=dark] .opt,[data-theme=dark] .seg2 button,
+[data-theme=dark] .step .o,[data-theme=dark] .seg.F,[data-theme=dark] #modal .box,[data-theme=dark] .plist,[data-theme=dark] .kpi,[data-theme=dark] .card{background:var(--surface);color:var(--ink)}
+[data-theme=dark] .card,[data-theme=dark] .kpi,[data-theme=dark] .plist{background:var(--card)}
+[data-theme=dark] .btn.pri{background:var(--pri);border-color:var(--pri);color:#06231B}
+[data-theme=dark] .filters button.on,[data-theme=dark] .seg2 button.on{background:var(--pri);border-color:var(--pri);color:#06231B}
+[data-theme=dark] .step.on .o{background:var(--pri);border-color:var(--pri);color:#06231B}
+[data-theme=dark] .chip{background:var(--chip)}
+[data-theme=dark] .item,[data-theme=dark] .side,[data-theme=dark] .script,[data-theme=dark] .ae.closed{background:var(--soft)}
+[data-theme=dark] .jrow:hover{background:var(--soft)}[data-theme=dark] .jtrack:before{border-color:var(--line)}
+[data-theme=dark] .track{background:repeating-linear-gradient(90deg,#18242A 0 calc(12.5% - 1px),#22313A calc(12.5% - 1px) 12.5%)}
+[data-theme=dark] .avail{background:#173A31}
+[data-theme=dark] .lane{background:#121B1F}[data-theme=dark] .gl,[data-theme=dark] .lane{border-color:#1E2B31}
+[data-theme=dark] .seg.F{border-color:#2B4A40}
+[data-theme=dark] .seg.B{background:repeating-linear-gradient(45deg,#26343A 0 5px,#1B272C 5px 10px)}
+[data-theme=dark] .cal i{background:var(--empty)}
+[data-theme=dark] .meter{background:#22313A}[data-theme=dark] .w-off{background:#1F2B30!important;color:#5E706B!important}
+[data-theme=dark] .opt.on{background:#173A31}
+[data-theme=dark] .mv text{fill:var(--ink)}[data-theme=dark] .mv .ax{fill:var(--mute)}[data-theme=dark] .mv g.r:hover rect.bg{fill:#1B2A30}
+[data-theme=dark] .form input,[data-theme=dark] .form textarea,[data-theme=dark] .form select,[data-theme=dark] textarea.draft,
+[data-theme=dark] .fgrid input,[data-theme=dark] .fgrid select{background:#111A1E;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] #tip{background:#050A0C;border:1px solid #2A3A40}
+[data-theme=dark] .banner{background:var(--info-l)}
+[data-theme=dark] a{color:#7FD1B6}
+.logo{vertical-align:-2px;margin-right:8px}
+@media(max-width:1360px){.brand span{display:none}}
+.role{max-width:150px}
+.themebtn{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff12;color:#fff;display:flex;align-items:center;justify-content:center;
+margin-left:12px;flex:none;transition:background .2s,transform .2s}
+.themebtn:hover{background:#ffffff26;transform:rotate(-12deg)}
+.themebtn:focus-visible{outline:3px solid #7FD1B6;outline-offset:2px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.ripple{position:fixed;z-index:100;border-radius:50%;pointer-events:none;transform:scale(0);transition:transform .7s cubic-bezier(.4,0,.2,1)}
 #modal{position:fixed;inset:0;background:#18262Ecc;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
 #modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:26px 28px;max-height:90vh;overflow:auto}
 @media print{body>*:not(#modal){display:none!important}#modal{position:static;display:block!important;background:none;padding:0}.noprint{display:none!important}}
 </style>
-<header><div class="hbar"><div class="brand">NEURO-RUTA <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select></div></header>
+<header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
 <div id="tip"></div><div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
@@ -253,7 +293,7 @@ document.addEventListener('mousemove',ev=>{const t=ev.target.closest&&ev.target.
 function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
 function closeModal(){$('#modal').style.display='none'}
 
-const ROLES={coord:['Coordinación',['panel','part','res','inc','cap','chat']],seccion:['Responsable de sección',['res','inc','part']],prof:['Profesional (Neurólogo/a 1)',['res','part']],pac:['Participante',['chat']]};
+const ROLES={coord:['Coordinación',['panel','part','res','inc','cap','chat']],seccion:['Resp. de sección',['res','inc','part']],prof:['Profesional',['res','part']],pac:['Participante',['chat']]};
 const can=what=>({validate:ST.role==='coord',create:ST.role==='coord'||ST.role==='seccion'})[what];
 function setRole(r){ST.role=r;save();const t=ROLES[r][1];if(!t.includes(view))view=t[0];render()}
 const TABS=[['panel','Coordinación'],['part','Participantes'],['res','Salas y equipos'],['inc','Imprevistos'],['cap','Capacidad'],['chat','Asistente']];
@@ -301,12 +341,12 @@ function weekly(){
  ALL.forEach(b=>{const w=Math.floor((+dt(b.start)-W0)/864e5/7);if(w>=0&&w<N){const k=svc(b.act);data[w][k]=(data[w][k]||0)+A[b.act].dur/60}});
  const tot=o=>Object.values(o).reduce((a,b)=>a+b,0),max=Math.ceil(Math.max(...data.map(tot))/5)*5||5;
  const L=34,W=820,H=190,bw=(W-L)/N;let s=`<svg viewBox="0 -12 ${W} ${H+36}" width="100%">`;
- [0,.5,1].forEach(f=>{const y=H-f*H;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#E6ECE9"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#66757B">${Math.round(max*f)} h</text>`});
+ [0,.5,1].forEach(f=>{const y=H-f*H;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" style="stroke:var(--grid)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" style="fill:var(--mute)">${Math.round(max*f)} h</text>`});
  let lastM=-1;data.forEach((o,i)=>{const d=new Date(W0+i*7*864e5),x=L+i*bw;let y=H,r='';
   Object.keys(SV).forEach(k=>{const h=(o[k]||0)/max*H;if(h>0){y-=h;r+=`<rect x="${x+2}" y="${y}" width="${bw-4}" height="${h}" fill="${SV[k][1]}"/>`}});
   const t=`<b>Semana del ${d.getDate()} de ${MESL[d.getMonth()]}</b><br>${n1(tot(o))} h de pruebas<br>`+Object.keys(SV).filter(k=>o[k]).map(k=>`${SV[k][0]}: ${n1(o[k])} h`).join('<br>');
   s+=`<g ${T(t)}><rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>${r}</g>`;
-  if(d.getMonth()!==lastM){lastM=d.getMonth();s+=`<text x="${x+2}" y="${H+17}" font-size="11" fill="#66757B">${MES[lastM]}</text>`}});
+  if(d.getMonth()!==lastM){lastM=d.getMonth();s+=`<text x="${x+2}" y="${H+17}" font-size="11" style="fill:var(--mute)">${MES[lastM]}</text>`}});
  return s+'</svg>';
 }
 function journeys(){
@@ -325,7 +365,7 @@ function heat(){
  for(const r of ['PET01','RM01']){h+=`<div class="rl">${R[r]}</div>`;
   months.forEach(m=>{const used=ALL.filter(b=>b.res.includes(r)&&b.start.slice(5,7)===m).reduce((a,b)=>a+A[b.act].dur+10,0)/60;
    const free=(DATA.free_month?.[r]?.['2027-'+m])||0,p=free?Math.round(used/free*100):0;
-   const bg=p>=60?'#B23A48':p>=35?'#D9A440':p>0?'#A8D8C6':'#EEF2F0',fg=p>=35?'#fff':'#18262E';
+   const bg=p>=60?'#B23A48':p>=35?'#D9A440':p>0?'#A8D8C6':'var(--empty)',fg=p>=35?'#fff':p>0?'#18262E':'var(--ink)';
    h+=`<div class="c" style="background:${bg};color:${fg}" ${T(`<b>${R[r]} · ${MESL[+m-1]}</b><br>${n1(used)} h usadas por el estudio de ${Math.round(free)} h libres<br>${p}% ocupado`)}>${p}%</div>`})}
  return h+`</div><div class="legend"><span><i style="background:#A8D8C6"></i>con margen</span><span><i style="background:#D9A440"></i>atención (≥35%)</span><span><i style="background:#B23A48"></i>saturándose (≥60%)</span></div>`;
 }
@@ -369,8 +409,8 @@ function slip(p){const l=sorted(P[p]).filter(b=>b.visit===cur.visit),byd={};l.fo
  <p class="small">Traiga la medicación que toma habitualmente. Si no puede venir, llámenos o escriba al asistente y buscaremos otra fecha.</p>
  <div class="chips noprint"><button class="btn pri" onclick="print()">Imprimir</button><button class="btn" onclick="closeModal()">Cerrar</button></div>`)}
 function ics(p){const z=s=>s.replace(/[-: ]/g,'').slice(0,12)+'00';
- const ev=sorted(P[p]).map(b=>`BEGIN:VEVENT\r\nUID:${p}-${b.visit}-${b.act}@neuro-ruta\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=Europe/Madrid:${z(b.start.replace(' ','T'))}\r\nDTEND;TZID=Europe/Madrid:${z(b.end.replace(' ','T'))}\r\nSUMMARY:${AN[b.act]} (${VN[b.visit]})\r\nLOCATION:${PLACE[svc(b.act)]}\r\nEND:VEVENT`).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//NEURO-RUTA 02//ES\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}));a.download=p+'.ics';a.click()}
+ const ev=sorted(P[p]).map(b=>`BEGIN:VEVENT\r\nUID:${p}-${b.visit}-${b.act}@hilvan\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=Europe/Madrid:${z(b.start.replace(' ','T'))}\r\nDTEND;TZID=Europe/Madrid:${z(b.end.replace(' ','T'))}\r\nSUMMARY:${AN[b.act]} (${VN[b.visit]})\r\nLOCATION:${PLACE[svc(b.act)]}\r\nEND:VEVENT`).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hilvan//ES\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}));a.download=p+'.ics';a.click()}
 function prepForm(p,v,l){
  const rec=(DATA.clinic||[]).filter(c=>c.participant_id===p),acts=l.map(b=>b.act),has=a=>acts.includes(a);
  const ae=rec.filter(c=>c.tipus==='AE'),cm=rec.filter(c=>c.tipus==='CONMED'),nps=rec.filter(c=>c.tipus==='NPS'),a09=l.find(b=>b.act==='A09');
@@ -467,7 +507,7 @@ function moves(r){
  const x=v=>L+(v-lo)/(hi-lo)*(W-L-20);
  let s=`<svg class="mv" viewBox="0 0 ${W} ${H}" width="100%"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F6F5C"/></marker></defs>`;
  const step=Math.max(1,Math.ceil((hi-lo)/10));
- for(let d=lo;d<=hi;d+=step){const ds=iso(new Date(2027,0,1+d,12));s+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H-22}" stroke="#EEF2F0"/><text class="ax" x="${x(d)}" y="${H-6}" text-anchor="middle">${dt(ds).getDate()} ${MES[dt(ds).getMonth()]}</text>`}
+ for(let d=lo;d<=hi;d+=step){const ds=iso(new Date(2027,0,1+d,12));s+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H-22}" style="stroke:var(--grid)"/><text class="ax" x="${x(d)}" y="${H-6}" text-anchor="middle">${dt(ds).getDate()} ${MES[dt(ds).getMonth()]}</text>`}
  r.changes.forEach((c,i)=>{const y=i*RH+16,n=x(t(c.new)),o=c.old==='—'?null:x(t(c.old));
   s+=`<g class="r" ${T(`<b>${c.pid} · ${AN[c.act]}</b> (${VN[c.visit]})<br>Antes: ${c.old==='—'?'—':dl(c.old)+' '+hm(c.old)}<br>Ahora: ${dl(c.new)} ${hm(c.new)}${c.confirmed?'<br>Era una cita confirmada':''}`)}><rect class="bg" x="0" y="${y-13}" width="${W}" height="${RH-2}" rx="6" fill="transparent"/>
   <text x="8" y="${y+4}"><tspan font-weight="700">${c.pid}</tspan> · ${AN[c.act]}</text>
@@ -576,6 +616,26 @@ function chat(){
   <div class="card"><h2>Cómo funciona</h2><p class="small">El asistente reconoce qué pide la persona: su próxima cita, un cambio, cómo llegar o una duda médica. En esta demo lo hace con reglas sencillas; en producción lo haría un modelo de lenguaje que solo usa información autorizada. Las fechas alternativas no las inventa: las calcula el mismo motor que el resto del plan, respetando todas las reglas del protocolo.</p>
   <button class="btn ghost sm" onclick="ST.chats={};ST.reqs=[];save();render()">Reiniciar las conversaciones</button></div></div></div>`;
 }
+const SUN_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',MOON_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+/* ---------- modo oscuro con onda desde el botón ---------- */
+const THEME_KEY='hilvan-theme';
+function themeNow(){return document.documentElement.dataset.theme==='dark'?'dark':'light'}
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+ const b=document.getElementById('themebtn');if(b){b.innerHTML=t==='dark'?SUN_ICON:MOON_ICON;b.setAttribute('aria-label',t==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');b.title=b.getAttribute('aria-label')}}
+async function toggleTheme(ev){
+ const b=ev.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,next=themeNow()==='dark'?'light':'dark';
+ const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){applyTheme(next);return}
+ if(document.startViewTransition){
+  const t=document.startViewTransition(()=>applyTheme(next));await t.ready;
+  document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},
+   {duration:750,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});return}
+ // sin View Transitions: un círculo del color nuevo crece desde el botón y luego se cambia el tema
+ const d=document.createElement('div');d.className='ripple';const s=r*2;
+ Object.assign(d.style,{left:x-r+'px',top:y-r+'px',width:s+'px',height:s+'px',background:next==='dark'?'#0E1518':'#F3F5F4'});
+ document.body.appendChild(d);requestAnimationFrame(()=>d.style.transform='scale(1)');
+ setTimeout(()=>{applyTheme(next);d.style.transition='opacity .3s';d.style.opacity='0';setTimeout(()=>d.remove(),300)},700)}
+applyTheme(themeNow());
 render();
 </script>
 </html>

@@ -1,4 +1,6 @@
-# NEURO-RUTA · planificador verificable de ensayos clínicos
+# Hilván · planificador verificable de ensayos clínicos
+
+> El motor hilvana la agenda; coordinación la cose. Un hilván es la puntada provisional antes de la costura definitiva: el sistema propone y una persona valida.
 
 Solución al reto de Sant Pau (BitsxLaMarató 2026, «Plan Better, Research Better») sobre los datos oficiales de NEURO-RUTA 02.
 
