@@ -308,19 +308,31 @@ const legend=()=>`<div class="legend">${Object.values(SV).map(([n,c])=>`<span><i
 let LS=null;try{LS=localStorage;LS.getItem('x')}catch(e){LS=null}
 const STORAGE_KEY='hilvan-agenda-v1';
 if(new URLSearchParams(location.search).has('reset')){LS&&LS.removeItem(STORAGE_KEY);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
-let ST={};try{ST=JSON.parse(LS?.getItem(STORAGE_KEY)||'{}')||{}}catch(e){}
-if(typeof ST!=='object'||Array.isArray(ST))ST={};
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-for(const k of ['approved','calls','chats','opt'])if(!isObj(ST[k]))ST[k]={};
-for(const k of ['log','reqs','live'])if(!Array.isArray(ST[k]))ST[k]=[];
-if(!Number.isInteger(ST.version))ST.version=1;
-ST.live=ST.live.filter(r=>isObj(r)&&typeof r.id==='string'&&Array.isArray(r.options)&&r.options.length&&Array.isArray(r.infeasible)&&typeof r.trigger==='string');
-ST.reqs=ST.reqs.filter(q=>isObj(q)&&q.pid in DATA.parts&&Number.isFinite(q.id)&&typeof q.status==='string'&&(q.type!=='move'||typeof q.day==='string')&&Array.isArray(q.changes??[]));
-for(const [p,m] of Object.entries(ST.chats))if(!Array.isArray(m)||!m.length)delete ST.chats[p];
-ST.live.forEach(r=>{if(!DATA.incidents.some(x=>x.id===r.id)){DATA.incidents.push(r);INC_LIVE(r)}});
+function readState(raw){
+ let st={};try{st=JSON.parse(raw||'{}')||{}}catch(e){}
+ if(!isObj(st))st={};
+ for(const k of ['approved','calls','chats','opt'])if(!isObj(st[k]))st[k]={};
+ for(const k of ['log','reqs','live'])if(!Array.isArray(st[k]))st[k]=[];
+ if(!Number.isInteger(st.version))st.version=1;
+ st.live=st.live.filter(r=>isObj(r)&&typeof r.id==='string'&&Array.isArray(r.options)&&r.options.length&&Array.isArray(r.infeasible)&&typeof r.trigger==='string');
+ st.reqs=st.reqs.filter(q=>isObj(q)&&q.pid in DATA.parts&&Number.isFinite(q.id)&&typeof q.status==='string'&&(q.type!=='move'||typeof q.day==='string')&&Array.isArray(q.changes??[]));
+ for(const [p,m] of Object.entries(st.chats))if(!Array.isArray(m)||!m.length)delete st.chats[p];
+ if(typeof st.role!=='string')st.role='coord';
+ st.live.forEach(r=>{const i=DATA.incidents.findIndex(x=>x.id===r.id);if(i<0)DATA.incidents.push(r);else DATA.incidents[i]=r;INC_LIVE(r)});
+ return st;
+}
+let ST=readState(LS?.getItem(STORAGE_KEY));
 const save=()=>{try{LS?.setItem(STORAGE_KEY,JSON.stringify(ST))}catch(e){}};
-let reloadPending=false;
-addEventListener('storage',ev=>{if(ev.key!==STORAGE_KEY)return;if(modalLock)reloadPending=true;else location.reload()});
+// Otra pestaña ha guardado: esta adopta su estado (versión incluida, así un cálculo en curso queda obsoleto
+// y no puede pisar la aprobación ajena) y solo repinta si nadie está escribiendo aquí.
+const editing=()=>$('#modal').style.display==='flex'||(view==='part'&&cur.prep)||!!$('#chat-in')?.value;
+addEventListener('storage',ev=>{
+ if(ev.key!==STORAGE_KEY)return;
+ const role=ST.role;ST=readState(ev.newValue);ST.role=ROLES[role]?role:'coord';refreshAgenda();
+ if(!editing()){render();return}
+ if(!$('#sync-note'))$('#app').insertAdjacentHTML('afterbegin','<div class="note warn" id="sync-note" role="status">Otra pestaña ha cambiado la agenda. Lo que estás escribiendo se conserva; la vista se actualizará al cambiar de pantalla. <button class="btn sm" onclick="render()">Actualizar ahora</button></div>');
+});
 const log=what=>{ST.log.unshift({when:new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}),what});save()};
 const incidentApproval=id=>ST.approved['incident:'+id];
 const stamp=s=>dnum(s)*1440+mins(s);
@@ -444,7 +456,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target;
  if(ev.key==='Escape')tip.style.display='none';
  if((ev.key==='Enter'||ev.key===' ')&&t.getAttribute?.('role')==='button'&&t.tagName!=='BUTTON'){ev.preventDefault();t.click()}});
 let busyTimer,modalLock=false;
-function unlockModal(){clearInterval(busyTimer);modalLock=false;if(reloadPending)location.reload()}
+function unlockModal(){clearInterval(busyTimer);modalLock=false}
 function busy(title,detail){
  const t0=Date.now();
  modal(`<div role="status" aria-live="polite"><p style="font-size:16px"><span class="spin"></span>${title}</p><p class="small mute">${detail} <span id="busy-s">0 s</span></p></div>`);
@@ -757,28 +769,28 @@ function valid(id,key){
 /* ---- imprevistos en vivo (servidor local) ---- */
 function laneClick(ev,r,day){if(!can('create')||ev.target.closest('.blk'))return;const lane=ev.currentTarget,f=(ev.clientX-lane.getBoundingClientRect().left)/lane.offsetWidth;
  const m=Math.max(480,Math.min(900,Math.round((480+f*480)/30)*30));newInc({type:'BLOCK_RESOURCE',target:r,date:day,start:fm(m),end:fm(Math.min(960,m+120))})}
-function nfInvalid(f){return f.type==='BLOCK_RESOURCE'&&(!f.date||!f.start||!f.end||f.start>=f.end)}
-function affectedBy(f){if(nfInvalid(f)||!f.date)return [];if(f.type==='BLOCK_RESOURCE'){const s=hmToM(f.start),e=hmToM(f.end);return ALL.filter(b=>b.start.startsWith(f.date)&&b.res.includes(f.target)&&mins(b.start)<e&&s<mins(b.end)+10)}
+const delayOk=d=>Number.isInteger(d)&&d>=1&&d<=14;
+function nfInvalid(f){return f.type==='BLOCK_RESOURCE'?(!f.date||!f.start||!f.end||f.start>=f.end):f.type==='RESULT_DELAY'&&!delayOk(f.days)}
+function affectedBy(f){if(f.type==='RESULT_DELAY'||nfInvalid(f)||!f.date)return [];if(f.type==='BLOCK_RESOURCE'){const s=hmToM(f.start),e=hmToM(f.end);return ALL.filter(b=>b.start.startsWith(f.date)&&b.res.includes(f.target)&&mins(b.start)<e&&s<mins(b.end)+10)}
  if(f.type==='PARTICIPANT_UNAVAILABLE')return ALL.filter(b=>b.pid===f.target&&b.start.startsWith(f.date));return []}
 function newInc(f){f={type:'BLOCK_RESOURCE',target:'RM01',date:DAYS.find(d=>d>='2027-02-15')||DAYS[0],start:'08:00',end:'14:00',act:'A05',visit:'S',days:3,...f};cur.nf=f;formInc()}
 function setNf(k,v,keep){cur.nf[k]=v;if(keep){const n=document.getElementById('nf-aff');if(n)n.outerHTML=nfNote(cur.nf);return}if(k==='type'){cur.nf.target=v==='BLOCK_RESOURCE'?'RM01':'P001';if(v==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P.P001.map(b=>b.start.slice(0,10)))].sort()[0]}
  if(k==='target'&&cur.nf.type==='PARTICIPANT_UNAVAILABLE')cur.nf.date=[...new Set(P[v].map(b=>b.start.slice(0,10)))].sort()[0];formInc(k)}
-function nfNote(f){if(f.type==='RESULT_DELAY')return '<div id="nf-aff"></div>';
+function nfNote(f){if(f.type==='RESULT_DELAY')return nfInvalid(f)?'<div id="nf-aff" class="note bad" style="margin-top:14px">El retraso tiene que ser un número entero de días entre 1 y 14.</div>':'<div id="nf-aff"></div>';
  if(nfInvalid(f))return '<div id="nf-aff" class="note bad" style="margin-top:14px">Indica el día y una hora de fin posterior a la de inicio.</div>';
  const aff=affectedBy(f);
  return `<div id="nf-aff" class="note ${aff.length?'warn':'ok'}" style="margin-top:14px">${aff.length?`<b>Citas afectadas (${aff.length}):</b> ${aff.map(b=>`${b.pid} · ${AN[b.act]} ${hm(b.start)}`).join(' · ')}`:'Ninguna cita del estudio se ve afectada: se puede registrar sin replanificar.'}</div>`}
 function formInc(focus){const f=cur.nf,allRes=Object.values(DATA.resources).flat(),sel=(k,opts)=>`<select name="${k}" onchange="setNf('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(f[k])?'selected':''}>${l}</option>`).join('')}</select>`;
  modal(`<h2 style="margin-top:0">Nuevo imprevisto</h2><p class="small mute">El motor recalcula con las mismas reglas del protocolo y propone alternativas. Nada cambia hasta que coordinación valida.</p>
  <div class="fgrid"><label style="grid-column:1/-1">Qué pasa${sel('type',[['BLOCK_RESOURCE','Un recurso deja de estar disponible (avería, ausencia, cierre)'],['PARTICIPANT_UNAVAILABLE','Un participante no puede venir un día'],['RESULT_DELAY','Se retrasa un informe']])}</label>
- ${f.type==='BLOCK_RESOURCE'?`<label>Recurso${sel('target',allRes.map(r=>[r,rn(r)]))}</label><label>Día<input type="date" value="${f.date}" oninput="setNf('date',this.value,1)"></label><label>Desde<input type="time" value="${f.start}" oninput="setNf('start',this.value,1)"></label><label>Hasta<input type="time" value="${f.end}" oninput="setNf('end',this.value,1)"></label>`
+ ${f.type==='BLOCK_RESOURCE'?`<label>Recurso${sel('target',allRes.map(r=>[r,rn(r)]))}</label><label>Día<input type="date" name="date" value="${f.date}" oninput="setNf('date',this.value,1)"></label><label>Desde<input type="time" name="start" value="${f.start}" oninput="setNf('start',this.value,1)"></label><label>Hasta<input type="time" name="end" value="${f.end}" oninput="setNf('end',this.value,1)"></label>`
  :f.type==='PARTICIPANT_UNAVAILABLE'?`<label>Participante${sel('target',PIDS.map(p=>[p,p]))}</label><label>Día que no puede${sel('date',[...new Set((P[f.target]||[]).map(b=>b.start.slice(0,10)))].sort().slice(0,12).map(d=>[d,dl(d)]))}</label>`
- :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" min="1" max="14" value="${f.days}" oninput="cur.nf.days=+this.value"></label>`}</div>
+ :`<label>Participante${sel('target',PIDS.filter(p=>studyOf(p)==='NEURO-RUTA-02').map(p=>[p,p]))}</label><label>Informe de selección${sel('act',[['A03',AN.A03],['A05',AN.A05],['A06',AN.A06]])}</label><label>Días de retraso<input type="number" name="days" min="1" max="14" step="1" value="${Number.isFinite(f.days)?f.days:''}" oninput="setNf('days',this.value===''?NaN:+this.value,1)"></label>`}</div>
  ${nfNote(f)}
  <div class="chips" style="margin-top:16px">${LIVE?`<button class="btn pri" onclick="submitInc()">Recalcular con el motor</button>`:`<span class="small">Para recalcular en vivo, arranca <code>python serve.py</code> y abre <b>http://127.0.0.1:8765</b>.</span>`}<button class="btn" onclick="closeModal()">Cancelar</button></div>`);
  if(focus)$(`#mbox [name="${focus}"]`)?.focus()}
 function submitInc(){
- const f=cur.nf;if(nfInvalid(f)){$('#nf-aff')?.focus?.();return}
- if(f.type==='RESULT_DELAY'&&!(f.days>=1&&f.days<=14)){f.days=Math.min(14,Math.max(1,Math.round(f.days)||3))}
+ const f=cur.nf;if(nfInvalid(f)){$(`#mbox [name="${f.type==='RESULT_DELAY'?'days':!f.date?'date':!f.start?'start':'end'}"]`)?.focus();return}
  const title=f.type==='BLOCK_RESOURCE'?`${rn(f.target)} no disponible (${dl(f.date)})`:f.type==='PARTICIPANT_UNAVAILABLE'?`${f.target} no puede el ${dl(f.date)}`:`Informe de ${AN[f.act].toLowerCase()} de ${f.target}: ${f.days} días de retraso`;
  return calculateIncident(f,title);
 }
@@ -855,7 +867,7 @@ function cap(){
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const NUMW={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
 // Lo médico va siempre primero: ante la duda, lo lee una persona.
-const MED=/dolor|duel[eo]|mare[oa]|medicac|medicament|medicin|pastill|paracet|ibuprof|nause|vomit|fiebre|sangr|respir|dormi|insomni|\benferm[oa]s?\b|encuentro mal|siento mal|ayun|sintom|efecto|alergi|diabet|tension|urgen|pregunta para (el|la) (medic|doctor)|hablar con (el|la) (medic|doctor)|duda medica/;
+const MED=/dolor|duel[eo]|mare[oa]|medicac|medicament|medicin|pastill|paracet|ibuprof|nause|vomit|fiebre|sangr|respir|dormi|insomni|\benferm[oa]s?\b|encuentro mal|siento mal|ayun|sintom|efecto|alergi|diabet|tension|urgen|pregunta para (el|la) (medic|doctor)|hablar con (el|la) (medic|doctor)|duda medica|consulta medica|consulta clinica|\bdosis\b|tratamiento|receta/;
 // Qué día dice la persona: ignora horas («a las 3») y prefiere el número que va tras «el», «día» o un día de la semana.
 function chatDay(t){
  const iso=t.match(/\b20\d\d-\d\d-\d\d\b/);if(iso)return {iso:iso[0]};
@@ -912,13 +924,14 @@ function patientEntry(pid,day,changes,proposal={}){
 }
 
 async function recalculateRequest(id){
- const q=ST.reqs.find(r=>r.id===id);
+ let q=ST.reqs.find(r=>r.id===id);
  if(!LIVE||!can('validate')||q?.type!=='move'||q.status!=='pendiente')return;
  const stop=busy(`Buscando una alternativa para ${q.pid}…`,`Calcula sobre la agenda v${ST.version} sin mover a otros participantes. Tiempo:`);
  try{
   const result=await requestAgenda(patientSource(q.pid,q.day),true);
   stop();
-  if(q.status!=='pendiente'){closeModal();return}
+  q=ST.reqs.find(r=>r.id===id);
+  if(q?.status!=='pendiente'){closeModal();render();return}
   const option=result.options.find(o=>o.ok);
   q.ok=!!option;q.changes=option?.changes||[];
   q.cause=option?'':result.infeasible[0]?.cause||result.violations[0]||'El motor no encontró una alternativa.';
