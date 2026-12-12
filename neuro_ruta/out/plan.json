@@ -8083,26 +8083,21 @@
     {
      "pid": "P001",
      "visit": "S",
-     "act": "A04",
-     "old": "2027-02-01 11:30",
-     "new": "2027-02-01 12:00",
-     "confirmed": false,
-     "res": [
-      "NPS01",
-      "NPSALA02"
-     ]
-    },
-    {
-     "pid": "P001",
-     "visit": "S",
      "act": "A05",
      "old": "2027-02-02 09:00",
-     "new": "2027-02-02 08:00",
+     "new": "2027-02-02 13:00",
+     "new_end": "2027-02-02 13:50",
      "confirmed": true,
+     "old_res": [
+      "RM01",
+      "RM_SALA"
+     ],
+     "old_appt": "AP002",
      "res": [
       "RM01",
       "RM_SALA"
-     ]
+     ],
+     "appt": ""
     }
    ],
    "infeasible": [],
@@ -8113,7 +8108,7 @@
     "activities": 554,
     "presential_days": 167,
     "avg_days": 11.9,
-    "wait_hours": 77.1
+    "wait_hours": 76.6
    },
    "options": [
     {
@@ -8123,33 +8118,30 @@
       {
        "pid": "P001",
        "visit": "S",
-       "act": "A04",
-       "old": "2027-02-01 11:30",
-       "new": "2027-02-01 12:00",
-       "confirmed": false,
-       "res": [
-        "NPS01",
-        "NPSALA02"
-       ]
-      },
-      {
-       "pid": "P001",
-       "visit": "S",
        "act": "A05",
        "old": "2027-02-02 09:00",
-       "new": "2027-02-02 08:00",
+       "new": "2027-02-02 13:00",
+       "new_end": "2027-02-02 13:50",
        "confirmed": true,
+       "old_res": [
+        "RM01",
+        "RM_SALA"
+       ],
+       "old_appt": "AP002",
        "res": [
         "RM01",
         "RM_SALA"
-       ]
+       ],
+       "appt": ""
       }
      ],
      "moved": [
       "P001"
      ],
      "violations": [],
+     "ok": true,
      "days_delta": 0,
+     "wait_delta": 0.0,
      "days_after": {
       "P001": 16
      },
@@ -8158,10 +8150,11 @@
       "activities": 554,
       "presential_days": 167,
       "avg_days": 11.9,
-      "wait_hours": 77.1
+      "wait_hours": 76.6
      }
     }
-   ]
+   ],
+   "timed_out": []
   },
   {
    "id": "E02",
