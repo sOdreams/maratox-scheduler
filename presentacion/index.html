@@ -39,7 +39,7 @@ p,li{font-size:24px;line-height:1.4}.mute{color:var(--mute)}.small{font-size:17p
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:19px}th{font-size:15px;color:var(--mute)}
 tr.hl td{background:#fff}
 .tag{font-size:14px;font-weight:700;border-radius:99px;padding:3px 10px}.ok{background:var(--pri-l);color:var(--pri)}.no{background:#FBEDEF;color:var(--bad)}
-.waf{display:grid;grid-template-columns:repeat(15,1fr);gap:7px;margin:16px 0}.waf div{height:44px;border-radius:9px;transition:background .4s}
+.waf{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:16px 0}.waf div{height:44px;border-radius:9px;transition:background .4s}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{font:inherit;font-size:18px;border:0;background:#fff;padding:9px 18px;cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
 .phone{width:340px;background:#11181C;border-radius:32px;padding:10px}.scr{background:#ECE5DD;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:330px}
 .m{max-width:88%;padding:8px 11px;border-radius:12px;font-size:16px;line-height:1.35;background:#fff;align-self:flex-start}.m.me{background:#D9FDD3;align-self:flex-end}
@@ -134,7 +134,7 @@ tr.hl td{background:#fff}
   <li>Coordinación: el estado del ensayo en una pantalla</li>
   <li>Un participante, hora a hora, y por qué cada prueba está donde está</li>
   <li>Una avería en directo: el motor recalcula, comparamos alternativas y validamos</li>
-  <li>El paciente escribe «no puedo el martes»</li></ol>
+  <li>El paciente escribe «no puedo el miércoles»</li></ol>
  <a class="demo" id="demolink" href="#" target="_blank">Abrir la demo →</a>
  <aside class="notes">Persona 3 conduce la demo; seguid el guion de DEMO.md. Si el jurado quiere proponer una avería, dejadle elegir recurso y día desde «Salas y equipos».</aside>
 </section>
@@ -255,9 +255,9 @@ rules();
 const IN={E01:'Avería de la RM',E02:'P001 cancela el consentimiento',E03:'PET fuera de servicio un día',E04:'Informe de RM 3 días tarde',E05:'P003 solo martes y viernes 8–12',E06:'PET bloqueado feb–mar'};
 document.getElementById('inct').innerHTML='<tr><th>Escenario</th><th>Resultado</th><th>Mover lo mínimo</th><th>Menos días en el hospital</th></tr>'+((SUM&&SUM.incidents)||[]).map(r=>`<tr class="${r.ok?'':'hl'}"><td><b>${r.id}</b> ${IN[r.id]||''}</td><td>${r.ok?'<span class="tag ok">replanificado</span>':'<span class="tag no">sin agenda posible</span>'}</td>${r.ok?r.options.slice(0,2).map(o=>`<td>${o.changes} citas · ${o.moved} part. · ${o.days>0?'+':''}${o.days} días</td>`).join('')+(r.options.length<2?'<td class="mute">igual</td>':''):`<td colspan="2" style="font-size:16px">${r.cause}</td>`}</tr>`).join('');
 /* capacidad */
-let cv='actual';function cap(){const C=SUM&&SUM.capacity;if(!C)return;const rows=C[cv];
+let cv='actual';function cap(){const C=SUM&&SUM.capacity;if(!C)return;const rows=C[cv].slice(0,20);
  document.getElementById('waf').innerHTML=rows.map(ok=>`<div style="background:${ok?'#1F6F5C':'#B23A48'}"></div>`).join('');
- document.getElementById('capn').innerHTML=`<b>${rows.filter(Boolean).length}</b> de ${rows.length} nuevos caben`;
+ document.getElementById('capn').innerHTML=`<b>${rows.filter(Boolean).length}</b> de ${rows.length} participantes nuevos caben`;
  document.querySelectorAll('#capseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cv))}
 document.querySelectorAll('#capseg button').forEach(b=>b.onclick=()=>{cv=b.dataset.v;cap()});cap();
 show((+location.hash.slice(1)||1)-1);

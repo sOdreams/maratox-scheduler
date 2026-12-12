@@ -86,15 +86,15 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
    > «Esto es lo que ve coordinación al entrar: participantes programados, reglas incumplidas y asuntos pendientes. La carga de la unidad semana a semana (*pasad el ratón por una barra*). El recorrido de cada participante a lo largo del año. Y lo que necesita una decisión.»
 2. **Un participante (0:30–1:00)**: pulsad la fila de **P003**.
    > «Su selección, hora a hora.» *Pasad el ratón por la RM:* «Cada prueba explica dónde es, con qué profesional y sala, y por qué está a esa hora: aquí, porque el informe tiene que estar antes de la validación.»
-3. **Avería en directo (1:00–2:15)**: pestaña **Salas y equipos** → filtro **Imagen** → en el calendario, **martes 27 de abril** → pulsad en la fila **Equipo RM** → en el formulario poned **Desde 08:00, Hasta 14:00**. *(Caso probado: afecta a P006 y a Q004, uno de cada estudio; tarda unos 2 s y da dos alternativas: 7 citas y +2 días, o 27 citas y ningún día más.)*
+3. **Avería en directo (1:00–2:15)**: pestaña **Salas y equipos** → filtro **Imagen (RM y PET)** → en el calendario, **martes 27 de abril** → pulsad en la fila **Equipo RM** → en el formulario poned **Desde 08:00, Hasta 14:00**. *(Caso probado: afecta a P006 y a Q004, uno de cada estudio; tarda unos 3–5 s y da dos alternativas: 7 citas y +2 días, o unas 30 citas y ningún día más. La segunda cifra puede variar un poco entre ejecuciones.)*
    > «Simulamos que la resonancia se estropea todo el día. Antes de calcular nada, ya vemos qué citas se ven afectadas: una de cada estudio.» → **Recalcular con el motor**.
    >
-   > *Mientras calcula (10–40 s):* «Ahora está cruzando ventanas, orden de pruebas, informes, salas y profesionales de todo el estudio.»
+   > *Mientras calcula (unos segundos):* «Ahora está cruzando ventanas, orden de pruebas, informes, salas y profesionales de todo el estudio.»
    >
-   > *Al acabar:* «Dos alternativas: mover 7 citas, aunque los participantes vengan 2 días más, o mover 27 y que no vengan ni un día más. No hay una respuesta única: coordinación elige.» → elegid una → **Validar** → aparece la lista de llamadas con el guion → marcad un participante.
-4. **El paciente (2:15–2:45)**: pestaña **Asistente del paciente** → seleccionad **P002** → escribid **«no puedo el miércoles»**.
+   > *Al acabar:* «Dos alternativas: mover 7 citas, aunque los participantes vengan 2 días más, o mover unas 30 y que no vengan ni un día más. No hay una respuesta única: coordinación elige.» → elegid una → **Validar** → aparece la lista de llamadas con el guion → marcad un participante.
+4. **El paciente (2:15–2:45)**: pestaña **Asistente** → seleccionad **P002** → escribid **«no puedo el miércoles»**.
    > «El asistente entiende la petición; el motor encuentra una alternativa válida; coordinación la aprueba aquí al lado.» → **Aprobar y avisar** → el paciente recibe la confirmación.
-5. **Capacidad (2:45–3:00)**: pestaña **Capacidad** → pulsad **«Abrir también los lunes»**.
+5. **Capacidad (2:45–3:00)**: pestaña **Capacidad** (empieza con 20 participantes nuevos) → pulsad **«Abrir también los lunes»** una sola vez.
    > «Si reclutamos 20 participantes nuevos, caben 13. La intuición dice que falta PET, pero abriéndolo un día más solo ganamos dos: el límite real es la resonancia de seguimiento, que ahora comparten dos estudios. Coordinación lo sabe antes de reclutar, y no invierte en el equipo equivocado.»
 
 Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como resumen:
