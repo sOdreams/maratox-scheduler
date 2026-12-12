@@ -252,8 +252,57 @@ header :where(button,select):focus-visible{outline-color:#7FD1B6}
  .spin{animation-duration:2.4s}
 }
 .vs th:not(:first-child),.vs td:not(:first-child){text-align:right}.vs td:nth-child(3){color:var(--pri)}.vs td:last-child{font-weight:600}
+/* Comparación de la agenda inicial */
+.impact{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.impact section{background:var(--bg);border-radius:12px;padding:14px 18px}
+.impact h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:16px}
+.impact strong{color:var(--pri);font-size:20px}
+.impact-row{display:grid;grid-template-columns:115px 1fr 64px;gap:10px;align-items:center;font-size:14px}
+.impact-row i{background:var(--mute);height:8px;border-radius:6px}
+.impact-row:last-child i{background:var(--pri)}
+.impact-row b{text-align:right;font-variant-numeric:tabular-nums}
+.comparison summary{cursor:pointer;color:var(--pri);font-weight:600}
+.comparison .sub{margin-bottom:0}
+.table-scroll{overflow:auto}
+.grid>*,.split>*,.inclay>*,.chatlay>*,.calwrap>*{min-width:0}
+.dayh select{font:inherit;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+.dayh button:disabled{opacity:.4;cursor:default}
+@media screen and (max-width:950px){
+ .hbar{flex-wrap:wrap;height:auto;padding:8px 14px 4px;gap:6px}
+ .brand{margin-right:auto}
+ .role{max-width:48%}
+ nav{order:1;width:100%}
+ nav button,.dayh button,.filters button{min-height:42px}
+ .plist,.phone{position:static}
+ .plist{display:flex;overflow-x:auto;gap:4px}
+ .plist button{flex:none;width:auto;white-space:nowrap}
+ .plist h4{min-width:85px}
+ .gantt{min-width:700px}
+ .grid:has(.gantt){grid-template-columns:1fr!important}
+ .grid>div:has(>.gantt){overflow:auto}
+}
+@media screen and (max-width:700px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr)}
+ nav button{white-space:normal;padding:4px 1px;font-size:clamp(12px,3.35vw,14px)}
+ nav .n{margin-left:3px;min-width:16px;padding:0 4px}
+ main{padding:18px 12px 56px}
+ .card{padding:16px 14px;overflow-x:auto;margin-bottom:14px}
+ .impact,.opts{grid-template-columns:1fr}
+ .impact,.kpis,.grid{gap:10px}
+ .kpi,.impact section{padding:12px}
+ .kpi b{font-size:26px}
+ .kpi span{font-size:13px}
+ .impact-row{grid-template-columns:107px 1fr 56px;gap:6px;font-size:13px}
+ .impact h3{font-size:14px;gap:6px}
+ .impact strong{white-space:nowrap;font-size:17px}
+ .heat{gap:3px;grid-template-columns:32px repeat(7,1fr)}
+ .dayh{gap:6px}
+ .dayh select{flex:1;min-width:0}
+ .dayh .small{width:100%}
+ .inclay>div:first-child{max-height:215px;overflow:auto}
+}
 </style>
-<header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
+<header><div class="hbar"><div class="brand"><svg class="logo" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 11 C8 3, 14 3, 16 8 S 24 13, 28 5" fill="none" stroke="#7FD1B6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>Hilván <span>· Unidad de Memoria</span></div><nav id="nav"></nav><label style="font-size:12px;opacity:.7;margin-left:10px;white-space:nowrap">Ver como</label><select class="role" aria-label="Ver como" id="role" style="margin-left:6px" onchange="setRole(this.value)"></select><button class="themebtn" id="themebtn" onclick="toggleTheme(event)" aria-label="Cambiar a modo oscuro"></button></div></header>
 <main id="app"></main>
 <div id="tip" role="tooltip"></div><div id="modal" role="dialog" aria-modal="true" aria-label="Hilván" onclick="if(event.target===this&&!modalLock)closeModal()"><div class="box" id="mbox" tabindex="-1"></div></div>
 <script>const DATA=/*__DATA__*/null</script>
@@ -518,15 +567,31 @@ function vsBase(){
  const b=c.base,h=c.hilvan,pct=(x,y)=>Math.round((x-y)/x*100);
  const save=(v,f=x=>x,u='')=>v>0?`−${f(v)}${u}`:v<0?`+${f(-v)}${u}`:'igual';
  const row=(lab,bv,hv,diff)=>`<tr><td>${lab}</td><td>${bv}</td><td><b>${hv}</b></td><td>${diff}</td></tr>`;
- return `<div class="card"><h2>Frente a reservar en el primer hueco libre</h2><p class="sub">Así se haría a mano: cada prueba en el primer hueco que cumple el protocolo, con el D0 preferido o el más cercano, sin volver atrás para recolocar. Mismos datos, mismo verificador y mismas métricas, sobre la agenda inicial.</p>
+ function comparison(label,first,final,unit){
+  const max=Math.max(first,final,1);
+  const bar=(name,value)=>`<div class="impact-row"><span>${name}</span>
+   <i aria-hidden="true" style="width:${100*value/max}%"></i><b>${value.toLocaleString('es-ES')}${unit}</b></div>`;
+  const change=first ? Math.round((final-first)*100/first) : null;
+  return `<section><h3>${label}<strong>${change===null?'':(change>0?'+':'')+change+' %'}</strong></h3>
+   ${bar('Primer hueco',first)}${bar('Hilván',final)}</section>`;
+ }
+ return `<div class="card comparison"><h2>Impacto de la agenda inicial</h2>
+  <p class="sub">${c.fewer_days} de ${PIDS.length} participantes acuden menos días que al reservar cada prueba en el primer hueco libre.</p>
+  <div class="impact">
+   ${comparison('Días de asistencia',b.days,h.days,'')}
+   ${comparison('Espera entre pruebas',b.wait_hours,h.wait_hours,' h')}
+  </div>
+  <details><summary>Ver las seis métricas y el método de comparación</summary>
+  <p>Sumamos los días de asistencia de cada participante y sus esperas entre pruebas del mismo día. El primer hueco libre respeta el protocolo y elige el D0 preferido o el más cercano. Cada reserva queda fija. Ambas agendas pasan por el mismo verificador.</p>
+  <div class="table-scroll">
   <table class="vs"><tr><th></th><th>Primer hueco libre</th><th>Hilván</th><th>Diferencia</th></tr>
-  ${row('Agendas completas',`${b.participants}/${PIDS.length}`,`${h.participants}/${PIDS.length}`,save(h.participants-b.participants))}
+  ${row('Agendas completas',`${b.participants}/${PIDS.length}`,`${h.participants}/${PIDS.length}`,save(b.participants-h.participants))}
   ${row('Reglas del protocolo incumplidas',b.violations,h.violations,save(b.violations-h.violations))}
-  ${row('Días en el hospital (total)',b.days,h.days,save(b.days-h.days)+(b.days>h.days?` (−${pct(b.days,h.days)} %)`:''))}
+  ${row('Días de asistencia (total)',b.days,h.days,save(b.days-h.days)+(b.days>h.days?` (−${pct(b.days,h.days)} %)`:''))}
   ${row('Días por participante de NEURO-RUTA 02',n1(b.avg_days_02),n1(h.avg_days_02),save(+(b.avg_days_02-h.avg_days_02).toFixed(1),n1))}
   ${row('Espera entre pruebas',n1(b.wait_hours)+' h',n1(h.wait_hours)+' h',save(+(b.wait_hours-h.wait_hours).toFixed(1),n1,' h')+(b.wait_hours>h.wait_hours?` (−${pct(b.wait_hours,h.wait_hours)} %)`:''))}
   ${row('Desviación del D0 preferido',pl(b.d0_dev,'día','días'),pl(h.d0_dev,'día','días'),save(b.d0_dev-h.d0_dev))}
-  </table><p class="small mute" style="margin:10px 0 0">${c.fewer_days} de ${PIDS.length} participantes vienen menos días al hospital con Hilván. La línea base se genera con <code>baseline.py</code>.</p></div>`;
+  </table></div></details></div>`;
 }
 function panel(){
  const m=DATA.metrics,crit=DATA.incidents.filter(r=>!r.options.some(o=>o.ok)),toval=DATA.incidents.filter(r=>r.options.some(o=>o.ok)&&!incidentApproval(r.id));
@@ -667,8 +732,11 @@ const GN={NEU:'Neurólogos',CONS:'Consultas',ENF:'Enfermeras',BOX:'Boxes de enfe
 function res(){
  const PROF=ST.role==='prof';
  const groups=PROF?['NEU']:(FLT[cur.flt][1]||Object.keys(DATA.resources)),rs=PROF?['NEU01']:groups.flatMap(g=>DATA.resources[g]);
- const day=cur.day&&DAYS.includes(cur.day)?cur.day:DAYS[0],i=DAYS.indexOf(day);
+
  const load={};ALL.forEach(b=>{if(b.res.some(r=>rs.includes(r))){const d=b.start.slice(0,10);load[d]=(load[d]||0)+A[b.act].dur}});
+ const dates=Object.keys(load).sort();
+ const day=dates.find(date=>date>=(cur.day||''))||dates.at(-1)||DAYS[0];
+ const i=dates.indexOf(day);
  const mx=Math.max(1,...Object.values(load));
  let cal='',lastM=-1;const W0=new Date('2027-02-01T12:00');
  for(let w=0;w<34;w++){const d0=new Date(+W0+w*7*864e5);cal+=d0.getMonth()!==lastM?`<em>${MES[(lastM=d0.getMonth())]}</em>`:'<em></em>';
@@ -690,7 +758,11 @@ function res(){
  <div class="card"><div class="filters">${PROF?'':Object.entries(FLT).map(([k,[n]])=>`<button class="${k==cur.flt?'on':''}" onclick="set({flt:'${k}',hl:null})">${n}</button>`).join('')}</div>
   <p class="sub" style="margin:16px 0 6px">${can('create')?'<b>Truco:</b> pulsa cualquier hueco de la agenda para simular que ese recurso deja de estar disponible. ':''}Días con pruebas del estudio en estos recursos (más oscuro = más carga):</p>
   <div class="calwrap"><div class="wd"><span></span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span></div><div class="cal">${cal}</div></div></div>
- <div class="card"><div class="dayh" style="margin-top:0"><button class="btn sm" onclick="set({day:'${DAYS[Math.max(0,i-1)]}',hl:null})" title="Día anterior con citas">←</button><h3>${dL(day)}</h3><button class="btn sm" onclick="set({day:'${DAYS[Math.min(DAYS.length-1,i+1)]}',hl:null})" title="Día siguiente con citas">→</button>
+ <div class="card"><div class="dayh" style="margin-top:0"><button class="btn sm" id="prev-day" ${i<=0?'disabled':''} onclick="set({day:'${dates[i-1]}',hl:null})" aria-label="Día anterior con citas">←</button>
+   <select id="resource-day" aria-label="Día con citas del servicio" onchange="set({day:this.value,hl:null})" ${dates.length?'':'disabled'}>
+    ${dates.map(date=>`<option value="${date}" ${date===day?'selected':''}>${dL(date)} · ${dur(load[date])}</option>`).join('')||'<option>Sin citas</option>'}
+   </select>
+   <button class="btn sm" id="next-day" ${i<0||i===dates.length-1?'disabled':''} onclick="set({day:'${dates[i+1]}',hl:null})" aria-label="Día siguiente con citas">→</button>
    <span class="mute small">${todays.length} pruebas · participantes: ${pts.map(q=>`<a href="#" onclick="set({hl:'${q}'});return false">${q}</a>`).join(', ')||'ninguno'}</span></div>
   <div class="legend" style="margin:0 0 6px"><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #D9E6E0"></i>libre</span><span><i style="background:repeating-linear-gradient(45deg,#DDE3E0 0 3px,#EEF1F0 3px 6px)"></i>otra actividad del hospital</span><span><i style="background:#F1F3F2;box-shadow:inset 0 0 0 1px #E3E9E6"></i>no disponible</span>${Object.values(SV).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
   <div class="grid" style="grid-template-columns:${cur.hl?'1fr 250px':'1fr'};gap:16px"><div>
