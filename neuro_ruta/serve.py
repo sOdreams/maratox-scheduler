@@ -16,9 +16,10 @@ import run
 from extras import load_plan
 
 H = Path(__file__).parent
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+PORT = 8765
 D = e.load()
 BASE = load_plan()
+PRESETS = {inc["scenario_id"]: inc for inc in D.incidents}
 DATE = re.compile(r"2027-\d{2}-\d{2}")
 TIME = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
 FILES = {"/": H / "out" / "app.html", "/index.html": H / "out" / "app.html",
@@ -30,6 +31,11 @@ def build(b):
     """Traduce el formulario de la web a un escenario como los de incidencies.csv (validando todo)."""
     if not isinstance(b, dict):
         raise ValueError("se espera un objeto con los datos del imprevisto")
+    if "preset" in b:
+        preset = PRESETS.get(str(b["preset"]))
+        if preset is None:
+            raise ValueError("escenario desconocido")
+        return preset
     typ, tgt = b.get("type"), str(b.get("target", ""))
     counter[0] += 1
     inc = dict(scenario_id=f"N{counter[0]}", type=typ, target_id=tgt, data_o_periode="", inici="", fi="",
@@ -64,6 +70,28 @@ def build(b):
     return inc
 
 
+def restore_agenda(entries):
+    """Reproduce las aprobaciones sobre la agenda inicial y verifica cada versión."""
+    if not isinstance(entries, list) or len(entries) > 64:
+        raise ValueError("el historial de la agenda supera el límite de la demo")
+    plan, context = BASE, None
+    for entry in entries:
+        try:
+            incident = build(entry["source"])
+            changes = entry["changes"]
+            if not isinstance(changes, list) or len(changes) > 1000:
+                raise ValueError("la aprobación contiene un número de cambios incorrecto")
+            context = run.incident_context(D, plan, incident, context)
+            candidate = run.apply_saved_changes(D, plan, changes, check_source=True)
+            errors = run.verify_incident(D, plan, candidate, context)
+            if errors:
+                raise ValueError(errors[0])
+        except (KeyError, TypeError, ValueError) as ex:
+            raise ValueError(f"No se pudo verificar la agenda vigente: {ex}") from ex
+        plan = candidate
+    return plan, context
+
+
 class Handler(BaseHTTPRequestHandler):
     def _local(self):
         host = self.headers.get("Host", "").rsplit(":", 1)[0]
@@ -95,13 +123,18 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", 0))
             if n < 1:
                 raise ValueError("falta el contenido de la solicitud")
-            if n > 10_000:
+            if n > 512_000:
                 return self._send(413, {"error": "demasiado grande"})
-            inc = build(json.loads(self.rfile.read(n)))
+            payload = json.loads(self.rfile.read(n))
+            inc = build(payload)
+            only_participant = payload.get("onlyParticipant", False)
+            if only_participant and inc["type"] != "PARTICIPANT_UNAVAILABLE":
+                raise ValueError("esta solicitud debe ser de indisponibilidad de un participante")
+            plan, prior = restore_agenda(payload.get("history", []))
         except (ValueError, TypeError) as ex:
             return self._send(400, {"error": str(ex)})
         print(f"→ {inc['accio']}", flush=True)
-        res = run.run_incident(D, BASE, inc, time_limit=6)
+        res = run.run_incident(D, plan, inc, time_limit=6, prior=prior, allow_cascade=not only_participant)
         print(f"  {len(res['changes'])} cambios · {'OK' if res['ok'] else 'sin agenda'}", flush=True)
         self._send(200, res)
 
@@ -110,5 +143,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    PORT = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     print(f"Hilván · demo en http://127.0.0.1:{PORT}  (presentación en /slides)", flush=True)
     HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

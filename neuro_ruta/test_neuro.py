@@ -8,6 +8,7 @@ import engine as e
 import build
 from extras import load_plan
 import run
+import serve
 
 
 @pytest.fixture(scope="module")
@@ -97,6 +98,40 @@ def test_demo_snapshots_replay_as_verified_choices(D, snapshot):
     assert [o["days_delta"] for o in e03["options"] if o["ok"]] == [4, -1]
     request = snapshot["extras"]["alternatives"]["P003"]["2027-02-17"]
     assert request["ok"] and all(c["pid"] == "P003" and c["new_end"] for c in request["changes"])
+
+
+def test_replanning_restores_approved_moves_and_resource_blocks(D, snapshot):
+    build.verify_presets(D, snapshot)
+    stable = snapshot["incidents"][2]["options"][0]
+    incident = dict(source=dict(preset="E03"), changes=stable["changes"])
+    plan, context = serve.restore_agenda([incident])
+    assert run.plan_changes(load_plan(snapshot), plan) == stable["changes"]
+    assert context.blocked and {resource for resource, _, _ in context.blocked} == {"PET01"}
+
+    requests = snapshot["extras"]["alternatives"]["P003"]
+    bad = dict(source=dict(type="PARTICIPANT_UNAVAILABLE", target="P003", date="2027-02-17"),
+               changes=requests["2027-02-17"]["changes"])
+    with pytest.raises(ValueError, match="solape"):
+        serve.restore_agenda([incident, bad])
+
+    good = dict(source=dict(type="PARTICIPANT_UNAVAILABLE", target="P003", date="2027-02-18"),
+                changes=requests["2027-02-18"]["changes"])
+    approved, after = serve.restore_agenda([incident, good])
+    assert after.blocked == context.blocked
+    assert approved["P001"] == plan["P001"]
+    assert all(e.ddate(b.start // e.DAY).isoformat() != "2027-02-18" for b in approved["P003"])
+    with pytest.raises(ValueError, match="original ha cambiado"):
+        serve.restore_agenda([incident, good, good])
+
+
+def test_successive_incidents_keep_previous_unavailability(D, snapshot):
+    plan = load_plan(snapshot)
+    one = serve.build(dict(type="PARTICIPANT_UNAVAILABLE", target="P003", date="2027-02-17"))
+    two = serve.build(dict(type="PARTICIPANT_UNAVAILABLE", target="P003", date="2027-02-18"))
+    prior = run.incident_context(D, plan, one)
+    context = run.incident_context(D, plan, two, prior)
+    assert context.solver.forbid["P003", "S", "A01"] == {e.dnum("2027-02-17"), e.dnum("2027-02-18")}
+    assert prior.solver.forbid["P003", "S", "A01"] == {e.dnum("2027-02-17")}
 
 
 def test_e05_explains_cause(D):

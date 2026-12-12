@@ -23,6 +23,7 @@ def verify_presets(D, data):
         context = run.incident_context(D, plan, definitions[r["id"]])
         r["blocked"] = [(res, e.fmt(s), e.fmt(en)) for res, s, en in context.blocked]
         r["affected"] = sorted(context.affected)
+        r["cutoff"] = e.fmt(context.notice)
         for option in r["options"]:
             if r["infeasible"]:
                 option["ok"] = False
