@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEURO-RUTA 02 · Unidad de Memoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EEF3F0;--card:#fff;--ink:#1C2B33;--mute:#5E6E72;--line:#D7E0DC;--tile:#1F6F5C;--tile2:#E3F0EB;
+--ochre:#D9A440;--ochre-d:#8F5C0E;--red:#B23A48;--red-l:#FBECEE;
+--NEU:#2F6F8F;--CONS:#2F6F8F;--ENF:#4F8A5B;--NPS:#7C5BA6;--RM:#B5651D;--PET:#B23A48}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Atkinson Hyperlegible Next",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{display:flex;align-items:center;gap:24px;padding:14px 28px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.2px}
+header h1 span{font-weight:400;opacity:.7}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe0da;font:inherit;padding:8px 14px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--tile);color:#fff}
+nav button .n{background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:6px}
+main{max-width:1320px;margin:auto;padding:24px 28px 80px}
+.card{background:var(--card);border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 2px #0000000f}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:16px 0 6px}
+.mute{color:var(--mute)} .small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi s{color:var(--mute);font-size:16px;font-weight:400;margin-right:6px}
+.kpi.good b{color:var(--tile)}
+/* mapa */
+.map{position:relative}
+.mrow{display:grid;grid-template-columns:120px 1fr;align-items:center;border-top:1px solid var(--line);min-height:44px;cursor:pointer}
+.mrow:hover{background:#f6faf8}
+.mrow .who{font-weight:600;padding:6px 0}
+.mrow .who small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.track{position:relative;height:44px}
+.win{position:absolute;top:10px;height:24px;background:var(--tile2);border-radius:4px}
+.dot{position:absolute;top:16px;width:9px;height:12px;margin-left:-4px;border-radius:3px;background:var(--tile)}
+.dot.x{background:var(--ochre)}
+.d0{position:absolute;top:4px;bottom:4px;width:2px;background:var(--ink)}
+.vl{position:absolute;top:30px;font-size:10px;color:var(--mute);transform:translateX(-50%)}
+.months{display:grid;grid-template-columns:120px 1fr;font-size:12px;color:var(--mute)}
+.months .track{height:20px}
+.months span{position:absolute;top:0}
+/* participante */
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pick button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;cursor:pointer}
+.pick button.on{background:var(--tile);border-color:var(--tile);color:#fff}
+.visit{display:grid;grid-template-columns:110px 1fr;gap:14px;border-top:1px solid var(--line);padding:12px 0}
+.visit .vh b{font-size:18px;display:block}
+.day{margin-bottom:8px}
+.day>div:first-child{font-weight:600;font-size:13px;margin-bottom:4px}
+.appt{display:grid;grid-template-columns:105px 14px 1fr auto;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.res{color:var(--mute);font-size:12px}
+.why{font-size:12px;color:var(--tile);cursor:help;border-bottom:1px dotted}
+.badge{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--tile2);color:var(--tile);font-weight:600;white-space:nowrap}
+.badge.conf{background:#FFF3DC;color:var(--ochre-d)}
+.badge.red{background:var(--red-l);color:var(--red)}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.slip{border:2px dashed var(--line);border-radius:12px;padding:16px}
+.slip h3{margin-top:0}
+.slip li{margin:4px 0}
+/* recursos */
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.toolbar button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--tile);border-color:var(--tile);color:#fff;font-weight:600}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.gantt{display:grid;grid-template-columns:150px 1fr}
+.gantt .rl{font-size:13px;padding:5px 0;border-top:1px solid var(--line);height:34px}
+.gantt .rl small{color:var(--mute)}
+.lane{position:relative;border-top:1px solid var(--line);height:34px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/8 - 1px),#eef2f0 calc(100%/8 - 1px) calc(100%/8))}
+.free{position:absolute;top:4px;bottom:4px;background:#F3F8F5;border:1px solid #DCEAE3;border-radius:4px}
+.blk{position:absolute;top:5px;bottom:5px;border-radius:4px;color:#fff;font-size:11px;padding:2px 5px;overflow:hidden;white-space:nowrap;cursor:pointer}
+.blk .m{position:absolute;right:0;top:0;bottom:0;background:#ffffff55}
+.blk.hl{outline:3px solid var(--ochre)}
+.hours{display:grid;grid-template-columns:150px 1fr;font-size:11px;color:var(--mute)}
+.hours div:last-child{display:flex;justify-content:space-between}
+.meter{height:10px;background:var(--tile2);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--tile)}
+/* imprevistos */
+.inc-grid{display:grid;grid-template-columns:320px 1fr;gap:18px}
+@media(max-width:900px){.inc-grid{grid-template-columns:1fr}}
+.inc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:#fff}
+.inc.on{border-color:var(--tile);box-shadow:0 0 0 2px var(--tile) inset}
+.inc b{display:block}
+.inc .st{float:right}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td s{color:var(--mute)}
+.alert{background:var(--red-l);border-left:4px solid var(--red);border-radius:8px;padding:12px 16px;margin:10px 0}
+.alert b{color:var(--red)}
+.ok{background:var(--tile2);border-left:4px solid var(--tile);border-radius:8px;padding:12px 16px;margin:10px 0}
+.call{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.call input{width:18px;height:18px;margin-top:3px}
+.script{background:#F7F9F8;border-radius:8px;padding:8px 12px;font-size:14px;margin-top:4px}
+.log li{margin:4px 0;font-size:14px}
+/* visita */
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:1000px){.form{grid-template-columns:1fr}}
+.form section{border:1px solid var(--line);border-radius:12px;padding:14px}
+.form label{display:block;font-size:13px;margin:8px 0 2px;color:var(--mute)}
+.form label.req::after{content:" *";color:var(--red)}
+.form input,.form textarea,.form select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.ae select{width:auto;margin-left:auto}
+.ae{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#FFF3DC;margin:4px 0;font-size:14px}
+.ae.closed{background:#F2F4F3;color:var(--mute)}
+textarea.draft{width:100%;min-height:220px;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:12px}
+@media print{header,nav,.noprint{display:none!important}main{padding:0}.card{box-shadow:none}}
+</style>
+<header>
+  <h1>NEURO-RUTA 02 <span>· Unidad de Memoria · Sant Pau</span></h1>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<script>const DATA=/*__DATA__*/null</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const A=DATA.acts, P=DATA.plan, I=DATA.infos;
+const PIDS=Object.keys(DATA.parts).sort();
+const WD=['dom','lun','mar','mié','jue','vie','sáb'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const dt=s=>new Date(s.slice(0,10)+'T12:00');
+const dlab=s=>{const d=dt(s);return `${WD[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`};
+const dlong=s=>{const d=dt(s);return `${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]} ${d.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]}`};
+const hm=s=>s.slice(11,16);
+const mins=s=>+s.slice(11,13)*60+ +s.slice(14,16);
+const grp=a=>A[a].groups[0];
+const col=a=>`var(--${grp(a)})`;
+const VN={S:'Selección',B:'Basal',W4:'Semana 4',W8:'Semana 8',W12:'Semana 12',W16:'Semana 16',W20:'Semana 20',W24:'Semana 24'};
+const PLACE={NEU:'Consulta de Neurología (edificio A)',ENF:'Enfermería (edificio A)',NPS:'Neuropsicología (edificio A)',RM:'Resonancia (edificio B)',PET:'Medicina nuclear · PET (edificio B)'};
+const WHY={A03:'El resultado de la analítica está a las 08:00 del segundo día: por eso la validación va después.',
+ A05:'El informe de la RM llega a las 08:00 del día siguiente (R09).',A06:'El informe del PET amiloide llega a las 08:00 del día siguiente (R09).',
+ A07:'PET tau: en un día distinto del PET amiloide (R06).',A08:'Va después de la visita neurológica y de los informes necesarios (R03–R05).',
+ A09:'La administración es exactamente el día D0 (R02) y siempre después de la validación (R05).',A10:'Cierre: última actividad de la visita (R03).',
+ A01:'El consentimiento va antes que cualquier otra prueba (R01).',A02:'Después de constantes y extracción (R03).',A04:'Deja 15 min de descanso después (R08).'};
+
+// estado persistente (validaciones, llamadas, historial)
+let LS=null;try{LS=window.localStorage;LS.getItem('x')}catch(e){LS=null}
+const ST=JSON.parse((LS&&LS.getItem('nr2'))||'{}');
+ST.valid??={};ST.calls??={};ST.log??=[];
+const save=()=>{try{LS&&LS.setItem('nr2',JSON.stringify(ST))}catch(e){}};
+
+let view=location.hash.slice(1)||'coord', cur={pid:'P001',day:null,inc:'E01',vpid:'P001'};
+const TABS=[['coord','Coordinación'],['part','Participante'],['res','Recursos'],['inc','Imprevistos'],['visit','Visita']];
+function nav(){
+  const pend=DATA.incidents.filter(r=>r.ok&&!ST.valid[r.id]).length;
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==view?'on':''}" onclick="go('${k}')">${l}${k=='inc'&&pend?`<span class="n">${pend}</span>`:''}</button>`).join('');
+}
+function go(v,extra){view=v;Object.assign(cur,extra||{});try{location.hash=v}catch(e){}render();scrollTo(0,0)}
+function render(){nav();$('#app').innerHTML=({coord,part,res,inc,visit})[view]()}
+
+/* ---------------- Coordinación ---------------- */
+function coord(){
+  const m=DATA.metrics,b=DATA.metrics_before||m;
+  const X0=+dt('2027-01-25'),X1=+dt('2027-09-20'),x=s=>((+dt(s)-X0)/(X1-X0)*100).toFixed(2)+'%';
+  const months=[...Array(9)].map((_,i)=>`2027-${String(i+1).padStart(2,'0')}-01`).filter(s=>+dt(s)>=X0);
+  const rows=PIDS.map(p=>{
+    const bs=P[p]||[];const d0=I[p]?.D0;
+    const days=[...new Set(bs.map(b=>b.start.slice(0,10)))];
+    const byv={};bs.forEach(b=>(byv[b.visit]??=[]).push(b));
+    const wins=Object.entries(byv).map(([v,l])=>{const a=l.map(b=>b.start).sort();return `<div class="vl" style="left:${x(a[0])}">${v}</div>`}).join('');
+    const dots=days.map(d=>`<div class="dot ${bs.some(b=>b.start.startsWith(d)&&b.confirmed)?'x':''}" style="left:${x(d)}" title="${dlab(d)}"></div>`).join('');
+    const pr=DATA.parts[p];
+    return `<div class="mrow" onclick="go('part',{pid:'${p}'})"><div class="who">${p}<small>${days.length} días · D0 ${d0?dlab(d0):'—'}</small></div>
+      <div class="track"><div class="win" style="left:${x(pr.d0_min)};width:calc(${x(pr.d0_max)} - ${x(pr.d0_min)} + 4px);background:#FFF3DC"></div>${d0?`<div class="d0" style="left:${x(d0)}"></div>`:''}${dots}${wins}</div></div>`}).join('');
+  const crit=DATA.incidents.filter(r=>!r.ok);
+  const cap=DATA.capacity.map(c=>`<div style="margin:8px 0"><b>${c.group}</b> <span class="mute small">(${c.resource}, único equipo)</span> — ${c.used_h} h de ${c.free_h} h libres en feb–mar<div class="meter"><i style="width:${c.pct}%;background:${c.pct>70?'var(--ochre)':'var(--tile)'}"></i></div><span class="small mute">${c.pct}% ocupado por el estudio</span></div>`).join('');
+  return `<div class="kpis">
+   <div class="kpi good"><b>${m.participants}/10</b>participantes con las 8 visitas programadas</div>
+   <div class="kpi good"><b>${DATA.violations.length}</b>reglas duras incumplidas (verificador independiente R01–R12)</div>
+   <div class="kpi"><b>${b.avg_days!=m.avg_days?`<s>${b.avg_days}</s>`:''}${m.avg_days}</b>días en el hospital por participante (mínimo posible ≈ 12)</div>
+   <div class="kpi"><b>${b.wait_hours!=m.wait_hours?`<s>${b.wait_hours}</s>`:''}${m.wait_hours} h</b>esperas entre pruebas, en total</div>
+   <div class="kpi"><b>${m.activities}</b>citas propuestas · 2 confirmadas</div></div>
+  <div class="card"><h2>El estudio de un vistazo</h2>
+   <p class="mute small">Cada marca es un día que el participante viene al hospital (ocre: cita ya confirmada). La línea negra es su D0 y la franja ocre, el rango de D0 permitido. Pulsa una fila para ver su itinerario.</p>
+   <div class="months"><div></div><div class="track">${months.map(s=>`<span style="left:${x(s)}">${MES[dt(s).getMonth()]}</span>`).join('')}</div></div>
+   ${rows}</div>
+  <div class="cols"><div class="card"><h2>Alertas para coordinación</h2>
+   ${crit.map(r=>`<div class="alert"><b>${r.id} · sin agenda válida.</b> ${esc(r.action)}<br><span class="small">${r.infeasible.length} participante(s) afectados — <a href="#inc" onclick="go('inc',{inc:'${r.id}'});return false">ver causa y opciones</a></span></div>`).join('')}
+   ${DATA.incidents.filter(r=>r.ok&&!ST.valid[r.id]).map(r=>`<div class="ok"><b>${r.id}</b> · propuesta lista: ${r.changes.length} cita(s) a mover, pendiente de validar. <a href="#inc" onclick="go('inc',{inc:'${r.id}'});return false">Revisar</a></div>`).join('')}
+  </div><div class="card"><h2>Capacidad</h2><p class="mute small">RM y PET son equipos únicos: el cuello de botella de la selección (alerta preventiva E09).</p>${cap}</div></div>
+  <div class="card"><h2>Historial de cambios</h2>${ST.log.length?`<ul class="log">${ST.log.map(l=>`<li><b>${l.when}</b> · ${esc(l.who)} · ${esc(l.what)}</li>`).join('')}</ul>`:'<p class="mute">Todavía no se ha validado ningún cambio.</p>'}</div>`;
+}
+
+/* ---------------- Participante ---------------- */
+function part(){
+  const p=cur.pid,bs=(P[p]||[]).slice().sort((a,b)=>a.start<b.start?-1:1),info=I[p]||{},pr=DATA.parts[p];
+  const byv={};bs.forEach(b=>(byv[b.visit]??=[]).push(b));
+  const vis=DATA.visits.filter(v=>byv[v]).map(v=>{
+    const byd={};byv[v].forEach(b=>(byd[b.start.slice(0,10)]??=[]).push(b));
+    return `<div class="visit"><div class="vh"><b>${v}</b><span class="mute small">${VN[v]}</span></div><div>${Object.entries(byd).map(([d,l])=>`<div class="day"><div>${dlab(d)}</div>${l.map(b=>`<div class="appt"><span>${hm(b.start)}–${hm(b.end)}</span><span class="sw" style="background:${col(b.act)}"></span><span>${esc(A[b.act].name)} <span class="why" title="${esc(WHY[b.act]||'')}">¿por qué aquí?</span><br><span class="res">${b.res.join(' · ')}</span></span>${b.confirmed?'<span class="badge conf">confirmada</span>':'<span class="badge">propuesta</span>'}</div>`).join('')}</div>`).join('')}</div></div>`}).join('');
+  const next=bs.filter(b=>b.visit===bs[0]?.visit);
+  const byd={};next.forEach(b=>(byd[b.start.slice(0,10)]??=[]).push(b));
+  const slip=Object.entries(byd).map(([d,l])=>`<li><b>${dlong(d)}</b>, llegue a las <b>${hm(l[0].start)}</b>${l.length>1?` (termina hacia las ${hm(l[l.length-1].end)})`:''}<br><span class="small">${[...new Set(l.map(b=>PLACE[grp(b.act)]))].join(' · ')}</span></li>`).join('');
+  const days=[...new Set(bs.map(b=>b.start.slice(0,10)))].length;
+  return `<div class="card"><h2>Itinerario de ${p}</h2>
+   <div class="pick">${PIDS.map(q=>`<button class="${q==p?'on':''}" onclick="go('part',{pid:'${q}'})">${q}</button>`).join('')}</div>
+   <p class="mute small">D0 ${info.D0?dlab(info.D0):'—'} (preferido ${dlab(pr.d0_preferit)}${info.d0_dev?`, a ${info.d0_dev} día(s)`:', exacto'}) · ${days} días en el hospital · máximo ${pr.max_min_actius_dia} min activos/día · PET tau: ${pr.accepta_tau==='YES'&&pr.elegible_tau==='YES'?'sí':'no'}${pr.acompanyant_nps==='YES'?' · viene con acompañante a neuropsicología':''}</p></div>
+  <div class="cols"><div class="card">${vis}</div>
+   <div><div class="card slip"><h3>Citación para ${p} · ${VN[bs[0]?.visit]||''}</h3>
+     <p class="small">Le esperamos en la Unidad de Memoria de Sant Pau:</p><ul>${slip}</ul>
+     <p class="small mute">Traiga la medicación que toma habitualmente. Si no puede venir, llámenos y buscaremos otra fecha.</p>
+     <button class="btn noprint" onclick="print()">Imprimir</button> <button class="btn noprint" onclick="ics('${p}')">Añadir al calendario (.ics)</button></div>
+   <div class="card"><h3>Disponibilidad declarada</h3><p class="small">${Object.entries(DATA.avail[p]).map(([w,[a,b]])=>`${WD[w%7]} ${a}–${b}`).join(' · ')}</p></div></div></div>`;
+}
+function ics(p){
+  const z=s=>s.replace(/[-: ]/g,'').slice(0,13)+'00';
+  const ev=(P[p]||[]).map(b=>`BEGIN:VEVENT\r\nUID:${p}-${b.visit}-${b.act}@neuro-ruta\r\nDTSTART;TZID=Europe/Madrid:${z(b.start.replace(' ','T'))}\r\nDTEND;TZID=Europe/Madrid:${z(b.end.replace(' ','T'))}\r\nSUMMARY:${A[b.act].name} (${b.visit})\r\nLOCATION:${PLACE[grp(b.act)]}\r\nEND:VEVENT`).join('\r\n');
+  const blob=new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//NEURO-RUTA 02//ES\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${p}.ics`;a.click();
+}
+
+/* ---------------- Recursos ---------------- */
+const ALL=Object.values(P).flat();
+const DAYS=[...new Set(ALL.map(b=>b.start.slice(0,10)))].sort();
+function res(){
+  const day=cur.day||DAYS[0],i=DAYS.indexOf(day);
+  const H0=480,H1=960,pct=m=>((m-H0)/(H1-H0)*100).toFixed(2)+'%';
+  const todays=ALL.filter(b=>b.start.startsWith(day));
+  const lanes=Object.entries(DATA.resources).map(([g,rs])=>rs.map(r=>{
+    const bl=todays.filter(b=>b.res.includes(r)).map(b=>{const s=mins(b.start),e=mins(b.end);
+      return `<div class="blk ${cur.hl===b.pid?'hl':''}" style="left:${pct(s)};width:calc(${pct(e+10)} - ${pct(s)});background:${col(b.act)}" title="${b.pid} · ${esc(A[b.act].name)} · ${hm(b.start)}–${hm(b.end)} (+10 min de margen)" onclick="go('res',{hl:'${b.pid}'})">${b.pid} ${b.act}<span class="m" style="width:${(10/(e+10-s)*100).toFixed(1)}%"></span></div>`}).join('');
+    return `<div class="rl">${r}<br><small>${g}</small></div><div class="lane">${bl}</div>`}).join('')).join('');
+  const pts=[...new Set(todays.map(b=>b.pid))];
+  return `<div class="card"><h2>Agenda de recursos · ${dlong(day)}</h2>
+  <p class="mute small">Vista para cada responsable de sección: qué participante usa cada equipo, sala o profesional. La parte clara al final de cada bloque son los 10 min de preparación (R07). Pulsa un bloque para resaltar a ese participante.</p>
+  <div class="toolbar"><button onclick="go('res',{day:'${DAYS[Math.max(0,i-1)]}'})">← día anterior</button>
+   <input type="date" value="${day}" onchange="go('res',{day:DAYS.find(d=>d>=this.value)||DAYS.at(-1)})">
+   <button onclick="go('res',{day:'${DAYS[Math.min(DAYS.length-1,i+1)]}'})">día siguiente →</button>
+   <span class="mute small">${todays.length} citas · ${pts.length} participante(s): ${pts.join(', ')}</span></div>
+  <div class="hours"><div></div><div>${[8,9,10,11,12,13,14,15,16].map(h=>`<span>${h}:00</span>`).join('')}</div></div>
+  <div class="gantt">${lanes}</div></div>`;
+}
+
+/* ---------------- Imprevistos ---------------- */
+const MOT={BLOCK_RESOURCE:'una avería en el equipo',CANCEL_APPOINTMENT:'su cancelación',RESULT_DELAY:'un retraso en un informe',LIMIT_AVAILABILITY:'su nueva disponibilidad',BLOCK_GROUP:'un bloqueo del equipo'};
+function inc(){
+  const r=DATA.incidents.find(x=>x.id===cur.inc);
+  const list=DATA.incidents.map(x=>`<div class="inc ${x.id==r.id?'on':''}" onclick="go('inc',{inc:'${x.id}'})"><span class="st">${!x.ok?'<span class="badge red">sin agenda</span>':ST.valid[x.id]?'<span class="badge">validado</span>':'<span class="badge conf">por validar</span>'}</span><b>${x.id}</b><span class="small">${esc(x.action)}</span></div>`).join('');
+  const byp={};r.changes.forEach(c=>(byp[c.pid]??=[]).push(c));
+  const table=r.changes.length?`<table><tr><th>Participante</th><th>Prueba</th><th>Antes</th><th>Ahora</th><th></th></tr>${r.changes.map(c=>`<tr><td>${c.pid}</td><td><span class="sw" style="background:${col(c.act)}"></span> ${c.visit} · ${esc(A[c.act].name)}</td><td><s>${c.old==='—'?'—':dlab(c.old)+' '+hm(c.old)}</s></td><td><b>${dlab(c.new)} ${hm(c.new)}</b><br><span class="res">${c.res.join(' · ')}</span></td><td>${c.confirmed?'<span class="badge conf">era confirmada</span>':''}</td></tr>`).join('')}</table>`:'';
+  const calls=Object.entries(byp).map(([p,l])=>{const k=r.id+p;const f=l[0];
+    return `<div class="call"><input type="checkbox" ${ST.calls[k]?'checked':''} onchange="ST.calls['${k}']=this.checked;save();render()"><div><b>${p}</b> · ${l.length} cita(s)${DATA.parts[p].acompanyant_nps==='YES'?' · avisar también a su acompañante':''}
+     <div class="script">«Buenos días, le llamamos de la Unidad de Memoria de Sant Pau. Por ${MOT[r.type]}, tenemos que cambiar ${l.length>1?'algunas de sus citas':'una cita'}. ${l.slice(0,3).map(c=>`${A[c.act].name}: ${c.old==='—'?'nueva cita':'del '+dlong(c.old)+' a las '+hm(c.old)} pasa al <b>${dlong(c.new)} a las ${hm(c.new)}</b>`).join('; ')}${l.length>3?`; y ${l.length-3} más que le enviaremos por escrito`:''}. ¿Le va bien?»</div></div></div>`}).join('');
+  const done=Object.keys(byp).filter(p=>ST.calls[r.id+p]).length;
+  const body=!r.ok?`<div class="alert"><b>No hay agenda válida — se escala a coordinación (R11).</b> No se amplían ventanas ni se omiten pruebas obligatorias.</div>
+     ${r.infeasible.map(n=>`<h3>${n.pid}</h3><p>${esc(n.cause)}</p>`).join('')}
+     ${r.changes.length?`<h3>Lo que sí se ha podido recolocar</h3>${table}`:''}`
+   :`<div class="ok"><b>Propuesta válida.</b> ${r.changes.length} cita(s) de ${r.moved.length} participante(s) cambian; el resto del estudio no se toca. Verificación: ${r.violations.length} reglas incumplidas.</div>
+     ${table}
+     <div class="toolbar noprint">${ST.valid[r.id]?`<span class="badge">Validado por ${esc(ST.valid[r.id])}</span> <button class="btn danger" onclick="unvalidate('${r.id}')">Deshacer validación</button>`:`<button class="btn pri" onclick="validate('${r.id}')">Validar y comunicar (R10)</button><span class="mute small">Hasta validar, ninguna agenda cambia.</span>`}</div>
+     ${ST.valid[r.id]&&calls?`<h3>Llamadas · ${done} de ${Object.keys(byp).length} avisados</h3><div class="meter"><i style="width:${done/Object.keys(byp).length*100}%"></i></div>${calls}`:''}`;
+  return `<div class="inc-grid"><div>${list}<p class="mute small">Cada escenario se aplica por separado sobre el mismo plan base, como indica el reto. Primero se intenta mover solo al afectado; si no cabe, se recoloca a los demás con el mínimo de cambios.</p></div>
+   <div class="card"><h2>${r.id} · ${esc(r.action)}</h2><p class="mute small">Aviso recibido ${r.trigger.replace('T',' a las ')} · afectados: ${r.affected.join(', ')||'ninguno'}. Lo ya realizado antes del aviso se conserva.</p>${body}</div></div>`;
+}
+function validate(id){const r=DATA.incidents.find(x=>x.id===id);ST.valid[id]='Coordinación';
+  ST.log.unshift({when:new Date().toLocaleString('es-ES'),who:'Coordinación',what:`${id} validado: ${r.changes.length} cita(s) movidas (${r.moved.join(', ')}). Motivo: ${r.action}`});save();render()}
+function unvalidate(id){delete ST.valid[id];ST.log.unshift({when:new Date().toLocaleString('es-ES'),who:'Coordinación',what:`${id}: validación deshecha`});save();render()}
+
+/* ---------------- Visita (vía 03) ---------------- */
+function visit(){
+  const p=cur.vpid,rec=DATA.clinic.filter(c=>c.participant_id===p);
+  const bs=(P[p]||[]);const v='B';const acts=bs.filter(b=>b.visit===v).map(b=>b.act);
+  const ae=rec.filter(c=>c.tipus==='AE'),cm=rec.filter(c=>c.tipus==='CONMED'),nps=rec.filter(c=>c.tipus==='NPS');
+  const has=a=>acts.includes(a);
+  return `<div class="card"><h2>Preparar la visita ${v} (${VN[v]}) · ${p}</h2>
+   <p class="mute small">Plantilla generada a partir del Schedule of Activities: solo aparecen los campos de las pruebas de esta visita (${acts.join(', ')}). Los efectos adversos activos de la visita anterior se recuperan como pendientes; los cerrados quedan en el historial. El borrador nunca se registra automáticamente: lo revisa y valida el profesional.</p>
+   <div class="pick">${PIDS.map(q=>`<button class="${q==p?'on':''}" onclick="go('visit',{vpid:'${q}'})">${q}</button>`).join('')}</div></div>
+  <div class="form">
+   <section><h3 style="color:var(--NEU)">Neurología</h3>
+    <label>Efectos adversos a revisar</label>${ae.filter(a=>a.estat==='ACTIU').map(a=>`<div class="ae">⚑ <b>${a.record_id}</b> ${esc(a.valor_sintetic)} <select data-k="${a.record_id}"><option>sigue activo</option><option>resuelto</option></select></div>`).join('')||'<p class="small mute">Ninguno activo.</p>'}
+    ${ae.filter(a=>a.estat!=='ACTIU').map(a=>`<div class="ae closed">${a.record_id} ${esc(a.valor_sintetic)} · cerrado (historial)</div>`).join('')}
+    <label>Medicación concomitante</label>${cm.map(c=>`<div class="ae closed">${c.record_id} ${esc(c.valor_sintetic)} · ${c.estat.toLowerCase()}</div>`).join('')||'<p class="small mute">Sin registros.</p>'}
+    <label class="req">Situación clínica</label><textarea id="f_sit" rows="3"></textarea>
+    ${has('A08')?'<label class="req">Validación / autorización</label><select id="f_val"><option>Autorizada</option><option>No autorizada</option></select>':''}
+    <label>Observaciones</label><textarea id="f_obs" rows="2"></textarea></section>
+   <section><h3 style="color:var(--ENF)">Enfermería</h3>
+    ${has('A03')?`<label class="req">Tensión arterial</label><input id="f_ta" placeholder="120/80"><label class="req">Frecuencia cardiaca</label><input id="f_fc" placeholder="lpm"><label>Peso (kg)</label><input id="f_peso"><label class="req">Extracción</label><select id="f_ext"><option>Realizada</option><option>No realizada</option></select>`:''}
+    ${has('A09')?`<label class="req">Administración simulada: inicio</label><input id="f_ini" type="time" value="${hm(bs.find(b=>b.visit===v&&b.act==='A09').start)}"><label>Incidencias durante la observación</label><textarea id="f_inc" rows="2"></textarea>`:''}</section>
+   <section><h3 style="color:var(--NPS)">Neuropsicología</h3>
+    ${nps.map(n=>`<div class="ae closed">Anterior: ${esc(n.valor_sintetic)}</div>`).join('')}
+    ${has('A04')?`<label class="req">Puntuación</label><input id="f_nps" type="number"><label>Observaciones</label><textarea id="f_npso" rows="2"></textarea>`:'<p class="small mute">Sin evaluación en esta visita.</p>'}</section>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="toolbar"><button class="btn pri" onclick="draft('${p}','${v}')">Generar borrador del curso clínico</button><button class="btn" onclick="print()">Imprimir plantilla</button></div><textarea class="draft" id="draft" placeholder="El borrador aparecerá aquí, editable."></textarea></div>`;
+}
+function draft(p,v){
+  const g=id=>document.getElementById(id)?.value||'';
+  const aes=[...document.querySelectorAll('select[data-k]')].map(s=>`${s.dataset.k}: ${s.value}`).join('; ');
+  const miss=[['f_sit','situación clínica'],['f_ta','tensión arterial'],['f_fc','frecuencia cardiaca'],['f_nps','puntuación NPS']].filter(([k])=>document.getElementById(k)&&!g(k)).map(([,n])=>n);
+  $('#draft').value=`CURSO CLÍNICO — BORRADOR (pendiente de validación profesional)
+${p} · NEURO-RUTA 02 · Visita ${v} (${VN[v]})
+
+Neurología: ${g('f_sit')||'[pendiente]'}
+  Efectos adversos revisados: ${aes||'ninguno activo'}
+  Medicación concomitante: ${DATA.clinic.filter(c=>c.participant_id===p&&c.tipus==='CONMED').map(c=>c.valor_sintetic).join(', ')||'sin cambios'}
+  Validación/autorización: ${g('f_val')||'—'}
+Enfermería: TA ${g('f_ta')||'[pendiente]'}, FC ${g('f_fc')||'[pendiente]'}, peso ${g('f_peso')||'—'}; extracción ${g('f_ext').toLowerCase()||'—'}.
+  Administración simulada iniciada a las ${g('f_ini')||'—'}. Incidencias: ${g('f_inc')||'ninguna'}.
+Neuropsicología: puntuación ${g('f_nps')||'[pendiente]'}. ${g('f_npso')}
+Observaciones: ${g('f_obs')||'—'}
+${miss.length?`\n⚠ Campos obligatorios sin rellenar: ${miss.join(', ')}.`:''}`;
+}
+render();
+</script>
+</html>

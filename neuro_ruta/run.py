@@ -179,7 +179,9 @@ def run_incident(D, base, inc, time_limit):
         res, notes = {}, []
         for p in sorted(group, key=lambda p: (p not in affected, p)):  # afectados primero
             old = plan[p]
-            fixed = [b for b in old if b.end <= now_m and b.appt != cancel]  # R10: completadas
+            # R10: se conservan las completadas y las confirmadas que el imprevisto no toca
+            hit = lambda b: any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
+            fixed = [b for b in old if b.appt != cancel and (b.end <= now_m or (b.appt and not hit(b)))]
             prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt != cancel}
             new, info = e.solve_participant(D, fr, p, ctx, fixed, prev, time_limit=time_limit)
             if new is None:
@@ -248,6 +250,10 @@ def main():
     D = e.load()
     print("Plan base")
     plan, infos, fails = e.plan_all(D, time_limit=tl)
+    print("Mejora conjunta")
+    m0 = metrics(D, plan)
+    plan, infos = e.improve(D, plan, infos, time_limit=tl)
+    print("  antes", m0, "\n  después", metrics(D, plan))
     errs = verify(D, plan)
     print(f"  verificador: {len(errs)} violaciones")
     for x in errs[:10]:
@@ -262,7 +268,18 @@ def main():
         for n in r["infeasible"]:
             print(f"    {n['pid']}: {n['cause']}")
         incs.append(r)
-    data = dict(metrics=met, infos=infos, fails=fails, violations=errs,
+    data = dict(metrics=met, metrics_before=m0,
+                acts={a: dict(name=v["name"], dur=v["dur"], groups=v["groups"]) for a, v in D.acts.items()},
+                parts={p: {k: r[k] for k in ("d0_preferit", "d0_min", "d0_max", "accepta_tau", "elegible_tau",
+                                              "max_min_actius_dia", "acompanyant_nps")}
+                       for p, r in D.parts.items()},
+                avail={p: {w: [fmt(a)[11:] if False else f"{a // 60:02d}:{a % 60:02d}",
+                               f"{b // 60:02d}:{b % 60:02d}"] for w, (a, b) in av.items()}
+                       for p, av in D.avail.items()},
+                resources={g: rs for g, rs in D.groups.items()},
+                clinic=e.rd("registre_clinic_demo.csv"),
+                soa={f"{a}|{v}": x for (a, v), x in D.soa.items()},
+                visits=[v for v, *_ in D.visits], infos=infos, fails=fails, violations=errs,
                 capacity=capacity_alerts(D, plan),
                 plan={p: [b.as_dict() for b in sorted(bs, key=lambda b: b.start)] for p, bs in plan.items()},
                 incidents=incs)
@@ -275,6 +292,8 @@ def main():
                         f"{fmt(b.start)[11:]},{fmt(b.end)[11:]},{';'.join(b.res)},"
                         f"{'CONFIRMED' if b.appt else 'PROPOSED'}\n")
     (OUT / "informe.html").write_text(render(D, data))
+    tpl = (Path(__file__).parent / "app.html").read_text()
+    (OUT / "app.html").write_text(tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)))
     print("→ out/informe.html, out/plan.json, out/agenda.csv")
 
 

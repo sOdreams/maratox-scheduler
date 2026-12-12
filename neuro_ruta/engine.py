@@ -186,7 +186,7 @@ def candidates(D, free, pid, v, a, dlo, dhi, ctx: Ctx):
 
 # ------------------------------------------------------------ CP-SAT
 def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previous: dict | None = None,
-                      time_limit=20.0, daily_cap=True):
+                      time_limit=20.0, daily_cap=True, upto=None, hint=None):
     """Planifica todas las visitas de un participante sobre `free` (ya sin lo ocupado por otros).
 
     fixed: reservas que no se pueden mover (completadas o confirmadas).
@@ -196,6 +196,9 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     p = D.parts[pid]
     d0lo, d0hi, d0pref = dnum(p["d0_min"]), dnum(p["d0_max"]), dnum(p["d0_preferit"])
     req = required(D, pid)
+    if upto is not None:   # diagnóstico: solo las primeras `upto` visitas
+        keep = [v for v, *_ in D.visits][:upto]
+        req = [(v, a) for v, a in req if v in keep]
     fixed_by = {(b.visit, b.act): b for b in fixed}
     m = cp_model.CpModel()
     D0 = m.NewIntVar(d0lo, d0hi, "D0")
@@ -329,7 +332,9 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
                 changes.append(c)
                 reswap += [x for x, d, rs in CANDS[k] if tuple(rs) != tuple(ores)]
     m.Minimize(4000 * sum(present) + 600 * dev + sum(span) + 20000 * sum(changes) + 200 * sum(reswap))
-    for k, (old, _) in (previous or {}).items():   # pista: el plan anterior
+    hints = {k: o for k, (o, _) in (previous or {}).items()}
+    hints.update(hint or {})
+    for k, old in hints.items():   # pista: el plan anterior
         if k in S and k not in fixed_by:
             m.AddHint(S[k], old)
     sol = cp_model.CpSolver()
@@ -348,21 +353,74 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
         out.append(Booking(pid, v, a, s, s + D.acts[a]["dur"], rs))
     info = dict(D0=ddate(sol.Value(D0)).isoformat(), d0_dev=sol.Value(dev),
                 days=sum(sol.Value(y) for y in present), optimal=st == cp_model.OPTIMAL,
-                changes=sum(sol.Value(c) for c in changes))
+                changes=sum(sol.Value(c) for c in changes), obj=sol.ObjectiveValue())
     return out, info
 
 
 def diagnose(D, free, pid, ctx, fixed, previous):
-    """R11: explicar por qué no hay agenda (sin relajar nada en el plan propuesto)."""
+    """R11: explicar por qué no hay agenda, con la visita y la regla que lo impiden.
+
+    Nunca relaja nada en el plan propuesto: las pruebas relajadas solo sirven para explicar.
+    """
     r, why = solve_participant(D, free, pid, ctx, fixed, previous, time_limit=5)
     if r is None and why != "sin solución":
         return why
-    r, _ = solve_participant(D, free, pid, ctx, fixed, previous, time_limit=10, daily_cap=False)
     if r is not None:
-        return (f"Solo cabría superando el máximo diario de {D.parts[pid]['max_min_actius_dia']} min "
-                "activos (R08): hay que repartir pruebas en más días con franjas que no existen.")
-    return ("Las franjas libres existen por separado, pero no hay combinación que respete a la vez "
-            "ventanas, orden de pruebas, plazos de informe y disponibilidad (R02–R06, R09).")
+        return "Con más tiempo de cálculo sí hay agenda: repetir el cálculo."
+    names = [v for v, *_ in D.visits]
+    p = D.parts[pid]
+    bad = None
+    for k in range(1, len(names) + 1):
+        r, _ = solve_participant(D, free, pid, ctx, fixed, None, time_limit=5, upto=k)
+        if r is None:
+            bad = names[k - 1]
+            break
+    if bad is None:
+        return "No se encontró agenda en el tiempo disponible (no se ha demostrado inviable)."
+    lo, hi = next((lo, hi) for v, lo, hi in D.visits if v == bad)
+    d0lo, d0hi = dnum(p["d0_min"]), dnum(p["d0_max"])
+    av = (ctx.avail or {}).get(pid, D.avail[pid])
+    wd = "lun mar mié jue vie sáb dom".split()
+    dias_part = ", ".join(wd[w - 1] for w in sorted(av))
+    acts = [a for v, a in required(D, pid) if v == bad]
+    detail = []
+    for a in acts:
+        cs = candidates(D, free, pid, bad, a, d0lo + lo, d0hi + hi, ctx)
+        ndays = len({c[0] for c in cs})
+        if ndays <= 3:
+            detail.append(f"{a} {D.acts[a]['name']}: solo {ndays} día(s) posibles")
+    extra = ""
+    r, _ = solve_participant(D, free, pid, ctx, fixed, None, time_limit=5, upto=names.index(bad) + 1,
+                             daily_cap=False)
+    if r is not None:
+        extra = (f" Cabría si se superase el máximo diario de {p['max_min_actius_dia']} min (R08), "
+                 "pero no hay días suficientes para repartir las pruebas.")
+    if bad == "B":
+        dd = [ddate(d) for d in range(d0lo, d0hi + 1)]
+        ok = [x for x in dd if x.isoweekday() in av and (x - Y0).days not in D.closed]
+        if not ok:
+            return (f"La visita basal es imposible: la administración (A09) debe ser exactamente el D0, "
+                    f"el D0 debe caer entre {ddate(d0lo)} y {ddate(d0hi)}, y {pid} solo puede venir "
+                    f"{dias_part}. Ningún día del rango coincide.")
+    alldays = sorted({c[0] for a in acts for c in candidates(D, free, pid, bad, a, d0lo + lo, d0hi + hi, ctx)})
+    if bad == "B":   # A09 fija el D0; el resto de B solo puede ir en días de la ventana D0-2..D0+2
+        d0s = sorted({c[0] for c in candidates(D, free, pid, bad, "A09", d0lo, d0hi, ctx)})
+        alldays = sorted({d for d in alldays if any(abs(d - x) <= 2 for x in d0s)})
+    need = sum(D.acts[a]["dur"] for a in acts)
+    if len(alldays) == 1:
+        d = alldays[0]
+        w = av[ddate(d).isoweekday()]
+        return (f"La visita {bad} solo puede hacerse el {ddate(d).strftime('%d/%m/%Y')} (único día que encaja "
+                f"con la ventana R02 y con la disponibilidad {dias_part} de {pid}). Ese día necesita {need} min "
+                f"de pruebas más descansos/traslados, pero {pid} solo tiene {w[1] - w[0]} min disponibles y un "
+                f"máximo de {p['max_min_actius_dia']} min activos (R08). "
+                "Opciones para coordinación: ampliar la franja del participante ese día o que traiga "
+                "disponibilidad otro día de la ventana. No se omiten pruebas ni se amplía la ventana (R11).")
+    return (f"La visita {bad} no cabe dentro de su ventana (R02) con la disponibilidad de {pid} "
+            f"({dias_part}) y las franjas libres de los recursos."
+            + (" Cuellos de botella: " + "; ".join(detail) + "." if detail else "") + extra
+            + " Opciones para coordinación: ampliar la disponibilidad del participante o habilitar franjas "
+              "extraordinarias del recurso limitante.")
 
 
 # ---------------------------------------------------------- plan base
@@ -401,3 +459,26 @@ def plan_all(D, time_limit=20.0, log=print):
         log(f"  {pid}: D0 {info['D0']} (desv {info['d0_dev']} d), {info['days']} días presenciales"
             f"{'' if info['optimal'] else ' (factible)'}")
     return plan, infos, fails
+
+
+def improve(D, plan, infos, rounds=2, time_limit=8.0, log=print):
+    """Optimización conjunta por vecindarios: re-planifica a cada participante con los demás fijos
+    y acepta el cambio si mejora su objetivo. Deshace el sesgo de «el primero elige»."""
+    fixed0 = initial_fixed(D)
+    for rnd in range(rounds):
+        gained = 0
+        for pid in sorted(plan, key=lambda p: -infos[p]["obj"]):
+            free = copy_free(D.free)
+            for q, bs in plan.items():
+                if q != pid:
+                    book(free, bs)
+            hint = {(b.visit, b.act): b.start for b in plan[pid]}
+            bs, info = solve_participant(D, free, pid, Ctx(), fixed0.get(pid, []), time_limit=time_limit,
+                                         hint=hint)
+            if bs is not None and info["obj"] < infos[pid]["obj"] - 0.5:
+                gained += infos[pid]["obj"] - info["obj"]
+                plan[pid], infos[pid] = bs, info
+        log(f"  ronda {rnd + 1}: mejora {gained:.0f} puntos")
+        if not gained:
+            break
+    return plan, infos
