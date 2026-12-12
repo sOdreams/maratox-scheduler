@@ -220,6 +220,21 @@ def incident_context(D, plan, inc, prior=None):
     return IncidentContext(ctx, free, avail, blocked, affected, released, now_m)
 
 
+def is_hit(b, blocked):
+    return any(r in b.res and b.start < en and s < b.end + MARGIN for r, s, en in blocked)
+
+
+def locked(b, context):
+    """R10: no se mueve lo ya hecho, lo que está en curso al llegar el aviso (salvo que el propio
+    imprevisto lo impida) ni las citas confirmadas que el imprevisto no libera."""
+    if b.end <= context.notice or (b.appt and b.appt not in context.released):
+        return True
+    if b.start < context.notice:
+        forbidden = context.solver.forbid.get((b.pid, b.visit, b.act), ())
+        return not is_hit(b, context.blocked) and b.start // DAY not in forbidden
+    return False
+
+
 def verify_incident(D, base, plan, context):
     errs = verify(D, plan, free0=context.available, avail=context.participant_availability,
                   report_extra=context.solver.report_extra, blocked=context.blocked, since=context.notice)
@@ -227,7 +242,7 @@ def verify_incident(D, base, plan, context):
         by = {(b.visit, b.act): b for b in bookings}
         for b in base[pid]:
             replacement = by.get((b.visit, b.act))
-            keep = b.end <= context.notice or (b.appt and b.appt not in context.released)
+            keep = locked(b, context)
             if replacement != b and (keep or replacement and replacement.start < context.solver.not_before):
                 errs.append(f"{pid} {b.visit}/{b.act}: se ha movido una cita protegida (R10)")
         for b in bookings:
@@ -294,10 +309,13 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, bu
                 continue
             if b.start < ctx.not_before or b.start // DAY in ctx.forbid.get((p, b.visit, b.act), ()):
                 return False
-            for r in b.res:
-                if not any(s <= b.start and b.end + MARGIN <= en for s, en in fr[r].get(b.start // DAY, [])):
-                    return False
+            if not booking_fits(fr, b):
+                return False
         return True
+
+    def booking_fits(fr, b):
+        return all(any(s <= b.start and b.end + MARGIN <= en for s, en in fr[r].get(b.start // DAY, []))
+                   for r in b.res)
 
     def attempt(group, stable=True, base=None, tag=None, explain=True):
         bp = base or plan
@@ -319,8 +337,7 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, bu
                 tl = min(time_limit, max(0.5, left / (len(order) - i)))
             old = bp[p]
             # R10: se conservan las completadas y las confirmadas que el imprevisto no toca
-            protected = {(b.visit, b.act): b for b in plan[p]
-                         if b.end <= context.notice or (b.appt and b.appt not in released)}
+            protected = {(b.visit, b.act): b for b in plan[p] if locked(b, context)}
             fixed = list(protected.values())
             prev = {(b.visit, b.act): (b.start, b.res) for b in old if b.appt not in released}
             if stable and p not in affected and still_fits(fr, p, old, protected):
@@ -332,10 +349,8 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, bu
                 new = None
                 if p in affected and inc["type"] in {"BLOCK_RESOURCE", "BLOCK_GROUP"}:
                     quick = dict(protected)
-                    for b in old:
-                        hit = any(r in b.res and b.start < en and s < b.end + MARGIN
-                                  for r, s, en in context.blocked)
-                        if not hit and b.appt not in released:
+                    for b in old:   # solo lo que sigue libre: otro afectado ya resuelto puede haberlo ocupado
+                        if not is_hit(b, context.blocked) and b.appt not in released and booking_fits(fr, b):
                             quick[b.visit, b.act] = b
                     new, _ = e.solve_participant(D, fr, p, ctx, list(quick.values()), prev,
                                                  time_limit=min(tl, 1.0))
@@ -349,18 +364,32 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, bu
                     timed_out.append(tag)
                     notes += [dict(pid=q, cause="Sin tiempo de cálculo") for q in order[i:]]
                     break
-                cause = e.diagnose(D, fr, p, ctx, fixed, prev) if explain else "sin agenda"
-                notes.append(dict(pid=p, cause=cause))
+                if info == "tiempo agotado sin solución":   # sin tiempo no es lo mismo que imposible (R11)
+                    hint = {k: v[0] for k, v in prev.items()} if not stable else None
+                    new, info = e.solve_participant(D, fr, p, ctx, fixed, prev if stable else None,
+                                                    time_limit=2 * tl, hint=hint)
+            if new is None:
+                if info == "tiempo agotado sin solución":
+                    notes.append(dict(pid=p, timeout=True, cause=(
+                        "El motor no terminó en el tiempo de cálculo: no se ha demostrado que sea imposible. "
+                        "Recalcular puede encontrar una agenda.")))
+                else:
+                    cause = e.diagnose(D, fr, p, ctx, fixed, prev) if explain else "sin agenda"
+                    notes.append(dict(pid=p, cause=cause, timeout=cause.startswith(("tiempo agotado", "Con más"))))
                 continue
             e.book(fr, new)
             res[p] = new
         return res, notes
 
-    # 1) mover solo a los afectados; 2) si no cabe, permitir recolocar a todos (cascada mínima)
+    def errors(newp, notes):
+        failed = {n["pid"] for n in notes}
+        return verify_incident(D, plan, {p: bs for p, bs in {**plan, **newp}.items() if p not in failed}, context)
+
+    # 1) mover solo a los afectados; 2) si no cabe o no pasa el verificador, recolocar a todos (cascada)
     newp, notes = attempt(set(affected))
-    if allow_cascade and notes and len(affected) < len(plan):
+    if allow_cascade and len(affected) < len(plan) and (notes or errors(newp, notes)):
         newp2, notes2 = attempt(set(plan))
-        if len(notes2) < len(notes):
+        if (len(notes2), len(errors(newp2, notes2))) < (len(notes), len(errors(newp, notes))):
             newp, notes = newp2, notes2
     ndays = lambda bs: len({b.start // DAY for b in bs})
     failed = {n["pid"] for n in notes}

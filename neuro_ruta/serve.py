@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import re
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,8 +22,11 @@ BUDGET = 8    # segundos máximos para la alternativa «menos días en el hospit
 D = e.load()
 BASE = load_plan()
 PRESETS = {inc["scenario_id"]: inc for inc in D.incidents}
-DATE = re.compile(r"2027-\d{2}-\d{2}")
-TIME = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
+DATE = re.compile(r"2027-[0-9]{2}-[0-9]{2}")
+TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+STAMP = re.compile(r"2027-[0-9]{2}-[0-9]{2} (?:[01][0-9]|2[0-3]):[0-5][0-9]")
+NOW = "2027-01-31T08:00"   # reloj de la demo: todos los imprevistos en vivo llegan en el punto de partida
+SOLVER = threading.Lock()  # un cálculo cada vez: CP-SAT ya usa varios núcleos
 FILES = {"/": H / "out" / "app.html", "/index.html": H / "out" / "app.html",
          "/slides": H.parent / "presentacion" / "index.html"}
 counter = [0]
@@ -40,17 +44,15 @@ def build(b):
     typ, tgt = b.get("type"), str(b.get("target", ""))
     counter[0] += 1
     inc = dict(scenario_id=f"N{counter[0]}", type=typ, target_id=tgt, data_o_periode="", inici="", fi="",
-               reference="", trigger_at="2027-01-31T08:00", accio="")
+               reference="", trigger_at=NOW, accio="")
     if typ == "BLOCK_RESOURCE":
         if tgt not in D.free or not DATE.fullmatch(str(b.get("date", ""))):
             raise ValueError("recurso o fecha no válidos")
         s, f = b.get("start", "08:00"), b.get("end", "14:00")
         if not (TIME.fullmatch(str(s)) and TIME.fullmatch(str(f)) and s < f):
             raise ValueError("horas no válidas")
-        day = dt.date.fromisoformat(b["date"])
-        prev = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(18, 0))
+        dt.date.fromisoformat(b["date"])
         inc.update(data_o_periode=b["date"], inici=s, fi=f,
-                   trigger_at=max(prev, dt.datetime(2027, 1, 31)).strftime("%Y-%m-%dT%H:%M"),
                    accio=f"{tgt} no disponible el {b['date']} de {s} a {f}")
     elif typ == "PARTICIPANT_UNAVAILABLE":
         if tgt not in BASE or not DATE.fullmatch(str(b.get("date", ""))):
@@ -58,7 +60,10 @@ def build(b):
         dt.date.fromisoformat(b["date"])
         inc.update(data_o_periode=b["date"], accio=f"{tgt} no puede venir el {b['date']}")
     elif typ == "RESULT_DELAY":
-        act, visit, days = b.get("act", "A05"), b.get("visit", "S"), int(b.get("days", 3))
+        act, visit, days = str(b.get("act", "A05")), str(b.get("visit", "S")), str(b.get("days", 3))
+        if not re.fullmatch(r"[0-9]{1,2}", days):
+            raise ValueError("número de días no válido")
+        days = int(days)
         if tgt not in BASE or act not in D.acts or not 1 <= days <= 14:
             raise ValueError("datos no válidos")
         reports = e.proto(D, tgt)["cfg"].get("informes_abans", {}).get(visit, {})
@@ -82,18 +87,43 @@ def restore_agenda(entries):
             changes = entry["changes"]
             if not isinstance(changes, list) or len(changes) > 1000:
                 raise ValueError("la aprobación contiene un número de cambios incorrecto")
+            for c in changes:
+                if not (isinstance(c, dict) and STAMP.fullmatch(str(c.get("new", "")))
+                        and isinstance(c.get("res"), list) and all(isinstance(r, str) for r in c["res"])):
+                    raise ValueError("la aprobación contiene un cambio mal formado")
             context = run.incident_context(D, plan, incident, context)
             candidate = run.apply_saved_changes(D, plan, changes, check_source=True)
             errors = run.verify_incident(D, plan, candidate, context)
             if errors:
                 raise ValueError(errors[0])
-        except (KeyError, TypeError, ValueError) as ex:
+        except (KeyError, TypeError, ValueError, OverflowError) as ex:
             raise ValueError(f"No se pudo verificar la agenda vigente: {ex}") from ex
         plan = candidate
     return plan, context
 
 
+def check_current(plan, inc, prior):
+    """Rechaza imprevistos que ya no pueden cambiar nada en la agenda vigente."""
+    trigger = dt.datetime.fromisoformat(inc["trigger_at"])
+    notice = max((trigger.date() - e.Y0).days * e.DAY + trigger.hour * 60 + trigger.minute,
+                 prior.notice if prior else 0)
+    if inc["type"] in ("BLOCK_RESOURCE", "PARTICIPANT_UNAVAILABLE"):
+        day = e.dnum(inc["data_o_periode"])
+        end = day * e.DAY + (e.hm(inc["fi"]) if inc["fi"] else e.DAY)
+        if end <= notice:
+            raise ValueError(f"esa fecha ya ha pasado en la agenda vigente (aviso del {e.fmt(notice)})")
+    if inc["type"] == "RESULT_DELAY":
+        visit = inc.get("visit") or "S"
+        need = e.proto(D, inc["target_id"])["cfg"]["informes_abans"][visit]["activitat"]
+        done = [b for b in plan[inc["target_id"]] if (b.visit, b.act) == (visit, need) and b.end <= notice]
+        if done:
+            raise ValueError(f"la actividad {need} de la visita {visit} ya se hizo: "
+                             "el retraso de ese informe no cambia la agenda")
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30   # una petición incompleta no bloquea el hilo para siempre
+
     def _local(self):
         host = self.headers.get("Host", "").rsplit(":", 1)[0]
         origin = self.headers.get("Origin")
@@ -131,12 +161,21 @@ class Handler(BaseHTTPRequestHandler):
             only_participant = payload.get("onlyParticipant", False)
             if only_participant and inc["type"] != "PARTICIPANT_UNAVAILABLE":
                 raise ValueError("esta solicitud debe ser de indisponibilidad de un participante")
-            plan, prior = restore_agenda(payload.get("history", []))
-        except (ValueError, TypeError) as ex:
-            return self._send(400, {"error": str(ex)})
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as ex:
+            return self._send(400, {"error": str(ex) or "solicitud no válida"})
         print(f"→ {inc['accio']}", flush=True)
-        res = run.run_incident(D, plan, inc, time_limit=6, prior=prior, allow_cascade=not only_participant,
-                               budget=BUDGET)
+        with SOLVER:
+            try:
+                plan, prior = restore_agenda(payload.get("history", []))
+                check_current(plan, inc, prior)
+            except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as ex:
+                return self._send(400, {"error": str(ex) or "solicitud no válida"})
+            try:
+                res = run.run_incident(D, plan, inc, time_limit=6, prior=prior,
+                                       allow_cascade=not only_participant, budget=BUDGET)
+            except Exception as ex:   # el servidor responde siempre, aunque falle el cálculo
+                print(f"  error: {ex!r}", flush=True)
+                return self._send(500, {"error": "el motor no pudo calcular este imprevisto"})
         print(f"  {len(res['changes'])} cambios · {'OK' if res['ok'] else 'sin agenda'}", flush=True)
         self._send(200, res)
 
