@@ -12,8 +12,6 @@ body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--i
 .slide{position:absolute;width:1280px;height:720px;background:var(--bg);border-radius:6px;padding:64px 80px;display:none;flex-direction:column;transform-origin:center}
 .slide.on{display:flex}
 .slide.dark{background:var(--ink);color:#fff}.slide.dark .mute{color:#A9BBB5}
-.who{position:absolute;top:26px;right:36px;font-size:13px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 12px}
-.dark .who{background:#ffffff12;border-color:#ffffff22;color:#cfe}
 .kicker{font-size:15px;font-weight:600;color:var(--pri);margin-bottom:10px}.dark .kicker{color:#7FD1B6}
 h1{font-size:64px;line-height:1.05;margin:0 0 18px;font-weight:800;letter-spacing:-.5px}
 h2{font-size:44px;line-height:1.1;margin:0 0 26px;font-weight:800;letter-spacing:-.3px}
@@ -54,17 +52,16 @@ tr.hl td{background:#fff}
 </style>
 <div class="deck" id="deck">
 
-<section class="slide dark" data-who="Persona 1">
+<section class="slide dark">
  <div class="kicker">Reto Sant Pau · BitsxLaMarató 2026 · Plan Better, Research Better</div>
  <h1 style="font-size:96px;margin-top:60px">Hilván</h1>
  <svg width="520" height="26" viewBox="0 0 520 26" style="margin:-6px 0 18px"><path d="M4 18 C120 2, 220 2, 280 13 S 430 24, 516 6" fill="none" stroke="#7FD1B6" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 12"/></svg>
  <p style="font-size:34px;max-width:960px">El motor <b>hilvana</b> la agenda de los ensayos clínicos sin romper el protocolo. Coordinación la <b>cose</b>.</p>
- <p class="f mute" style="margin-top:40px;font-size:28px">Menos gestiones. Más tiempo para los pacientes.</p>
  <div class="foot" style="color:#A9BBB5">Equipo maratox · ← → para avanzar · N notas · D demo</div>
- <aside class="notes">Presentaos en una frase cada uno. Explicad el nombre: un hilván es la puntada provisional que se da antes de coser; nuestro motor propone (hilvana) y coordinación valida (cose). Idea fuerza: no hemos hecho «otra agenda», hemos hecho un motor que garantiza que todas las citas cumplen el protocolo y una herramienta para que coordinación decida.</aside>
+ <aside class="notes">Presentaos en una frase cada uno. Explicad el nombre: un hilván es la puntada provisional que se da antes de coser; nuestro motor propone (hilvana) y coordinación valida (cose). Idea principal: el motor garantiza que todas las citas cumplen el protocolo y la web deja la decisión a coordinación.</aside>
 </section>
 
-<section class="slide" data-who="Persona 1">
+<section class="slide">
  <div class="kicker">El problema</div>
  <h2>Muchos ensayos pequeños, cada uno con sus reglas</h2>
  <div class="row">
@@ -72,42 +69,42 @@ tr.hl td{background:#fff}
   <div class="stat"><b>&lt;10</b><span>participantes por ensayo, en fases distintas</span></div>
   <div class="stat"><b>5</b><span>sistemas: Outlook, Excel, REDCap, SAP y papel</span></div></div>
  <p class="f" style="margin-top:34px">Un solo participante de NEURO-RUTA 02 son <b data-sum="visits">8</b> visitas y <b data-sum="acts_pp">~48</b> pruebas en 6 servicios, con ventanas, orden, informes y equipos únicos (RM y PET).</p>
- <p class="f mute">Hoy todo eso se cuadra a mano. Y cuando algo falla, se vuelve a cuadrar a mano.</p>
- <aside class="notes">Contexto que nos dio Sant Pau. El problema no es el volumen, es la heterogeneidad: cada protocolo cambia las reglas. Cerrad con: «cada imprevisto obliga a rehacer el puzle».</aside>
+ <p class="f mute">Hoy se cuadra a mano, y cada imprevisto obliga a cuadrarlo otra vez.</p>
+ <aside class="notes">Contexto que nos dio Sant Pau. Son pocos participantes, pero cada protocolo tiene sus propias reglas. Cerrad con: «cada imprevisto obliga a rehacer el puzle».</aside>
 </section>
 
-<section class="slide" data-who="Persona 1">
+<section class="slide">
  <div class="kicker">Por qué es difícil</div>
  <h2>Un hueco libre no es una cita válida</h2>
  <p class="mute small" style="margin:-14px 0 18px">Ejemplo real con los datos del reto: la resonancia de selección de P002.</p>
  <div class="funnel" id="funnel"></div>
- <p class="f" style="margin-top:22px">Y eso es <b>una</b> prueba de <b>un</b> participante. Para todo el estudio hay del orden de <b style="color:var(--pri)">10<sup data-sum="space">1700</sup></b> combinaciones de horarios.</p>
+ <p class="f" style="margin-top:22px">Esto es solo una prueba de un participante. Para todo el estudio hay del orden de <b style="color:var(--pri)">10<sup data-sum="space">1700</sup></b> combinaciones de horarios.</p>
  <aside class="notes">Pulsad → para ir bajando el embudo. Mensaje: a mano o con «primer hueco libre» no se llega; hace falta un buscador que cruce protocolo, participante, profesionales y salas a la vez. Es exactamente lo que dijo Sant Pau: programar es cruzar cuatro fuentes.</aside>
 </section>
 
-<section class="slide dark" data-who="Persona 2">
+<section class="slide dark">
  <div class="kicker">Nuestra respuesta</div>
- <h2 style="font-size:56px">Válido primero.<br>Óptimo después.<br>Y una persona cose.</h2>
+ <h2 style="font-size:56px">El motor propone agendas válidas<br>y coordinación decide</h2>
  <div class="row" style="margin-top:20px">
   <div class="stat f"><b style="font-size:30px">Motor de restricciones</b><span>CP-SAT busca agendas viables y mejora el resultado en rondas conjuntas.</span></div>
   <div class="stat f"><b style="font-size:30px">Verificador independiente</b><span>Revisa R01–R12 cita a cita sin fiarse del motor. Hoy: <b data-sum="violations">0</b> reglas incumplidas.</span></div>
-  <div class="stat f"><b style="font-size:30px">Humano en el bucle</b><span>Nada cambia sin validación de coordinación. Las dudas médicas, siempre a una persona.</span></div></div>
+  <div class="stat f"><b style="font-size:30px">Coordinación valida</b><span>La agenda solo cambia cuando coordinación aprueba la propuesta. Las dudas médicas las atiende siempre una persona.</span></div></div>
  <aside class="notes">El motor trata el protocolo como restricciones. El verificador revisa cada propuesta antes de que coordinación pueda actualizar la agenda.</aside>
 </section>
 
-<section class="slide" data-who="Persona 2">
+<section class="slide">
  <div class="kicker">Arquitectura</div>
- <h2>De los datos del hospital a una decisión validada</h2>
+ <h2>Cuatro piezas que funcionan en local</h2>
  <div class="arch">
   <div class="box f"><b>Datos</b>CSV del reto: calendarios FREE/BUSY, recursos, participantes.<br><br><b>Protocolo como dato</b><code>protocol.json</code> por estudio</div><div class="arr f">→</div>
   <div class="box k f"><b>Motor</b>Planifica a cada participante, mejora en rondas conjuntas, replanifica con mínimos cambios y diagnostica la causa cuando no hay solución.</div><div class="arr f">→</div>
   <div class="box f"><b>Verificador</b>R01–R12, independiente del motor.<br>Tests automáticos.</div><div class="arr f">→</div>
   <div class="box f"><b>Web local</b>Coordinación · participantes · salas · imprevistos · capacidad · asistente del paciente · plantilla de visita</div></div>
- <p class="f small mute" style="margin-top:28px">Todo corre en local: ningún dato sale del hospital. Python + OR-Tools en el servidor; un único HTML en el navegador.</p>
- <aside class="notes">Recorred la tubería de izquierda a derecha. Remarcad dos cosas: el verificador es código distinto del motor (si el motor se equivoca, lo pillamos) y el protocolo es un fichero, no código.</aside>
+ <p class="f small mute" style="margin-top:28px">Ningún dato sale del hospital. El servidor usa Python y OR-Tools, y la web es un único HTML.</p>
+ <aside class="notes">Recorred la tubería de izquierda a derecha. Remarcad dos cosas: el verificador es código distinto del motor, así que detecta sus errores, y el protocolo está en un fichero de datos.</aside>
 </section>
 
-<section class="slide" data-who="Persona 2">
+<section class="slide">
  <div class="kicker">Cómo piensa el motor</div>
  <h2>Cada regla del protocolo es una restricción</h2>
  <div class="rules" id="rules"></div>
@@ -116,7 +113,7 @@ tr.hl td{background:#fff}
  <aside class="notes">Mostrad R02, R04 y R07. El objetivo combina prioridades mediante pesos. La opción de menos días permite comparar el coste de flexibilizar los cambios.</aside>
 </section>
 
-<section class="slide" data-who="Persona 2">
+<section class="slide">
  <div class="kicker">Resultado sobre los datos del reto</div>
  <h2>Toda la agenda de 2027, comprobada</h2>
  <div class="row">
@@ -129,7 +126,7 @@ tr.hl td{background:#fff}
  <aside class="notes">La línea base imita a coordinación con la agenda: D0 preferido o el más cercano y cada prueba en el primer hueco que cumple el protocolo, sin recolocar. También da 0 infracciones, así que la diferencia es de calidad de la agenda, no de cumplir reglas. Los 14 participantes vienen menos días con Hilván. La espera se suma entre las pruebas de cada participante en cada día. El resultado del motor depende del tiempo de cálculo.</aside>
 </section>
 
-<section class="slide dark" data-who="Persona 3">
+<section class="slide dark">
  <div class="kicker">Demo en vivo</div>
  <h2 style="font-size:58px">Vamos a romperle la agenda</h2>
  <ol style="font-size:28px;line-height:1.7">
@@ -141,7 +138,7 @@ tr.hl td{background:#fff}
  <aside class="notes">La demo principal usa E03 y E05. El guion está en GUION_DEMO.md. Si el jurado propone una avería, puede elegir recurso y día desde Salas y equipos.</aside>
 </section>
 
-<section class="slide" data-who="Persona 3">
+<section class="slide">
  <div class="kicker">Imprevistos del reto (E01–E06)</div>
  <h2>Mover lo mínimo… o lo que más convenga</h2>
  <table id="inct"></table>
@@ -149,22 +146,22 @@ tr.hl td{background:#fff}
  <aside class="notes">Lo importante: (1) cambios mínimos, (2) dos alternativas comparables como pidió Sant Pau, y (3) cuando no hay solución, el sistema no hace trampas: no amplía ventanas ni quita pruebas, explica la causa (R11). Leed la causa de E05 en voz alta.</aside>
 </section>
 
-<section class="slide" data-who="Persona 3">
+<section class="slide">
  <div class="kicker">Capacidad · «¿y si…?»</div>
  <h2>¿Cuántos participantes más caben?</h2>
  <div><div class="seg" id="capseg"><button class="on" data-v="actual">PET actual (mié y vie)</button><button data-v="pet_lunes">Abrir PET también los lunes</button></div>
  <span style="font-size:26px;margin-left:24px" id="capn"></span></div>
  <div class="waf" id="waf"></div>
- <p class="f" id="caplesson">Intuición: «falta PET». Realidad: con dos estudios compartiendo equipos, el primer límite es la <b>resonancia</b> de las semanas 8 y 16. Abrir el PET un día más apenas ayuda. Y lo sabemos <b>antes</b> de reclutar (E09).</p>
- <aside class="notes">Pulsad el selector para que se vea el cambio. Hallazgo potente: la intuición dice «falta PET», pero el simulador muestra que el límite real es la RM de seguimiento, que ahora comparten dos estudios. Sin herramienta, se invertiría en el equipo equivocado.</aside>
+ <p class="f" id="caplesson">Parece que falta PET, pero con dos estudios compartiendo equipos el primer límite es la <b>resonancia</b> de las semanas 8 y 16. Abrir el PET un día más apenas ayuda, y se sabe antes de reclutar (E09).</p>
+ <aside class="notes">Pulsad el selector para que se vea el cambio. Lo que parecería lógico es que falta PET, pero el simulador muestra que el límite real es la RM de seguimiento, que ahora comparten dos estudios. Sin herramienta, se invertiría en el equipo equivocado.</aside>
 </section>
 
-<section class="slide" data-who="Persona 4">
+<section class="slide">
  <div class="kicker">Adaptabilidad (E11)</div>
- <h2>El protocolo es un dato, no código</h2>
+ <h2>Un estudio nuevo se añade con datos</h2>
  <div class="row">
   <div class="col"><p>Añadimos un segundo estudio ficticio, <b>NEURO-PREV 03</b>, que comparte RM, neurología y enfermería con NEURO-RUTA 02.</p>
-   <p class="f">Solo hicieron falta sus CSV y este fichero. <b>Cero líneas de motor.</b></p>
+   <p class="f">Solo hicieron falta sus CSV y este fichero. No se tocó <b>ninguna línea del motor</b>.</p>
    <p class="f mute small">Mañana, un modelo de lenguaje puede leer el PDF del protocolo y proponer este fichero para que alguien lo revise.</p></div>
   <div class="code col f"><span class="c">// data/estudis/NEURO-PREV-03/protocol.json</span>
 { <span class="k">"study_id"</span>: "NEURO-PREV-03",
@@ -177,19 +174,19 @@ tr.hl td{background:#fff}
  <aside class="notes">Este es nuestro argumento para «un sistema que crece con los ensayos». Sant Pau dijo literalmente que el protocolo debe ser un input. Lo es: visitas, Schedule of Activities y reglas del motor están en datos.</aside>
 </section>
 
-<section class="slide" data-who="Persona 4">
+<section class="slide">
  <div class="kicker">Participantes y visita</div>
- <h2>El participante también forma parte del circuito</h2>
+ <h2>El participante pide cambios por chat</h2>
  <div class="row" style="align-items:flex-start">
   <div class="phone"><div class="scr"><div class="m me">No puedo el martes 2</div><div class="m">Entendido. He encontrado una alternativa que respeta el protocolo: RM el <b>jueves 4 a las 08:00</b>. Se la paso al equipo; hasta entonces su cita se mantiene.</div><div class="m me">Me mareo desde la última visita</div><div class="m">Es una consulta médica: se la paso a enfermería y le llamarán hoy.</div></div></div>
   <div class="col"><ul style="margin-top:0">
    <li class="f">El asistente entiende la petición; <b>el motor</b> calcula la alternativa; <b>coordinación</b> la aprueba.</li>
-   <li class="f">Las dudas clínicas nunca las responde la máquina.</li>
+   <li class="f">Las dudas clínicas pasan a enfermería: el asistente no las responde.</li>
    <li class="f">Vía 03: plantilla de visita desde el Schedule of Activities. Recupera el efecto adverso activo (AE01), deja el cerrado en el historial y genera el borrador del curso clínico para que el profesional lo valide.</li></ul></div></div>
  <aside class="notes">Si queda tiempo en la demo, enseñadlo en vivo. Decid que en la demo el asistente usa reglas sencillas y que en producción sería un modelo de lenguaje con información autorizada.</aside>
 </section>
 
-<section class="slide" data-who="Persona 4">
+<section class="slide">
  <div class="kicker">Impacto y próximos pasos</div>
  <h2>De los ensayos a la práctica asistencial</h2>
  <div class="row">
@@ -200,11 +197,11 @@ tr.hl td{background:#fff}
    <li>Conectar Outlook / REDCap y notificaciones reales</li>
    <li>Login por roles y auditoría completa</li>
    <li>Optimización global con más tiempo de cálculo</li></ul>
-   <p class="small mute">Limitaciones honestas: el asistente de la demo usa reglas sencillas; el plan es óptimo por participante y mejorado en rondas, sin óptimo global demostrado.</p></div></div>
- <aside class="notes">Cerrad la parte técnica con honestidad sobre las limitaciones: al jurado le da confianza. Conectad con la diapositiva de impacto que mostró Sant Pau.</aside>
+   <p class="small mute">Limitaciones: el asistente de la demo usa reglas sencillas; el plan es óptimo por participante y mejorado en rondas, sin óptimo global demostrado.</p></div></div>
+ <aside class="notes">Cerrad la parte técnica contando las limitaciones. Conectad con la diapositiva de impacto que mostró Sant Pau.</aside>
 </section>
 
-<section class="slide dark" data-who="Todos">
+<section class="slide dark">
  <h1 style="margin-top:120px;font-size:72px">Menos gestiones.<br>Más tiempo para los pacientes.</h1>
  <p class="mute" style="font-size:26px">Hilván · el motor hilvana, coordinación cose</p>
  <a class="demo" id="demolink2" href="#" target="_blank">Probar la demo →</a>
@@ -225,8 +222,7 @@ function fit(){const k=Math.min(innerWidth/1300,innerHeight/740);S.forEach(s=>s.
 addEventListener('resize',fit);fit();
 function show(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));S[i].classList.add('on');
  document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
- const w=S[i].dataset.who;let t=S[i].querySelector('.who');if(!t&&w){t=document.createElement('div');t.className='who';t.textContent=w;S[i].appendChild(t)}
- document.getElementById('notes').innerHTML=`<b>${w||''} · ${i+1}/${S.length}</b> — `+(S[i].querySelector('.notes')?.innerHTML||'');
+ document.getElementById('notes').innerHTML=`<b>${i+1}/${S.length}</b> — `+(S[i].querySelector('.notes')?.innerHTML||'');
  try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 function step(d){const fr=[...S[i].querySelectorAll('.f')];
  if(d>0){const n=fr.find(f=>!f.classList.contains('in'));if(n){n.classList.add('in');if(S[i].id==='sfun')funnel();return}show(i+1)}
