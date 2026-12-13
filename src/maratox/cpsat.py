@@ -70,7 +70,7 @@ class ReplanContext:
     done: set[tuple[str, str]] = field(default_factory=set)  # citas ya realizadas: se fijan
     frozen_hours: float = 48.0
     max_affected: int | None = None  # presupuesto de participantes a los que llamar
-    stable: bool = True  # False = "replanificar desde cero" (solo para comparar)
+    stable: bool = True  # False = «replanificar desde cero» (solo para comparar)
 
 
 @dataclass

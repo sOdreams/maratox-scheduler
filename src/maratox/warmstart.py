@@ -6,7 +6,7 @@ factible y razonable en pocos segundos que se pasa como pista al modelo
 completo, que luego mejora la coordinación entre participantes.
 
 También da una referencia útil para el benchmark: el mínimo de viajes de cada
-participante "si estuviera solo" (cota inferior del total de viajes).
+participante «si estuviera solo» (cota inferior del total de viajes).
 """
 from __future__ import annotations
 

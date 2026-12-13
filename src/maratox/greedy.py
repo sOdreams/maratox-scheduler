@@ -1,4 +1,4 @@
-"""Línea base ingenua: "coordinador con agenda", primer hueco libre.
+"""Línea base ingenua: «coordinador con agenda», primer hueco libre.
 
 Simula cómo se planifica a mano: participantes por orden de llegada y, para
 cada uno, sus pruebas en orden de protocolo, cada una en el primer hueco que

@@ -1,6 +1,6 @@
 """Imprevistos y replanificación estable.
 
-Flujo: plan anterior + "ahora" + lista de eventos -> instancia actualizada ->
+Flujo: plan anterior + «ahora» + lista de eventos -> instancia actualizada ->
 CP-SAT con coste por cambio (las citas ya realizadas se fijan) -> nuevo plan,
 lista de cambios y lista de llamadas.
 """

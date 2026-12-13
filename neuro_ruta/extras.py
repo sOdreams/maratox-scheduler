@@ -3,7 +3,7 @@
 - alternativas: para cada participante y cada día de sus visitas S y B, la agenda alternativa si nos
   dice «no puedo ese día» (asistente del paciente, escenario E10). Mínimo de cambios; no se aplica nada
   hasta que coordinación lo valida (R10).
-- capacidad: simulador «¿y si…?» — cuántos participantes nuevos (D0 a partir del 12/04) caben uno a
+- capacidad: simulador «¿y si…?»: cuántos participantes nuevos (D0 a partir del 12/04) caben uno a
   uno sobre el plan actual, con el calendario real y con un día más de PET por semana.
 
 uso: python extras.py [segundos_por_cálculo]   → out/extras.json

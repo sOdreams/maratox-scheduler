@@ -267,7 +267,7 @@ class Weights(_Model):
     soft_multiplier: int = Field(1, ge=0)
     fairness: int = Field(0, ge=0)
     # Replanificación. Deben dominar a las ganancias de calidad: si no, un
-    # imprevisto se aprovecha para "mejorar" el plan de otros y cada cambio es
+    # imprevisto se aprovecha para «mejorar» el plan de otros y cada cambio es
     # una llamada. Con estos valores, avisar a un participante más cuesta lo
     # mismo que ~8 viajes.
     move: int = Field(100, ge=0)       # mover una cita (misma fecha, otra hora)

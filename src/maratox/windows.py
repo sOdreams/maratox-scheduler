@@ -38,7 +38,7 @@ def _fmt_day(idx: Idx, di: int) -> str:
 
 def start_domain(idx: Idx, p: Participant, t: TestType, *, not_before_min: int | None = None) -> StartDomain:
     """Calcula el dominio de inicio. ``not_before_min`` (minutos desde el inicio
-    del horizonte) se usa al replanificar: nada puede empezar antes de "ahora"."""
+    del horizonte) se usa al replanificar: nada puede empezar antes de «ahora»."""
     dur = idx.duration(p, t)
     before, after = t.busy_before_min, t.busy_after_min
     first, last = idx.day_range(p)
