@@ -1,5 +1,10 @@
-"""Mete out/plan.json, out/extras.json y el calendario de los días con citas en app.html → out/app.html."""
+"""Mete out/plan.json, out/extras.json y el calendario de los días con citas en app.html → out/app.html.
+
+También deja en docs/ la versión instalable (PWA) que publica GitHub Pages: la misma app sin motor en vivo,
+con manifiesto, iconos y un service worker para abrirla sin conexión."""
+import hashlib
 import json
+import shutil
 from collections import defaultdict
 from pathlib import Path
 
@@ -116,6 +121,34 @@ def embed(template, placeholder, data):
     return template.read_text().replace(placeholder, payload)
 
 
+PWA_HEAD = """<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hilván">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+"""
+PWA_SW = """<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+"""
+
+
+def build_pwa(html, site):
+    """La demo de GitHub Pages, instalable en el móvil. Fuera de localhost la app ya no intenta recalcular."""
+    head = '<meta name="theme-color" content="#18262E">\n'
+    assert head in html and "</html>" in html, "app.html ha cambiado: revisa build_pwa"
+    html = html.replace(head, head + PWA_HEAD).replace("</html>", PWA_SW + "</html>")
+    src = H / "pwa"
+    (site / "icons").mkdir(parents=True, exist_ok=True)
+    for icon in (src / "icons").iterdir():
+        shutil.copyfile(icon, site / "icons" / icon.name)
+    shutil.copyfile(src / "manifest.webmanifest", site / "manifest.webmanifest")
+    sw = (src / "sw.js").read_text()
+    version = hashlib.sha256((html + sw).encode()).hexdigest()[:12]
+    (site / "sw.js").write_text(sw.replace("__VERSION__", version))
+    (site / "index.html").write_text(html)
+    print(f"→ docs/index.html (PWA, versión {version})")
+
+
 def main():
     D = e.load()
     data = json.loads((OUT / "plan.json").read_text())
@@ -145,7 +178,7 @@ def main():
     # web publicada con GitHub Pages (rama main, carpeta /docs): la demo y la presentación, sin servidor
     site = H.parent / "docs"
     (site / "slides").mkdir(parents=True, exist_ok=True)
-    (site / "index.html").write_text((OUT / "app.html").read_text())
+    build_pwa(html, site)
     (site / "slides" / "index.html").write_text((P / "index.html").read_text())
     (site / ".nojekyll").write_text("")
     print("→ docs/ (GitHub Pages)")

@@ -22,6 +22,12 @@ descomprímela y entra en la carpeta `maratox-scheduler-main`. Dentro, abre
 la agenda inicial, los seis imprevistos precalculados y el simulador de capacidad.
 Puedes seguir todo el [recorrido de tres minutos](#recorrido-de-tres-minutos) desde ese archivo.
 
+**En el móvil.** Abre [sodreams.github.io/maratox-scheduler](https://sodreams.github.io/maratox-scheduler/)
+y elige «Añadir a pantalla de inicio» (Safari) o «Instalar app» (Chrome). Es la
+misma versión que el archivo anterior: funciona sin conexión, pero no recalcula
+imprevistos nuevos. `neuro_ruta/build.py` la genera en `docs/` a partir de
+`neuro_ruta/app.html` y `neuro_ruta/pwa/`.
+
 **Con recálculo en vivo.** Ejecuta estos comandos desde la raíz del repositorio
 con Python 3.11 o superior.
 
