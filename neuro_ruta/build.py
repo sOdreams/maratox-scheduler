@@ -142,6 +142,14 @@ def main():
         (P / "index.html").write_text(embed(P / "template.html", "/*__SUM__*/null", summary(D, data)))
         print("→ presentacion/index.html")
 
+    # web publicada con GitHub Pages (rama main, carpeta /docs): la demo y la presentación, sin servidor
+    site = H.parent / "docs"
+    (site / "slides").mkdir(parents=True, exist_ok=True)
+    (site / "index.html").write_text((OUT / "app.html").read_text())
+    (site / "slides" / "index.html").write_text((P / "index.html").read_text())
+    (site / ".nojekyll").write_text("")
+    print("→ docs/ (GitHub Pages)")
+
 
 if __name__ == "__main__":
     main()

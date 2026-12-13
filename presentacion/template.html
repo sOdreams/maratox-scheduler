@@ -258,7 +258,7 @@ tr.hl td{background:#fff}
 <script>const SUM=/*__SUM__*/null</script>
 <script>
 const S=[...document.querySelectorAll('.slide')];let i=0;
-const demo=location.protocol.startsWith('http')?'/':'../neuro_ruta/out/app.html';
+const demo=location.protocol.startsWith('http')?'../':'../neuro_ruta/out/app.html';
 ['demolink','demolink2'].forEach(id=>document.getElementById(id).href=demo);
 const fmt=v=>typeof v==='number'?String(v).replace('.',','):v;
 if(SUM)document.querySelectorAll('[data-sum]').forEach(el=>{const v=SUM[el.dataset.sum];if(v!=null)el.textContent=fmt(v)});

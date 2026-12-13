@@ -300,7 +300,8 @@ const PIDS=Object.keys(DATA.parts).sort();
 const STUDIES=DATA.studies||{'NEURO-RUTA-02':{nom:'NEURO-RUTA 02',versio:'2.1',descripcio:'',visits:DATA.visits}};
 const SCOL={'NEURO-RUTA-02':'#1F6F5C','NEURO-PREV-03':'#6A4C93'};
 const studyOf=p=>DATA.parts[p]?.study_id||'NEURO-RUTA-02',scol=sid=>SCOL[sid]||'#2F6F8F',snom=p=>STUDIES[studyOf(p)].nom;
-const LIVE=location.protocol.startsWith('http');
+// el recálculo en vivo solo existe con serve.py en este ordenador; publicada (GitHub Pages) usa los casos precalculados
+const LIVE=location.protocol.startsWith('http')&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const SV={NEU:['Neurología','#2F6F8F'],ENF:['Enfermería','#4A8155'],NPS:['Neuropsicología','#7C5BA6'],RM:['Resonancia','#B05F1B'],PET:['PET','#B23A48']};
 const svc=a=>A[a].groups[0],col=a=>SV[svc(a)][1];
 const AN={A01:'Consentimiento informado',A02:'Visita neurológica',A03:'Constantes y extracción',A04:'Evaluación neuropsicológica',A05:'Resonancia (RM)',A06:'PET amiloide',A07:'PET tau',A08:'Validación / autorización',A09:'Administración y observación',A10:'Cierre de visita'};
