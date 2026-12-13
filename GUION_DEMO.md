@@ -11,9 +11,9 @@ Si os dan solo 5 minutos, usad la versión corta del final.
 | Quién | Parte | Slides | Tiempo |
 |---|---|---|---|
 | **Persona 1** | Apertura y problema | 1–3 | 1:30 |
-| **Persona 2** | Cómo lo resolvemos (tecnología) | 4–7 | 2:00 |
-| **Persona 3** | Demo en vivo | 8 + web, 9–10 | 3:00 |
-| **Persona 4** | Adaptabilidad, impacto y cierre; dirige las preguntas | 11–14 | 1:30 |
+| **Persona 2** | Cómo lo resolvemos (flujo y tecnología) | 4–8 | 2:00 |
+| **Persona 3** | Demo en vivo | 9 + web, 10–11 | 3:00 |
+| **Persona 4** | Adaptabilidad, impacto y cierre; dirige las preguntas | 12–15 | 1:30 |
 
 Las notas de cada slide salen pulsando **N** en la presentación. El nombre de quien habla aparece arriba a la derecha.
 
@@ -66,15 +66,22 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 >
 > → «Si una propuesta tiene infracciones, queda bloqueada. Cuando coordinación aprueba una alternativa verificada, el itinerario y las salas muestran la misma agenda actualizada.»
 
-**Slide 5 · Arquitectura** (→ para cada caja)
+**Slide 5 · El flujo de trabajo** (→ para cada paso; los nodos se pueden pulsar)
+> «Este es el mapa de todo. Arriba, lo que se hace una vez por estudio: entran los datos, el motor hilvana la agenda, el verificador la revisa y coordinación la ve.»
+>
+> → «Abajo, el bucle que se repite con cada imprevisto: llega un cambio, el motor recalcula con dos alternativas, coordinación cose y se avisa a los participantes.»
+>
+> *Frase clave:* «Verde lo hace la máquina; ocre lo decide una persona.»
+
+**Slide 6 · Arquitectura** (→ para cada caja)
 > «Entran los CSV del hospital y el protocolo como fichero. El motor planifica, replanifica y diagnostica. El verificador comprueba. Y la web lo muestra a cada rol. Todo en local: ningún dato sale del hospital.»
 
-**Slide 6 · Cómo piensa el motor** (pulsad R02, R04 y R07)
+**Slide 7 · Cómo piensa el motor** (pulsad R02, R04 y R07)
 > «Cada regla es una restricción. R02: la administración cae exactamente el día D0. R04: la validación espera al informe, a las 8 del día siguiente. R07: cada sala y cada profesional, una prueba a la vez, con 10 minutos de preparación.»
 >
 > «El motor pondera los días en el hospital, la fecha de D0 y la duración de las visitas. Al replanificar penaliza los cambios de hora y de recursos.»
 
-**Slide 7 · Resultado**
+**Slide 8 · Resultado**
 > «Comparamos dos agendas para las mismas 554 citas de 14 participantes. Si reservamos cada prueba en el primer hueco libre que cumple el protocolo, las personas tienen que acudir al hospital un total de 221 días. Hilván agrupa las pruebas en 167. Son 54 días de asistencia menos, y la espera entre pruebas baja de 112 a 76,6 horas. El verificador revisó ambas agendas y detectó cero infracciones en las dos.»
 
 *Paso de turno:* «Pero lo interesante es cuando algo se rompe. [Persona 3].»
@@ -83,7 +90,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 
 ## Persona 3 · Demo en vivo (3:00)
 
-**Slide 8** → pulsad **«Abrir la demo»** (o tecla **D**).
+**Slide 9** → pulsad **«Abrir la demo»** (o tecla **D**).
 
 1. **Coordinación (0:00–0:30)**
    > «Esto es lo que ve coordinación al entrar: participantes programados, reglas incumplidas y asuntos pendientes. La carga de la unidad semana a semana (*pasad el ratón por una barra*). El recorrido de cada participante a lo largo del año. Y lo que necesita una decisión.»
@@ -104,7 +111,7 @@ Las notas de cada slide salen pulsando **N** en la presentación. El nombre de q
 - **Asistente.** Tras validar **Mover lo mínimo** en E03, elegid **P003** y escribid **«No puedo el 18 de febrero»**. Para enseñar el recorrido sin conexión, usad la alternativa precalculada, pulsad **Aprobar y avisar** y preguntad **«¿Cuándo es mi próxima cita?»**. Contrastad el resultado con Participantes. El chat y los avisos se simulan dentro de la demo.
 - **Recálculo en vivo.** Con el servidor activo, podéis pulsar **Recalcular sobre agenda** antes de aprobar. Si el motor pide repetir el cálculo, la agenda sigue vigente. Un intento que agota su tiempo de búsqueda no demuestra que la visita sea imposible.
 
-Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como resumen:
+Volved a la presentación → **slides 10 y 11**, solo si queda tiempo o como resumen:
 > «Cuatro de los seis imprevistos tienen al menos una propuesta verificada. En E05 y E06 mostramos qué impide ofrecer una agenda.»
 
 *Para una demostración de 30 segundos:* pestaña **Imprevistos** → **E01** → **Validar y actualizar agenda** → **Ver agenda actualizada**.
@@ -113,18 +120,18 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 
 ## Persona 4 · Adaptabilidad, impacto y cierre (1:30)
 
-**Slide 11 · El protocolo es un dato**
+**Slide 12 · El protocolo es un dato**
 > «Sant Pau nos pidió un sistema que crezca con los ensayos. Para demostrarlo, añadimos un segundo estudio, NEURO-PREV 03, que comparte resonancia y consultas. Solo hicieron falta sus CSV y este fichero. Cero líneas de motor.»
 >
 > → «El siguiente paso natural es que un modelo de lenguaje lea el PDF del protocolo y proponga este fichero, y que una persona lo revise.»
 
-**Slide 12 · Participante y visita**
+**Slide 13 · Participante y visita**
 > «El participante entra en el circuito: consulta, pide cambios y recibe confirmación. Las dudas médicas siempre pasan a una persona. Y para la vía 03, la plantilla de visita sale del Schedule of Activities: recupera el efecto adverso activo y genera el borrador del curso clínico para que el profesional lo valide.»
 
-**Slide 13 · Impacto**
+**Slide 14 · Impacto**
 > «Concentrar las pruebas y anticipar los cuellos de botella reduce la carga del equipo y de los participantes. La demo conserva las decisiones dentro del navegador y permite ver el efecto antes de implantar el flujo en un hospital.»
 
-**Slide 14 · Cierre** (todos delante)
+**Slide 15 · Cierre** (todos delante)
 > «Menos gestiones. Más tiempo para los pacientes. Gracias.»
 
 ---
@@ -148,9 +155,9 @@ Volved a la presentación → **slides 9 y 10**, solo si queda tiempo o como res
 ## Versión corta (5 minutos)
 
 - **P1** · slides 1 y 3 (1 min).
-- **P2** · slides 4 y 7 (1 min).
+- **P2** · slides 5 y 8 (1 min).
 - **P3** · demo: E03, agenda actualizada y E05 (2 min).
-- **P4** · slides 11 y 14 (1 min).
+- **P4** · slides 12 y 15 (1 min).
 
 ## Ensayo con la versión del equipo
 
