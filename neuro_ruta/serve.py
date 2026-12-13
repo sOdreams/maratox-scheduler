@@ -6,6 +6,7 @@ Solo escucha en 127.0.0.1 y solo acepta peticiones de la propia página (Host/Or
 """
 import datetime as dt
 import json
+import os
 import re
 import sys
 import threading
@@ -18,7 +19,9 @@ from extras import load_plan
 
 H = Path(__file__).parent
 PORT = 8765
-BUDGET = 8    # segundos máximos para la alternativa «menos días en el hospital» en vivo
+# Segundos para la alternativa «menos días en el hospital» en vivo. Con 8 s no terminaba nunca en E03;
+# con 30 s sí. Se puede cambiar con HILVAN_BUDGET.
+BUDGET = float(os.environ.get("HILVAN_BUDGET", 30))
 D = e.load()
 BASE = load_plan()
 PRESETS = {inc["scenario_id"]: inc for inc in D.incidents}

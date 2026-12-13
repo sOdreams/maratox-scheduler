@@ -8,7 +8,7 @@ Imita a una persona de coordinación con la agenda delante:
   margen R07, descansos, traslados y máximo diario R08, disponibilidad R09,
   citas confirmadas R10, orden de visitas R12), sin volver atrás para recolocar.
 
-Usa los mismos datos, el mismo verificador independiente (run.verify) y las mismas
+Usa los mismos datos, el mismo verificador (run.verify) y las mismas
 métricas (run.metrics) que Hilván, así que las cifras son comparables.
 
 uso:  python baseline.py      → out/baseline.json
@@ -46,9 +46,9 @@ def sequence(acts, cfg):
 
 def gap(D, cfg, x, x_res, y_res):
     """R08: descanso tras x o traslado entre edificios (el mayor de los dos)."""
-    bx = "B" if any(D.building.get(r) == "B" for r in x_res) else "A"
-    by = "B" if any(D.building.get(r) == "B" for r in y_res) else "A"
-    return max(cfg.get("descans_posterior", {}).get(x, 0), 5 if bx == by else 15)
+    same = {D.building.get(r) for r in x_res} == {D.building.get(r) for r in y_res}
+    move = e.TRANSFER["mateix_edifici" if same else "altre_edifici"]
+    return max(cfg.get("descans_posterior", {}).get(x, 0), move)
 
 
 def first_fit(D, free, pid, d0, fixed):
@@ -83,7 +83,7 @@ def first_fit(D, free, pid, d0, fixed):
             ready = 0
             rb = cfg.get("informes_abans", {}).get(v)
             if rb and a == rb["activitat"]:
-                ready = max([(here[x].start // DAY + cfg["dies_informe"][x]) * DAY + 480
+                ready = max([(here[x].start // DAY + cfg["dies_informe"][x]) * DAY + e.REPORT_AT
                              for x in rb["requereix"] if x in here] or [0])
             other_day = {here[x].start // DAY for x, y in cfg.get("dies_diferents", []) if y == a and x in here}
             other_day |= {here[y].start // DAY for x, y in cfg.get("dies_diferents", []) if x == a and y in here}

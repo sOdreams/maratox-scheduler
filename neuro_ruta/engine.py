@@ -1,4 +1,4 @@
-"""NEURO-RUTA 02: planificador y replanificador sobre los datos reales del reto.
+"""NEURO-RUTA 02: planificador y replanificador sobre los datos oficiales del reto.
 
 Todo el protocolo (visitas, SoA, actividades, recursos, reglas de informes) se lee de
 los CSV de `data/`; el código solo conoce la semántica de las columnas.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -18,11 +19,6 @@ from ortools.sat.python import cp_model
 DATA = Path(__file__).parent / "data"
 Y0 = dt.date(2027, 1, 1)
 DAY = 1440
-MARGIN = 10                      # R07: 10 min post-actividad en cada recurso
-START = 30 * DAY                 # punto de partida 2027-01-31 00:00
-BUILDING_B_GROUPS = {"RM", "PET", "SALA_RM", "SALA_PET"}
-# informes: (actividad, días naturales hasta las 08:00) — nota de activitats.csv / R09
-REPORT_DAYS = {"A03": 2, "A05": 1, "A06": 1}
 
 
 def rd(name):
@@ -34,6 +30,45 @@ def dnum(s): return (dt.date.fromisoformat(s) - Y0).days
 def hm(s): h, m = s.split(":"); return int(h) * 60 + int(m)
 def ddate(d): return Y0 + dt.timedelta(days=d)
 def fmt(t): return f"{ddate(t // DAY).isoformat()} {t % DAY // 60:02d}:{t % 60:02d}"
+
+
+# Reglas del centre, comunes a todos los estudios: data/centre.json
+CENTRE = json.loads((DATA / "centre.json").read_text(encoding="utf-8"))
+START = dnum(CENTRE["inici_planificacio"]) * DAY   # nada nuevo antes de este momento
+MARGIN = CENTRE["marge_recurs_min"]                # R07: minutos tras cada actividad en cada recurso
+TRANSFER = CENTRE["trasllat_min"]                  # R08: traslado en el mismo edificio o entre edificios
+REPORT_AT = hm(CENTRE["hora_informes"])            # R09: hora a la que están listos los informes
+VISIT_GAP = CENTRE["pausa_entre_visites_min"]      # R12: entre el cierre de una visita y la siguiente
+WEIGHTS = CENTRE["pesos_objectiu"]                 # P01
+
+# CP-SAT. Por defecto usa varios hilos con un límite de tiempo real: rápido, pero el resultado puede
+# variar entre ejecuciones y máquinas. HILVAN_DETERMINISTIC=1 usa un hilo y tiempo determinista:
+# mismo resultado en cualquier máquina, unas 8 veces más lento. Para regenerar resultados publicados.
+DETERMINISTIC = os.environ.get("HILVAN_DETERMINISTIC") == "1"
+SEED = 20270131
+
+
+def _cpus():
+    if hasattr(os, "process_cpu_count"):
+        return os.process_cpu_count() or 1
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
+
+
+WORKERS = int(os.environ.get("HILVAN_WORKERS") or min(8, _cpus()))
+
+
+def new_solver(time_limit):
+    sol = cp_model.CpSolver()
+    sol.parameters.random_seed = SEED
+    if DETERMINISTIC:
+        sol.parameters.num_workers = 1
+        sol.parameters.max_deterministic_time = time_limit
+    else:
+        sol.parameters.num_workers = WORKERS
+        sol.parameters.max_time_in_seconds = time_limit
+    return sol
 
 
 # ---------------------------------------------------------------- datos
@@ -61,6 +96,12 @@ def load() -> Data:
         building[r["resource_id"]] = r["edifici"]
     acts = {r["activity_id"]: dict(dur=int(r["durada_min"]), groups=r["grups_simultanis"].split(";"),
                                    name=r["nom"]) for r in rd("activitats.csv")}
+    for a, act in acts.items():   # R08 necesita saber en qué edificio se hace cada prueba
+        sites = {building[r] for g in act["groups"] for r in groups[g]}
+        if len(sites) != 1:
+            raise ValueError(f"{a}: sus recursos están en varios edificios ({', '.join(sorted(sites))}); "
+                             "cada prueba debe hacerse en un único edificio")
+        act["site"] = sites.pop()
     visits = [(r["visit_id"], int(r["dia_min"]), int(r["dia_max"])) for r in rd("visites.csv")]
     soa = {(r["activity_id"], v): r[v] for r in rd("schedule_of_activities.csv") for v, *_ in visits}
     parts = {r["participant_id"]: r for r in rd("participants.csv")}
@@ -164,12 +205,10 @@ def required(D: Data, pid):
     return out
 
 
-def gap(D, a, b, ra, rb):
-    """R08: máximo entre descanso tras a y traslado entre edificios (no se suman)."""
-    rest = 15 if a == "A04" else 0
-    ba = "B" if any(D.building[r] == "B" for r in ra) else "A"
-    bb = "B" if any(D.building[r] == "B" for r in rb) else "A"
-    return max(rest, 5 if ba == bb else 15)
+def transfer_gap(D, cfg, a, b):
+    """R08: el mayor entre el descanso tras a y el traslado de a a b (no se suman)."""
+    move = TRANSFER["mateix_edifici" if D.acts[a]["site"] == D.acts[b]["site"] else "altre_edifici"]
+    return max(cfg.get("descans_posterior", {}).get(a, 0), move)
 
 
 @dataclass
@@ -280,14 +319,11 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
 
     # precedencias dentro de la visita (R01, R03, R04, R05, R06) y gap R08
     def bgap(a, b):
-        ga, gb = D.acts[a]["groups"], D.acts[b]["groups"]
-        ba = "B" if set(ga) & BUILDING_B_GROUPS else "A"
-        bb = "B" if set(gb) & BUILDING_B_GROUPS else "A"
-        return max(cfg.get("descans_posterior", {}).get(a, 0), 5 if ba == bb else 15)
+        return transfer_gap(D, cfg, a, b)
 
     def report(v, a):
         extra = ctx.report_extra.get((pid, v, a), 0)
-        return (DAYX[v, a] + cfg["dies_informe"][a] + extra) * DAY + 8 * 60
+        return (DAYX[v, a] + cfg["dies_informe"][a] + extra) * DAY + REPORT_AT
 
     for v, *_ in VIS:
         va = [a for vv, a in req if vv == v]
@@ -328,7 +364,7 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
     for v1, v2 in zip(vs, vs[1:]):
         for vv, a in req:
             if vv == v2:
-                m.Add(S[v2, a] >= E[v1, LAST] + 5)
+                m.Add(S[v2, a] >= E[v1, LAST] + VISIT_GAP)
     # R08: máximo de minutos activos por día
     cap = int(p["max_min_actius_dia"])
     present = []
@@ -360,10 +396,11 @@ def solve_participant(D, free, pid, ctx: Ctx, fixed: list[Booking] = (), previou
                 m.Add(S[k] == old).OnlyEnforceIf(c.Not())
                 changes.append(c)
                 reswap += [x for x, d, rs in CANDS[k] if tuple(rs) != tuple(ores)]
-    m.Minimize(4000 * sum(present) + 600 * dev + sum(span) + 20000 * sum(changes) + 200 * sum(reswap))
-    sol = cp_model.CpSolver()
-    sol.parameters.max_time_in_seconds = time_limit
-    sol.parameters.num_workers = 8
+    w = WEIGHTS
+    m.Minimize(w["dia_presencial"] * sum(present) + w["dia_desviacio_d0"] * dev
+               + w["minut_durada_visita"] * sum(span) + w["cita_moguda"] * sum(changes)
+               + w["canvi_recurs"] * sum(reswap))
+    sol = new_solver(time_limit)
     st = sol.Solve(m)
     if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return None, ("sin solución" if st == cp_model.INFEASIBLE else "tiempo agotado sin solución")
@@ -499,7 +536,7 @@ def plan_all(D, time_limit=20.0, log=print):
 
 
 def improve(D, plan, infos, rounds=2, time_limit=8.0, log=print):
-    """Optimización conjunta por vecindarios: re-planifica a cada participante con los demás fijos
+    """Optimización conjunta por vecindarios: replanifica a cada participante con los demás fijos
     y acepta el cambio si mejora su objetivo. Deshace el sesgo de «el primero elige»."""
     fixed0 = initial_fixed(D)
     for rnd in range(rounds):

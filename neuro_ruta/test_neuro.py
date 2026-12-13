@@ -204,3 +204,36 @@ def test_second_study_is_only_configuration(D, snapshot):
     by = {(b.visit, b.act): b for b in bs}
     assert by[("V0", "A02")].start // e.DAY == e.dnum(info["D0"])      # ancla D0 de su protocolo
     assert ("S", "A06") not in by                                       # sin PET en este estudio
+
+
+def test_centre_rules_come_from_data(D):
+    """R07–R09 y R12 se leen de data/centre.json; el motor y el verificador usan los mismos valores."""
+    centre = json.loads((e.DATA / "centre.json").read_text(encoding="utf-8"))
+    assert e.MARGIN == run.V_MARGIN == centre["marge_recurs_min"]
+    assert e.REPORT_AT == run.V_REPORT_AT == e.hm(centre["hora_informes"])
+    cfg = e.proto(D, "P001")["cfg"]
+    assert D.acts["A05"]["site"] == "B" and D.acts["A02"]["site"] == "A"
+    assert e.transfer_gap(D, cfg, "A02", "A05") == centre["trasllat_min"]["altre_edifici"]
+    assert e.transfer_gap(D, cfg, "A02", "A03") == centre["trasllat_min"]["mateix_edifici"]
+    assert e.transfer_gap(D, cfg, "A04", "A03") == cfg["descans_posterior"]["A04"]
+
+
+def test_activity_in_two_buildings_is_rejected(monkeypatch):
+    real = e.rd
+
+    def fake(name):
+        rows = real(name)
+        if name == "recursos.csv":
+            rows = [dict(r, edifici="B") if r["resource_id"] == "CON02" else r for r in rows]
+        return rows
+
+    monkeypatch.setattr(e, "rd", fake)
+    with pytest.raises(ValueError, match="varios edificios"):
+        e.load()
+
+
+def test_deterministic_mode_repeats_the_same_agenda(D, monkeypatch):
+    monkeypatch.setattr(e, "DETERMINISTIC", True)
+    runs = [e.solve_participant(D, e.copy_free(D.free), "P002", e.Ctx(), time_limit=1) for _ in range(2)]
+    (first, _), (second, _) = runs
+    assert first is not None and first == second

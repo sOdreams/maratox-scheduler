@@ -18,6 +18,14 @@ OUT = Path(__file__).parent / "out"
 
 
 # ------------------------------------------------------ verificador
+# El verificador lee las reglas del centro directamente de los datos, no de las constantes del motor.
+RULES = json.loads((e.DATA / "centre.json").read_text(encoding="utf-8"))
+V_START = dnum(RULES["inici_planificacio"]) * DAY
+V_MARGIN = RULES["marge_recurs_min"]
+V_TRANSFER = RULES["trasllat_min"]
+V_REPORT_AT = hm(RULES["hora_informes"])
+
+
 def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since=None):
     """Comprobación independiente del solver. Devuelve lista de violaciones (texto)."""
     free0 = D.free if free0 is None else free0
@@ -59,7 +67,7 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since
                 errs.append(f"{pid} {b.visit}/{b.act}: fuera de ventana (R02)")
             if b.end - b.start != D.acts[b.act]["dur"]:
                 errs.append(f"{pid} {b.act}: duración incorrecta")
-            if b.start < e.START and not b.appt:
+            if b.start < V_START and not b.appt:
                 errs.append(f"{pid} {b.act}: antes del punto de partida")
             w = e.ddate(d).isoweekday()
             calendar = avail if active else D.avail
@@ -77,12 +85,12 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since
             for g, r in zip(groups, b.res):
                 if r not in D.groups[g]:
                     errs.append(f"{pid} {b.act}: recurso {r} no es del grupo {g}")
-                use[r].append((b.start, b.end + MARGIN, f"{pid}/{b.visit}/{b.act}"))
-                if not is_confirmed and not any(s <= b.start and b.end + MARGIN <= en
+                use[r].append((b.start, b.end + V_MARGIN, f"{pid}/{b.visit}/{b.act}"))
+                if not is_confirmed and not any(s <= b.start and b.end + V_MARGIN <= en
                                                for s, en in free0.get(r, {}).get(d, [])):
                     errs.append(f"{pid} {b.visit}/{b.act} {fmt(b.start)}: {r} no está FREE (R07)")
                 for (rr, s, en) in blocked:
-                    if active and rr == r and b.start < en and s < b.end + MARGIN:
+                    if active and rr == r and b.start < en and s < b.end + V_MARGIN:
                         errs.append(f"{pid} {b.act}: usa {r} bloqueado")
         # precedencias
         for v, *_ in SD["visits"]:
@@ -102,7 +110,7 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since
                 for a in rb["requereix"]:
                     if a in va:
                         ready = (va[a].start // DAY + cfg["dies_informe"][a]
-                                 + report_extra.get((pid, v, a), 0)) * DAY + 480
+                                 + report_extra.get((pid, v, a), 0)) * DAY + V_REPORT_AT
                         if va[rb["activitat"]].start < ready:
                             errs.append(f"{pid} {v}: {rb['activitat']} antes del informe de {a} (R04/R05/R09)")
             for x, y in cfg.get("dies_diferents", []):
@@ -115,9 +123,9 @@ def verify(D, plan, free0=None, avail=None, report_extra=None, blocked=(), since
             if vorder.index(y.visit) < vorder.index(x.visit):
                 errs.append(f"{pid}: visitas fuera de orden (R12)")
             if x.start // DAY == y.start // DAY:
-                bx = "B" if any(D.building.get(r) == "B" for r in x.res) else "A"
-                byy = "B" if any(D.building.get(r) == "B" for r in y.res) else "A"
-                g = max(cfg.get("descans_posterior", {}).get(x.act, 0), 5 if bx == byy else 15)
+                same = {D.building.get(r) for r in x.res} == {D.building.get(r) for r in y.res}
+                move = V_TRANSFER["mateix_edifici" if same else "altre_edifici"]
+                g = max(cfg.get("descans_posterior", {}).get(x.act, 0), move)
                 if y.start < x.end + g:
                     errs.append(f"{pid} {fmt(x.start)}: {x.act}->{y.act} sin descanso/traslado (R08)")
         per_day = defaultdict(int)
@@ -411,7 +419,8 @@ def run_incident(D, base, inc, time_limit, *, prior=None, allow_cascade=True, bu
     if opts[0]["ok"] and opts[0]["moved"]:   # R10 / P01
         # solo se reoptimiza a quien ya se movía; el resto queda como en la opción A
         # explain=False: si la alternativa no sale se descarta, no hace falta diagnosticarla
-        deadline = None if budget is None else time.monotonic() + budget
+        # en modo determinista no se usa reloj: el resultado no dependería de la máquina
+        deadline = None if budget is None or e.DETERMINISTIC else time.monotonic() + budget
         newpB, notesB = attempt(set(opts[0]["moved"]), stable=False, base={**plan, **newp},
                                 tag="compacta", explain=False)
         if not notesB:

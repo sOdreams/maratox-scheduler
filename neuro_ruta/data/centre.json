@@ -1,0 +1,15 @@
+{
+  "descripcio": "Regles del centre comunes a tots els estudis (regles.csv). El motor, el verificador i la línia base les llegeixen d'aquí.",
+  "inici_planificacio": "2027-01-31",
+  "marge_recurs_min": 10,
+  "trasllat_min": {"mateix_edifici": 5, "altre_edifici": 15},
+  "hora_informes": "08:00",
+  "pausa_entre_visites_min": 5,
+  "pesos_objectiu": {
+    "dia_presencial": 4000,
+    "dia_desviacio_d0": 600,
+    "minut_durada_visita": 1,
+    "cita_moguda": 20000,
+    "canvi_recurs": 200
+  }
+}

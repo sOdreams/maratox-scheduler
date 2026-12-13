@@ -88,8 +88,10 @@ suman para los 14 participantes. [Agenda del primer hueco libre](neuro_ruta/out/
   una agenda completa con el horario actual y 15 si el PET abre también los lunes.
   [Simulación de capacidad](neuro_ruta/out/extras.json)
 
-Estas cifras corresponden a las agendas guardadas. Si se recalculan desde los
-CSV, el resultado puede variar con el tiempo que se conceda al optimizador.
+Estas cifras corresponden a las agendas guardadas. Por defecto el optimizador
+usa varios hilos con un límite de tiempo real, así que si se recalculan desde los
+CSV puede salir otra agenda válida. Con `HILVAN_DETERMINISTIC=1` sale siempre la
+misma, a cambio de tardar unas 8 veces más.
 
 ## Cómo funciona
 
@@ -99,7 +101,8 @@ CSV, el resultado puede variar con el tiempo que se conceda al optimizador.
 - **Motor CP-SAT.** El planificador asigna citas que encajan con las
   restricciones y compara alternativas con distintos costes de replanificación.
   [Motor](neuro_ruta/engine.py)
-- **Verificación independiente.** El verificador revisa la agenda y comprueba
+- **Verificación separada del optimizador.** El verificador no usa el modelo
+  CP-SAT. Revisa la agenda y comprueba
   las citas protegidas, los solapes y las disponibilidades tras cada imprevisto.
   Las propuestas con incumplimientos quedan bloqueadas.
   [Verificador](neuro_ruta/run.py)
